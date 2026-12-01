@@ -52,7 +52,79 @@ public sealed class SubscriptionEditorTests : IDisposable
         Assert.Equal(RenewalMode.Automatic, s.Renewal);
         Assert.Equal(AlertMode.Default, s.Alert.Mode);
         Assert.True(s.Alert.Enabled);
-        Assert.Equal(s.NextDueDate, s.AnchorDate);
+        // Vencimiento automático: un periodo después de la contratación, que es el ancla.
+        Assert.Equal(s.StartDate, s.AnchorDate);
+        Assert.Equal(s.StartDate!.Value.AddMonths(1), s.NextDueDate);
+    }
+
+    [Fact]
+    public void DueDate_IsOptional_DisabledByDefault_AndFollowsStartDateAndCycle()
+    {
+        var vm = New();
+        Assert.False(vm.UseManualDue);
+
+        vm.StartDate = Day(2026, 1, 31);
+        vm.StartDate = DateTime.Today.AddDays(-10); // pasada: el vencimiento salta al siguiente ciclo
+        var expected = DateOnly.FromDateTime(DateTime.Today.AddDays(-10)).AddMonths(1);
+        Assert.Equal(expected.ToDateTime(TimeOnly.MinValue), vm.DueDate);
+        Assert.False(vm.UseManualDue);
+
+        vm.StartDate = Day(2027, 1, 31);
+        vm.Cycle = vm.CycleOptions.First(o => o.Value == BillingCycle.Annual);
+        Assert.Equal(Day(2028, 1, 31), vm.DueDate);
+
+        vm.ServiceName = "Netflix";
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(new DateOnly(2028, 1, 31), vm.Result!.NextDueDate);
+        Assert.Equal(new DateOnly(2027, 1, 31), vm.Result.AnchorDate);
+    }
+
+    [Fact]
+    public void DueDate_Manual_UsesTheGivenDate_AndSettingItEnablesManualMode()
+    {
+        var vm = New();
+        vm.ServiceName = "Netflix";
+        vm.DueDate = Day(2027, 5, 20);
+        Assert.True(vm.UseManualDue);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(new DateOnly(2027, 5, 20), vm.Result!.NextDueDate);
+        Assert.Equal(new DateOnly(2027, 5, 20), vm.Result.AnchorDate);
+    }
+
+    [Fact]
+    public void DueDate_Manual_Empty_ShowsError_ButAutomaticDoesNot()
+    {
+        var vm = New();
+        vm.ServiceName = "Netflix";
+        vm.UseManualDue = true;
+        vm.DueDate = null;
+        vm.SaveCommand.Execute(null);
+        Assert.Null(vm.Result);
+        Assert.True(vm.HasError);
+
+        vm.UseManualDue = false; // vuelve al cálculo automático
+        Assert.NotNull(vm.DueDate);
+        vm.SaveCommand.Execute(null);
+        Assert.NotNull(vm.Result);
+    }
+
+    [Fact]
+    public void ExistingSubscription_DueDate_StartsDisabled_ShowsCurrentValue_AndRecomputesOnCycleChange()
+    {
+        var existing = new Subscription
+        {
+            ServiceName = "Spotify", Cycle = BillingCycle.Monthly,
+            StartDate = new DateOnly(2026, 12, 31),
+            NextDueDate = new DateOnly(2027, 1, 31), AnchorDate = new DateOnly(2026, 12, 31)
+        };
+        var vm = New(existing);
+        Assert.False(vm.UseManualDue);
+        Assert.Equal(Day(2027, 1, 31), vm.DueDate);
+
+        vm.Cycle = vm.CycleOptions.First(o => o.Value == BillingCycle.Annual);
+        Assert.NotEqual(Day(2027, 1, 31), vm.DueDate);
+        Assert.False(vm.UseManualDue);
     }
 
     [Fact]

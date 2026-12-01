@@ -163,7 +163,8 @@
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="12,0,0,0">
                                 <TextBlock Text="{loc:T Ed_DueDate}" Style="{StaticResource FieldLabel}" />
-                                <DatePicker SelectedDate="{Binding DueDate}" />
+                                <DatePicker SelectedDate="{Binding DueDate}" IsEnabled="{Binding UseManualDue}" />
+                                <CheckBox Content="{loc:T Ed_DueManual}" IsChecked="{Binding UseManualDue}" Margin="0,6,0,0" />
                             </StackPanel>
                         </Grid>
                         <TextBlock Style="{StaticResource TertiaryText}" Margin="0,-4,0,12"

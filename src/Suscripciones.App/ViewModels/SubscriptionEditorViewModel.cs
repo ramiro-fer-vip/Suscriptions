@@ -72,6 +72,8 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
     private Option<IntervalUnit> _customUnit;
     private DateTime? _startDate;
     private DateTime? _dueDate;
+    private bool _useManualDue;
+    private bool _computingDue;
     private bool _isAutomatic;
     private Option<Guid?> _card;
     private string? _imageFile;
@@ -173,6 +175,8 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         });
         SaveCommand = new RelayCommand(Save);
         CancelCommand = new RelayCommand(Cancel);
+
+        RecomputeDue(); // vencimiento automático (deshabilitado por defecto)
     }
 
     private static Subscription NewDefault(AppSettings settings)
@@ -218,15 +222,93 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         get => _cycle;
         set
         {
-            if (Set(ref _cycle, value)) Raise(nameof(IsCustomCycle));
+            if (!Set(ref _cycle, value)) return;
+            Raise(nameof(IsCustomCycle));
+            RecomputeDue();
         }
     }
     public bool IsCustomCycle => _cycle.Value == BillingCycle.Custom;
-    public string CustomEveryText { get => _customEveryText; set => Set(ref _customEveryText, value); }
-    public Option<IntervalUnit> CustomUnit { get => _customUnit; set => Set(ref _customUnit, value); }
+    public string CustomEveryText
+    {
+        get => _customEveryText;
+        set { if (Set(ref _customEveryText, value)) RecomputeDue(); }
+    }
+    public Option<IntervalUnit> CustomUnit
+    {
+        get => _customUnit;
+        set { if (Set(ref _customUnit, value)) RecomputeDue(); }
+    }
 
-    public DateTime? StartDate { get => _startDate; set => Set(ref _startDate, value); }
-    public DateTime? DueDate { get => _dueDate; set => Set(ref _dueDate, value); }
+    public DateTime? StartDate
+    {
+        get => _startDate;
+        set { if (Set(ref _startDate, value)) RecomputeDue(); }
+    }
+
+    /// <summary>
+    /// Fecha de vencimiento. Mientras <see cref="UseManualDue"/> sea false se calcula sola (contratación + periodicidad)
+    /// y el campo está deshabilitado; asignarla a mano activa la opción manual.
+    /// </summary>
+    public DateTime? DueDate
+    {
+        get => _dueDate;
+        set
+        {
+            if (!Set(ref _dueDate, value)) return;
+            if (!_useManualDue && !_computingDue) UseManualDue = true;
+        }
+    }
+
+    /// <summary>El usuario indica el vencimiento a mano (opcional; por defecto desactivado).</summary>
+    public bool UseManualDue
+    {
+        get => _useManualDue;
+        set
+        {
+            if (!Set(ref _useManualDue, value)) return;
+            if (!value) RecomputeDue();
+        }
+    }
+
+    private void RecomputeDue()
+    {
+        if (_useManualDue || !TryComputeAutoDue(out var due, out _)) return;
+        _computingDue = true;
+        try { DueDate = due.ToDateTime(TimeOnly.MinValue); }
+        finally { _computingDue = false; }
+    }
+
+    /// <summary>
+    /// Vencimiento automático y su fecha ancla. En una suscripción nueva: primer cobro un periodo después de la
+    /// contratación (o el siguiente si ya pasó). En una existente sin cambios de fecha de contratación ni
+    /// periodicidad se conserva el actual.
+    /// </summary>
+    private bool TryComputeAutoDue(out DateOnly due, out DateOnly anchor)
+    {
+        due = anchor = default;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var every = 1;
+        if (IsCustomCycle && (!int.TryParse(CustomEveryText, NumberStyles.Integer, CultureInfo.InvariantCulture, out every) || every < 1 || every > 999))
+            return false;
+        var interval = BillingCalendar.GetInterval(Cycle.Value, every, CustomUnit.Value);
+        DateOnly? start = StartDate is { } sd ? DateOnly.FromDateTime(sd) : null;
+
+        if (!_isNew && start == _original.StartDate && interval == BillingCalendar.GetInterval(_original))
+        {
+            due = _original.NextDueDate;
+            anchor = _original.AnchorDate;
+            return true;
+        }
+
+        var startChanged = _isNew || (start is not null && start != _original.StartDate);
+        anchor = startChanged ? start ?? today : _original.AnchorDate;
+        var reference = startChanged ? Max(today, BillingCalendar.AddPeriods(anchor, interval, 1)) : today;
+        due = BillingCalendar.NextOnOrAfter(anchor, interval, reference);
+        return true;
+    }
+
+    private static DateOnly Max(DateOnly a, DateOnly b) => a >= b ? a : b;
 
     public bool IsAutomatic
     {
@@ -369,8 +451,6 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         { error = Loc.T("Err_PriceInvalid"); return false; }
         if (price < 0) { error = Loc.T("Err_PriceNegative"); return false; }
 
-        if (DueDate is null) { error = Loc.T("Err_DueRequired"); return false; }
-
         var customEvery = 1;
         if (IsCustomCycle && (!int.TryParse(CustomEveryText, NumberStyles.Integer, CultureInfo.InvariantCulture, out customEvery) || customEvery < 1 || customEvery > 999))
         { error = Loc.T("Err_CustomEvery"); return false; }
@@ -386,7 +466,20 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
             benefits.Add(new PlanBenefit { Kind = b.Kind, Amount = amount, Unit = b.Unit.Trim(), Note = b.Note.Trim() });
         }
 
-        var due = DateOnly.FromDateTime(DueDate.Value);
+        // Vencimiento: opcional. Salvo que se indique a mano, se calcula desde la contratación y la periodicidad.
+        DateOnly due, anchor;
+        if (UseManualDue)
+        {
+            if (DueDate is null) { error = Loc.T("Err_DueRequired"); return false; }
+            due = DateOnly.FromDateTime(DueDate.Value);
+            // Si la fecha no cambió se conserva el ancla (así un cobro del día 31 no se pierde).
+            anchor = !_isNew && due == _original.NextDueDate ? _original.AnchorDate : due;
+        }
+        else if (!TryComputeAutoDue(out due, out anchor))
+        {
+            error = Loc.T("Err_CustomEvery");
+            return false;
+        }
 
         var alert = new AlertSettings { Enabled = AlertsEnabled, Mode = _alertMode };
         if (AlertsEnabled)
@@ -423,7 +516,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         var newCycle = Cycle.Value;
         var newUnit = CustomUnit.Value;
         var newInterval = BillingCalendar.GetInterval(newCycle, customEvery, newUnit);
-        var scheduleChanged = _isNew || due != s.NextDueDate || oldInterval != newInterval;
+        var scheduleChanged = _isNew || due != s.NextDueDate || anchor != s.AnchorDate || oldInterval != newInterval;
         var alertChanged = scheduleChanged || !SameAlert(s.Alert, alert);
 
         s.ServiceName = service;
@@ -446,7 +539,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         if (scheduleChanged)
         {
             s.NextDueDate = due;
-            s.AnchorDate = due; // los siguientes vencimientos se calculan desde la fecha que el usuario indicó
+            s.AnchorDate = anchor; // los siguientes vencimientos se calculan desde esta fecha
         }
         if (alertChanged) s.FiredAlerts.Clear();
 
