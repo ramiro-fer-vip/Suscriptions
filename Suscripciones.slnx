@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Suscripciones.Core/Suscripciones.Core.csproj" />
-    <Project Path="src/Suscripciones.App/Suscripciones.App.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Suscripciones.Tests/Suscripciones.Tests.csproj" />
-  </Folder>
-</Solution>
