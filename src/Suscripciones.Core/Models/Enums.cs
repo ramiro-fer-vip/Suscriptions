@@ -1,0 +1,70 @@
+namespace Suscripciones.Core.Models;
+
+/// <summary>Periodicidad de cobro de una suscripción.</summary>
+public enum BillingCycle
+{
+    Weekly,
+    Biweekly,
+    Monthly,
+    Bimonthly,
+    Quarterly,
+    Semiannual,
+    Annual,
+    Custom
+}
+
+/// <summary>Unidad de tiempo usada para periodicidades personalizadas.</summary>
+public enum IntervalUnit
+{
+    Day,
+    Week,
+    Month,
+    Year
+}
+
+/// <summary>Estado de renovación configurado por el usuario.</summary>
+public enum RenewalMode
+{
+    /// <summary>La suscripción se renueva sola en cada vencimiento.</summary>
+    Automatic,
+    /// <summary>Se detuvo la renovación: termina en la fecha de vencimiento.</summary>
+    Stopped
+}
+
+/// <summary>Cómo se calculan los días de aviso de una suscripción.</summary>
+public enum AlertMode
+{
+    /// <summary>Usa los días definidos en la configuración global (7 por defecto).</summary>
+    Default,
+    /// <summary>Uno o varios avisos N días antes del vencimiento (p. ej. 7, 3, 1).</summary>
+    DaysBefore,
+    /// <summary>Un aviso en una fecha concreta anterior al vencimiento.</summary>
+    SpecificDate
+}
+
+/// <summary>Tipo de beneficio incluido en el plan.</summary>
+public enum BenefitKind
+{
+    Tokens,
+    Credits,
+    Money,
+    Other
+}
+
+/// <summary>Tipo de tarjeta.</summary>
+public enum CardKind
+{
+    Credit,
+    Debit
+}
+
+/// <summary>Estado calculado de una suscripción respecto a una fecha.</summary>
+public enum SubscriptionState
+{
+    /// <summary>Vigente y se renovará automáticamente.</summary>
+    Active,
+    /// <summary>Vigente, pero con la renovación detenida (terminará en el vencimiento).</summary>
+    Ending,
+    /// <summary>Renovación detenida y fecha de vencimiento ya pasada.</summary>
+    Expired
+}

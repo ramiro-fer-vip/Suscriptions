@@ -1,0 +1,124 @@
+using Suscripciones.Core.Services;
+
+namespace Suscripciones.Core.Models;
+
+/// <summary>Beneficio incluido en el plan: tokens, créditos o dinero.</summary>
+public sealed class PlanBenefit
+{
+    public BenefitKind Kind { get; set; } = BenefitKind.Tokens;
+    public decimal Amount { get; set; }
+
+    /// <summary>Moneda (solo cuando <see cref="Kind"/> es dinero) o descripción libre para "Otro".</summary>
+    public string Unit { get; set; } = "";
+
+    /// <summary>Texto opcional, p. ej. "por mes".</summary>
+    public string Note { get; set; } = "";
+}
+
+/// <summary>Configuración de avisos propia de una suscripción.</summary>
+public sealed class AlertSettings
+{
+    public bool Enabled { get; set; } = true;
+    public AlertMode Mode { get; set; } = AlertMode.Default;
+
+    /// <summary>Días de antelación cuando el modo es <see cref="AlertMode.DaysBefore"/>.</summary>
+    public List<int> DaysBefore { get; set; } = new() { 7 };
+
+    /// <summary>Fecha del aviso cuando el modo es <see cref="AlertMode.SpecificDate"/>.</summary>
+    public DateOnly? SpecificDate { get; set; }
+
+    /// <summary>Hora del aviso. Si es null se usa la hora global.</summary>
+    public TimeOnly? TimeOfDay { get; set; }
+}
+
+public sealed class Subscription
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Aplicación o sitio web al que se está suscrito (p. ej. ChatGPT, Netflix).</summary>
+    public string ServiceName { get; set; } = "";
+
+    /// <summary>Aplicación o sitio web a través del cual se contrató (p. ej. App Store, Google Play, web oficial).</summary>
+    public string SubscribedVia { get; set; } = "";
+
+    /// <summary>Nombre del archivo de imagen dentro de la carpeta de imágenes de la app.</summary>
+    public string? ImageFile { get; set; }
+
+    // --- Plan ---
+    /// <summary>Tipo de plan: Pro, Premium, Básico, etc.</summary>
+    public string PlanName { get; set; } = "";
+
+    /// <summary>Características del plan tal como se contrató originalmente.</summary>
+    public string PlanFeatures { get; set; } = "";
+
+    /// <summary>Tokens, créditos o dinero que incluye el plan.</summary>
+    public List<PlanBenefit> Benefits { get; set; } = new();
+
+    // --- Cobro ---
+    public decimal Price { get; set; }
+    public string Currency { get; set; } = "USD";
+
+    public BillingCycle Cycle { get; set; } = BillingCycle.Monthly;
+
+    /// <summary>Cada cuántas unidades se cobra cuando el ciclo es <see cref="BillingCycle.Custom"/>.</summary>
+    public int CustomEvery { get; set; } = 1;
+    public IntervalUnit CustomUnit { get; set; } = IntervalUnit.Month;
+
+    /// <summary>Fecha en la que se contrató.</summary>
+    public DateOnly? StartDate { get; set; }
+
+    /// <summary>Próxima fecha de vencimiento/cobro.</summary>
+    public DateOnly NextDueDate { get; set; } = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
+
+    /// <summary>
+    /// Fecha ancla desde la que se calculan todos los vencimientos. Permite que un cobro del día 31
+    /// vuelva al 31 tras un mes corto en lugar de quedarse en el 28.
+    /// </summary>
+    public DateOnly AnchorDate { get; set; } = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
+
+    public RenewalMode Renewal { get; set; } = RenewalMode.Automatic;
+
+    /// <summary>Tarjeta con la que se paga (opcional).</summary>
+    public Guid? CardId { get; set; }
+
+    public AlertSettings Alert { get; set; } = new();
+
+    /// <summary>Claves de avisos ya emitidos para el ciclo actual.</summary>
+    public List<string> FiredAlerts { get; set; } = new();
+
+    public string Notes { get; set; } = "";
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public SubscriptionState GetState(DateOnly today)
+    {
+        if (Renewal == RenewalMode.Automatic) return SubscriptionState.Active;
+        return NextDueDate < today ? SubscriptionState.Expired : SubscriptionState.Ending;
+    }
+
+    /// <summary>
+    /// Avanza el vencimiento de las suscripciones con renovación automática cuyo vencimiento ya pasó.
+    /// Devuelve true si hubo cambios.
+    /// </summary>
+    public bool RollForward(DateOnly today)
+    {
+        if (Renewal != RenewalMode.Automatic || NextDueDate >= today) return false;
+
+        var interval = BillingCalendar.GetInterval(this);
+        var next = BillingCalendar.NextOnOrAfter(AnchorDate, interval, today);
+        if (next == NextDueDate) return false;
+
+        // Una fecha específica del ciclo anterior se convierte en una antelación relativa.
+        if (Alert.Mode == AlertMode.SpecificDate && Alert.SpecificDate is { } specific)
+        {
+            var offset = Math.Max(0, NextDueDate.DayNumber - specific.DayNumber);
+            Alert.Mode = AlertMode.DaysBefore;
+            Alert.DaysBefore = new List<int> { offset };
+            Alert.SpecificDate = null;
+        }
+
+        NextDueDate = next;
+        FiredAlerts.Clear();
+        return true;
+    }
+}

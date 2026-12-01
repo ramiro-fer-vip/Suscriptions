@@ -1,0 +1,19 @@
+using Suscripciones.Core.Models;
+
+namespace Suscripciones.App.Services;
+
+/// <summary>Abstrae los cuadros de diálogo para mantener los ViewModels libres de ventanas.</summary>
+public interface IDialogService
+{
+    /// <summary>Muestra el editor de suscripción. Devuelve null si se cancela.</summary>
+    Subscription? EditSubscription(Subscription? existing);
+
+    /// <summary>Muestra el editor de tarjeta. Devuelve null si se cancela.</summary>
+    PaymentCard? EditCard(PaymentCard? existing);
+
+    bool Confirm(string title, string message);
+    void ShowError(string title, string message);
+
+    /// <summary>Selector de imagen. Devuelve la ruta o null.</summary>
+    string? PickImage();
+}

@@ -1,0 +1,480 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using Suscripciones.App.Services;
+using Suscripciones.Core.Localization;
+using Suscripciones.Core.Models;
+using Suscripciones.Core.Services;
+
+namespace Suscripciones.App.ViewModels;
+
+public sealed class BenefitEditorItem : ObservableObject
+{
+    private BenefitKind _kind = BenefitKind.Tokens;
+    private string _amountText = "";
+    private string _unit = "";
+    private string _note = "";
+
+    public BenefitKind Kind
+    {
+        get => _kind;
+        set
+        {
+            if (Set(ref _kind, value))
+            {
+                Raise(nameof(UnitHint));
+                Raise(nameof(UnitEnabled));
+            }
+        }
+    }
+    public string AmountText { get => _amountText; set => Set(ref _amountText, value); }
+    public string Unit { get => _unit; set => Set(ref _unit, value); }
+    public string Note { get => _note; set => Set(ref _note, value); }
+
+    public string UnitHint => Kind switch
+    {
+        BenefitKind.Money => Loc.T("Benefit_HintMoney"),
+        BenefitKind.Other => Loc.T("Benefit_HintOther"),
+        _ => "—"
+    };
+    public bool UnitEnabled => Kind is BenefitKind.Money or BenefitKind.Other;
+}
+
+public sealed class SubscriptionEditorViewModel : ObservableObject
+{
+    private static readonly string[] CurrencyList = { "USD", "EUR", "MXN", "COP", "PEN", "ARS", "CLP", "BRL", "GBP" };
+    private static string[] PlanList => new[]
+    {
+        Loc.T("Plan_Free"), Loc.T("Plan_Basic"), Loc.T("Plan_Standard"), "Plus", "Pro", "Premium",
+        Loc.T("Plan_Family"), Loc.T("Plan_Team"), Loc.T("Plan_Business")
+    };
+
+    private readonly Subscription _original;
+    private readonly bool _isNew;
+    private readonly AppData _data;
+    private readonly DataStore _store;
+    private readonly IDialogService _dialogs;
+    private readonly string? _originalImage;
+
+    private string _serviceName;
+    private string _subscribedVia;
+    private string _planName;
+    private string _planFeatures;
+    private string _notes;
+    private string _priceText;
+    private string _currency;
+    private Option<BillingCycle> _cycle;
+    private string _customEveryText;
+    private Option<IntervalUnit> _customUnit;
+    private DateTime? _startDate;
+    private DateTime? _dueDate;
+    private bool _isAutomatic;
+    private Option<Guid?> _card;
+    private string? _imageFile;
+    private BitmapSource? _imagePreview;
+    private bool _alertsEnabled;
+    private AlertMode _alertMode;
+    private string _daysText;
+    private DateTime? _specificDate;
+    private string _timeText;
+    private string _error = "";
+
+    public SubscriptionEditorViewModel(Subscription? existing, AppData data, DataStore store, IDialogService dialogs)
+    {
+        _isNew = existing is null;
+        _original = existing is null ? NewDefault(data.Settings) : DataStore.Clone(existing);
+        _data = data;
+        _store = store;
+        _dialogs = dialogs;
+        _originalImage = _original.ImageFile;
+
+        var s = _original;
+        _serviceName = s.ServiceName;
+        _subscribedVia = s.SubscribedVia;
+        _planName = s.PlanName;
+        _planFeatures = s.PlanFeatures;
+        _notes = s.Notes;
+        _priceText = s.Price > 0 ? s.Price.ToString("0.##", Loc.Culture) : "";
+        _currency = s.Currency;
+        CycleOptions = new[]
+        {
+            new Option<BillingCycle>(BillingCycle.Weekly, Loc.T("Opt_Weekly")),
+            new Option<BillingCycle>(BillingCycle.Biweekly, Loc.T("Opt_Biweekly")),
+            new Option<BillingCycle>(BillingCycle.Monthly, Loc.T("Opt_Monthly")),
+            new Option<BillingCycle>(BillingCycle.Bimonthly, Loc.T("Opt_Bimonthly")),
+            new Option<BillingCycle>(BillingCycle.Quarterly, Loc.T("Opt_Quarterly")),
+            new Option<BillingCycle>(BillingCycle.Semiannual, Loc.T("Opt_Semiannual")),
+            new Option<BillingCycle>(BillingCycle.Annual, Loc.T("Opt_Annual")),
+            new Option<BillingCycle>(BillingCycle.Custom, Loc.T("Opt_Custom"))
+        };
+        UnitOptions = new[]
+        {
+            new Option<IntervalUnit>(IntervalUnit.Day, Loc.T("Unit_Days")),
+            new Option<IntervalUnit>(IntervalUnit.Week, Loc.T("Unit_Weeks")),
+            new Option<IntervalUnit>(IntervalUnit.Month, Loc.T("Unit_Months")),
+            new Option<IntervalUnit>(IntervalUnit.Year, Loc.T("Unit_Years"))
+        };
+        _cycle = CycleOptions.First(o => o.Value == s.Cycle);
+        _customEveryText = Math.Max(1, s.CustomEvery).ToString(CultureInfo.InvariantCulture);
+        _customUnit = UnitOptions.First(o => o.Value == s.CustomUnit);
+        _startDate = s.StartDate?.ToDateTime(TimeOnly.MinValue);
+        _dueDate = s.NextDueDate.ToDateTime(TimeOnly.MinValue);
+        _isAutomatic = s.Renewal == RenewalMode.Automatic;
+
+        CardOptions = new[] { new Option<Guid?>(null, Loc.T("Opt_NoCard")) }
+            .Concat(data.Cards.Select(c => new Option<Guid?>(c.Id, c.DisplayName)))
+            .ToList();
+        _card = CardOptions.FirstOrDefault(o => o.Value == s.CardId) ?? CardOptions[0];
+
+        _imageFile = s.ImageFile;
+        _imagePreview = ImageLoader.Load(store.GetImagePath(_imageFile), 200);
+
+        BenefitKindOptions = new[]
+        {
+            new Option<BenefitKind>(BenefitKind.Tokens, Loc.T("Benefit_Tokens")),
+            new Option<BenefitKind>(BenefitKind.Credits, Loc.T("Benefit_Credits")),
+            new Option<BenefitKind>(BenefitKind.Money, Loc.T("Benefit_Money")),
+            new Option<BenefitKind>(BenefitKind.Other, Loc.T("Benefit_Other"))
+        };
+        foreach (var b in s.Benefits)
+        {
+            Benefits.Add(new BenefitEditorItem
+            {
+                Kind = b.Kind,
+                AmountText = b.Amount.ToString("0.##", Loc.Culture),
+                Unit = b.Unit,
+                Note = b.Note
+            });
+        }
+
+        _alertsEnabled = s.Alert.Enabled;
+        _alertMode = s.Alert.Mode;
+        _daysText = string.Join(", ", s.Alert.DaysBefore.Count > 0 ? s.Alert.DaysBefore : new List<int> { data.Settings.DefaultAlertDays });
+        _specificDate = s.Alert.SpecificDate?.ToDateTime(TimeOnly.MinValue);
+        _timeText = s.Alert.TimeOfDay?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "";
+
+        Currencies = CurrencyList.Contains(_currency) ? CurrencyList : CurrencyList.Append(_currency).ToArray();
+        Plans = PlanList.Contains(_planName) || string.IsNullOrWhiteSpace(_planName) ? PlanList : PlanList.Append(_planName).ToArray();
+
+        PickImageCommand = new RelayCommand(PickImage);
+        RemoveImageCommand = new RelayCommand(RemoveImage, () => _imageFile is not null);
+        AddBenefitCommand = new RelayCommand(() => Benefits.Add(new BenefitEditorItem
+        {
+            Kind = BenefitKind.Tokens,
+            Unit = ""
+        }));
+        RemoveBenefitCommand = new RelayCommand(p =>
+        {
+            if (p is BenefitEditorItem b) Benefits.Remove(b);
+        });
+        SaveCommand = new RelayCommand(Save);
+        CancelCommand = new RelayCommand(Cancel);
+    }
+
+    private static Subscription NewDefault(AppSettings settings)
+    {
+        var due = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
+        return new Subscription
+        {
+            Currency = settings.DefaultCurrency,
+            StartDate = DateOnly.FromDateTime(DateTime.Today),
+            NextDueDate = due,
+            AnchorDate = due
+        };
+    }
+
+    // --- Resultado ---------------------------------------------------------------------------------
+    public Subscription? Result { get; private set; }
+    public event Action<bool>? CloseRequested;
+
+    public string WindowTitle => Loc.T(_isNew ? "Ed_NewSub" : "Ed_EditSub");
+
+    // --- Listas ------------------------------------------------------------------------------------
+    public IReadOnlyList<Option<BillingCycle>> CycleOptions { get; }
+    public IReadOnlyList<Option<IntervalUnit>> UnitOptions { get; }
+    public IReadOnlyList<Option<Guid?>> CardOptions { get; }
+    public IReadOnlyList<Option<BenefitKind>> BenefitKindOptions { get; }
+    public IReadOnlyList<string> Currencies { get; }
+    public IReadOnlyList<string> Plans { get; }
+    public ObservableCollection<BenefitEditorItem> Benefits { get; } = new();
+
+    // --- Datos generales ---------------------------------------------------------------------------
+    public string ServiceName { get => _serviceName; set => Set(ref _serviceName, value); }
+    public string SubscribedVia { get => _subscribedVia; set => Set(ref _subscribedVia, value); }
+    public string PlanName { get => _planName; set => Set(ref _planName, value); }
+    public string PlanFeatures { get => _planFeatures; set => Set(ref _planFeatures, value); }
+    public string Notes { get => _notes; set => Set(ref _notes, value); }
+
+    // --- Cobro -------------------------------------------------------------------------------------
+    public string PriceText { get => _priceText; set => Set(ref _priceText, value); }
+    public string Currency { get => _currency; set => Set(ref _currency, value); }
+
+    public Option<BillingCycle> Cycle
+    {
+        get => _cycle;
+        set
+        {
+            if (Set(ref _cycle, value)) Raise(nameof(IsCustomCycle));
+        }
+    }
+    public bool IsCustomCycle => _cycle.Value == BillingCycle.Custom;
+    public string CustomEveryText { get => _customEveryText; set => Set(ref _customEveryText, value); }
+    public Option<IntervalUnit> CustomUnit { get => _customUnit; set => Set(ref _customUnit, value); }
+
+    public DateTime? StartDate { get => _startDate; set => Set(ref _startDate, value); }
+    public DateTime? DueDate { get => _dueDate; set => Set(ref _dueDate, value); }
+
+    public bool IsAutomatic
+    {
+        get => _isAutomatic;
+        set
+        {
+            if (Set(ref _isAutomatic, value)) Raise(nameof(IsStopped));
+        }
+    }
+    public bool IsStopped
+    {
+        get => !_isAutomatic;
+        set => IsAutomatic = !value;
+    }
+
+    public Option<Guid?> Card { get => _card; set => Set(ref _card, value); }
+
+    // --- Imagen ------------------------------------------------------------------------------------
+    public BitmapSource? ImagePreview { get => _imagePreview; private set { if (Set(ref _imagePreview, value)) Raise(nameof(HasImage)); } }
+    public bool HasImage => _imagePreview is not null;
+    public string Initial => string.IsNullOrWhiteSpace(_serviceName) ? "?" : _serviceName.Trim()[..1].ToUpperInvariant();
+
+    // --- Alertas -----------------------------------------------------------------------------------
+    public bool AlertsEnabled { get => _alertsEnabled; set => Set(ref _alertsEnabled, value); }
+
+    public bool IsModeDefault { get => _alertMode == AlertMode.Default; set { if (value) SetMode(AlertMode.Default); } }
+    public bool IsModeDays { get => _alertMode == AlertMode.DaysBefore; set { if (value) SetMode(AlertMode.DaysBefore); } }
+    public bool IsModeDate { get => _alertMode == AlertMode.SpecificDate; set { if (value) SetMode(AlertMode.SpecificDate); } }
+
+    private void SetMode(AlertMode mode)
+    {
+        if (_alertMode == mode) return;
+        _alertMode = mode;
+        Raise(nameof(IsModeDefault));
+        Raise(nameof(IsModeDays));
+        Raise(nameof(IsModeDate));
+    }
+
+    public string DaysText { get => _daysText; set => Set(ref _daysText, value); }
+    public DateTime? SpecificDate { get => _specificDate; set => Set(ref _specificDate, value); }
+    public string TimeText { get => _timeText; set => Set(ref _timeText, value); }
+
+    public string DefaultAlertDescription =>
+        Loc.T("Ed_DefaultAlertDesc", _data.Settings.DefaultAlertDays, _data.Settings.DefaultAlertTime.ToString("HH:mm", CultureInfo.InvariantCulture));
+    public string TimeHint => Loc.T("Ed_TimeHint", _data.Settings.DefaultAlertTime.ToString("HH:mm", CultureInfo.InvariantCulture));
+
+    public string Error { get => _error; private set { if (Set(ref _error, value)) Raise(nameof(HasError)); } }
+    public bool HasError => !string.IsNullOrEmpty(_error);
+
+    // --- Comandos ----------------------------------------------------------------------------------
+    public ICommand PickImageCommand { get; }
+    public ICommand RemoveImageCommand { get; }
+    public ICommand AddBenefitCommand { get; }
+    public ICommand RemoveBenefitCommand { get; }
+    public ICommand SaveCommand { get; }
+    public ICommand CancelCommand { get; }
+
+    private void PickImage()
+    {
+        var path = _dialogs.PickImage();
+        if (path is null) return;
+
+        try
+        {
+            var imported = _store.ImportImage(path);
+            DiscardPendingImage();
+            _imageFile = imported;
+            ImagePreview = ImageLoader.Load(_store.GetImagePath(imported), 200);
+            if (ImagePreview is null)
+            {
+                _store.DeleteImage(imported);
+                _imageFile = _originalImage;
+                ImagePreview = ImageLoader.Load(_store.GetImagePath(_imageFile), 200);
+                Error = Loc.T("Err_ImageRead");
+            }
+            else
+            {
+                Error = "";
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            Error = ex is InvalidOperationException ? ex.Message : Loc.T("Err_ImageCopy", ex.Message);
+        }
+        Raise(nameof(HasImage));
+    }
+
+    private void RemoveImage()
+    {
+        DiscardPendingImage();
+        _imageFile = null;
+        ImagePreview = null;
+    }
+
+    /// <summary>Borra la imagen importada en esta sesión de edición (si no es la original).</summary>
+    private void DiscardPendingImage()
+    {
+        if (_imageFile is not null && _imageFile != _originalImage)
+            _store.DeleteImage(_imageFile);
+    }
+
+    private void Cancel()
+    {
+        DiscardPendingImage();
+        CloseRequested?.Invoke(false);
+    }
+
+    /// <summary>Se llama si la ventana se cierra sin pulsar Guardar.</summary>
+    public void OnWindowClosed()
+    {
+        if (Result is null) DiscardPendingImage();
+    }
+
+    private void Save()
+    {
+        if (!TryBuild(out var result, out var error))
+        {
+            Error = error;
+            return;
+        }
+
+        // Si se reemplazó o quitó la imagen original, se elimina el archivo anterior.
+        if (_originalImage is not null && _originalImage != _imageFile)
+            _store.DeleteImage(_originalImage);
+
+        Result = result;
+        CloseRequested?.Invoke(true);
+    }
+
+    private bool TryBuild(out Subscription result, out string error)
+    {
+        result = _original;
+        error = "";
+
+        var service = ServiceName.Trim();
+        if (service.Length == 0) { error = Loc.T("Err_ServiceRequired"); return false; }
+
+        decimal price = 0;
+        if (!string.IsNullOrWhiteSpace(PriceText) && !TryParseDecimal(PriceText, out price))
+        { error = Loc.T("Err_PriceInvalid"); return false; }
+        if (price < 0) { error = Loc.T("Err_PriceNegative"); return false; }
+
+        if (DueDate is null) { error = Loc.T("Err_DueRequired"); return false; }
+
+        var customEvery = 1;
+        if (IsCustomCycle && (!int.TryParse(CustomEveryText, NumberStyles.Integer, CultureInfo.InvariantCulture, out customEvery) || customEvery < 1 || customEvery > 999))
+        { error = Loc.T("Err_CustomEvery"); return false; }
+
+        var benefits = new List<PlanBenefit>();
+        foreach (var b in Benefits)
+        {
+            if (string.IsNullOrWhiteSpace(b.AmountText) && string.IsNullOrWhiteSpace(b.Unit) && string.IsNullOrWhiteSpace(b.Note)) continue;
+            if (!TryParseDecimal(b.AmountText, out var amount) || amount < 0)
+            { error = Loc.T("Err_BenefitAmount"); return false; }
+            if (b.Kind == BenefitKind.Money && string.IsNullOrWhiteSpace(b.Unit))
+            { error = Loc.T("Err_BenefitCurrency"); return false; }
+            benefits.Add(new PlanBenefit { Kind = b.Kind, Amount = amount, Unit = b.Unit.Trim(), Note = b.Note.Trim() });
+        }
+
+        var due = DateOnly.FromDateTime(DueDate.Value);
+
+        var alert = new AlertSettings { Enabled = AlertsEnabled, Mode = _alertMode };
+        if (AlertsEnabled)
+        {
+            if (_alertMode == AlertMode.DaysBefore)
+            {
+                if (!TryParseDays(DaysText, out var days))
+                { error = Loc.T("Err_Days"); return false; }
+                alert.DaysBefore = days;
+            }
+            else if (_alertMode == AlertMode.SpecificDate)
+            {
+                if (SpecificDate is null) { error = Loc.T("Err_AlertDateRequired"); return false; }
+                var specific = DateOnly.FromDateTime(SpecificDate.Value);
+                if (specific > due) { error = Loc.T("Err_AlertDateAfter"); return false; }
+                alert.SpecificDate = specific;
+            }
+
+            if (!string.IsNullOrWhiteSpace(TimeText))
+            {
+                if (!TimeOnly.TryParseExact(TimeText.Trim(), new[] { "H:mm", "HH:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+                { error = Loc.T("Err_Time"); return false; }
+                alert.TimeOfDay = time;
+            }
+        }
+        else
+        {
+            alert.DaysBefore = _original.Alert.DaysBefore;
+        }
+        if (alert.DaysBefore.Count == 0) alert.DaysBefore = new List<int> { _data.Settings.DefaultAlertDays };
+
+        var s = _original;
+        var oldInterval = BillingCalendar.GetInterval(s);
+        var newCycle = Cycle.Value;
+        var newUnit = CustomUnit.Value;
+        var newInterval = BillingCalendar.GetInterval(newCycle, customEvery, newUnit);
+        var scheduleChanged = _isNew || due != s.NextDueDate || oldInterval != newInterval;
+        var alertChanged = scheduleChanged || !SameAlert(s.Alert, alert);
+
+        s.ServiceName = service;
+        s.SubscribedVia = SubscribedVia.Trim();
+        s.PlanName = PlanName.Trim();
+        s.PlanFeatures = PlanFeatures.Trim();
+        s.Notes = Notes.Trim();
+        s.Price = price;
+        s.Currency = string.IsNullOrWhiteSpace(Currency) ? _data.Settings.DefaultCurrency : Currency.Trim().ToUpperInvariant();
+        s.Cycle = newCycle;
+        s.CustomEvery = customEvery;
+        s.CustomUnit = newUnit;
+        s.StartDate = StartDate is null ? null : DateOnly.FromDateTime(StartDate.Value);
+        s.Renewal = IsAutomatic ? RenewalMode.Automatic : RenewalMode.Stopped;
+        s.CardId = Card.Value;
+        s.ImageFile = _imageFile;
+        s.Benefits = benefits;
+        s.Alert = alert;
+
+        if (scheduleChanged)
+        {
+            s.NextDueDate = due;
+            s.AnchorDate = due; // los siguientes vencimientos se calculan desde la fecha que el usuario indicó
+        }
+        if (alertChanged) s.FiredAlerts.Clear();
+
+        result = s;
+        return true;
+    }
+
+    private static bool SameAlert(AlertSettings a, AlertSettings b) =>
+        a.Enabled == b.Enabled && a.Mode == b.Mode && a.SpecificDate == b.SpecificDate &&
+        a.TimeOfDay == b.TimeOfDay && a.DaysBefore.OrderBy(x => x).SequenceEqual(b.DaysBefore.OrderBy(x => x));
+
+    public static bool TryParseDecimal(string text, out decimal value)
+    {
+        text = text.Trim();
+        return decimal.TryParse(text, NumberStyles.Number, Loc.Culture, out value)
+               || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+    }
+
+    public static bool TryParseDays(string text, out List<int> days)
+    {
+        days = new List<int>();
+        foreach (var part in text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var d) || d < 0 || d > 365)
+                return false;
+            days.Add(d);
+        }
+        days = days.Distinct().OrderByDescending(d => d).ToList();
+        return days.Count > 0;
+    }
+}

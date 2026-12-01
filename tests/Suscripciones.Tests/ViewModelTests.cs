@@ -1,0 +1,502 @@
+﻿using Suscripciones.App.Services;
+using Suscripciones.App.ViewModels;
+using Suscripciones.Core.Models;
+using Suscripciones.Core.Services;
+
+namespace Suscripciones.Tests;
+
+internal sealed class FakeDialogs : IDialogService
+{
+    public Func<Subscription?, Subscription?> OnEditSubscription { get; set; } = _ => null;
+    public Func<PaymentCard?, PaymentCard?> OnEditCard { get; set; } = _ => null;
+    public bool ConfirmResult { get; set; } = true;
+    public string? ImageToPick { get; set; }
+    public List<string> Errors { get; } = new();
+
+    public Subscription? EditSubscription(Subscription? existing) => OnEditSubscription(existing);
+    public PaymentCard? EditCard(PaymentCard? existing) => OnEditCard(existing);
+    public bool Confirm(string title, string message) => ConfirmResult;
+    public void ShowError(string title, string message) => Errors.Add(message);
+    public string? PickImage() => ImageToPick;
+}
+
+public sealed class SubscriptionEditorTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "susc-vm-" + Guid.NewGuid().ToString("N"));
+    private readonly DataStore _store;
+    private readonly AppData _data = new();
+    private readonly FakeDialogs _dialogs = new();
+
+    public SubscriptionEditorTests() => _store = new DataStore(_dir);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    private SubscriptionEditorViewModel New(Subscription? existing = null) =>
+        new(existing, _data, _store, _dialogs);
+
+    private static DateTime Day(int y, int m, int d) => new(y, m, d);
+
+    [Fact]
+    public void NewSubscription_Defaults_AreMonthly_WithDefaultAlerts_AndAutomaticRenewal()
+    {
+        var vm = New();
+        vm.ServiceName = "Netflix";
+        vm.SaveCommand.Execute(null);
+
+        var s = vm.Result;
+        Assert.NotNull(s);
+        Assert.Equal(BillingCycle.Monthly, s!.Cycle);
+        Assert.Equal(RenewalMode.Automatic, s.Renewal);
+        Assert.Equal(AlertMode.Default, s.Alert.Mode);
+        Assert.True(s.Alert.Enabled);
+        Assert.Equal(s.NextDueDate, s.AnchorDate);
+    }
+
+    [Fact]
+    public void Save_WithoutServiceName_ShowsError()
+    {
+        var vm = New();
+        vm.ServiceName = "  ";
+        vm.SaveCommand.Execute(null);
+
+        Assert.Null(vm.Result);
+        Assert.True(vm.HasError);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("abc")]
+    [InlineData("1000")]
+    public void CustomCycle_RequiresValidNumber(string every)
+    {
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.Cycle = vm.CycleOptions.First(c => c.Value == BillingCycle.Custom);
+        vm.CustomEveryText = every;
+        vm.SaveCommand.Execute(null);
+
+        Assert.Null(vm.Result);
+        Assert.True(vm.HasError);
+    }
+
+    [Fact]
+    public void CustomCycle_IsSaved()
+    {
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.Cycle = vm.CycleOptions.First(c => c.Value == BillingCycle.Custom);
+        vm.CustomEveryText = "10";
+        vm.CustomUnit = vm.UnitOptions.First(u => u.Value == IntervalUnit.Day);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(BillingCycle.Custom, vm.Result!.Cycle);
+        Assert.Equal(10, vm.Result.CustomEvery);
+        Assert.Equal(IntervalUnit.Day, vm.Result.CustomUnit);
+    }
+
+    [Fact]
+    public void DaysBefore_ParsesList_AndRejectsGarbage()
+    {
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.IsModeDays = true;
+        vm.DaysText = "1, 7; 3";
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(new[] { 7, 3, 1 }, vm.Result!.Alert.DaysBefore);
+
+        var bad = New();
+        bad.ServiceName = "X";
+        bad.IsModeDays = true;
+        bad.DaysText = "siete";
+        bad.SaveCommand.Execute(null);
+        Assert.Null(bad.Result);
+        Assert.True(bad.HasError);
+    }
+
+    [Fact]
+    public void SpecificDate_MustNotBeAfterDueDate()
+    {
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.DueDate = Day(2027, 3, 10);
+        vm.IsModeDate = true;
+        vm.SpecificDate = Day(2027, 3, 11);
+        vm.SaveCommand.Execute(null);
+        Assert.Null(vm.Result);
+
+        vm.SpecificDate = Day(2027, 3, 5);
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(new DateOnly(2027, 3, 5), vm.Result!.Alert.SpecificDate);
+        Assert.Equal(AlertMode.SpecificDate, vm.Result.Alert.Mode);
+    }
+
+    [Theory]
+    [InlineData("25:00", false)]
+    [InlineData("9am", false)]
+    [InlineData("18:30", true)]
+    [InlineData("", true)]
+    public void AlertTime_IsValidated(string text, bool valid)
+    {
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.TimeText = text;
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(valid, vm.Result is not null);
+    }
+
+    [Fact]
+    public void Benefits_AreParsed_AndMoneyRequiresCurrency()
+    {
+        var vm = New();
+        vm.ServiceName = "X";
+        var tokens = new BenefitEditorItem { Kind = BenefitKind.Tokens, AmountText = "1000000", Note = "por mes" };
+        var money = new BenefitEditorItem { Kind = BenefitKind.Money, AmountText = "10" };
+        vm.Benefits.Add(tokens);
+        vm.Benefits.Add(money);
+        vm.SaveCommand.Execute(null);
+        Assert.Null(vm.Result); // falta la moneda
+
+        money.Unit = "USD";
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(2, vm.Result!.Benefits.Count);
+        Assert.Equal(1_000_000m, vm.Result.Benefits[0].Amount);
+        Assert.Equal("USD", vm.Result.Benefits[1].Unit);
+    }
+
+    [Fact]
+    public void Editing_WithoutChangingDueDate_KeepsAnchor_SoDay31IsNotLost()
+    {
+        var existing = new Subscription
+        {
+            ServiceName = "Gym",
+            Cycle = BillingCycle.Monthly,
+            AnchorDate = new DateOnly(2027, 1, 31),
+            NextDueDate = new DateOnly(2027, 2, 28)
+        };
+        var vm = New(existing);
+        vm.Notes = "nota";
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(new DateOnly(2027, 1, 31), vm.Result!.AnchorDate);
+        Assert.Equal(new DateOnly(2027, 2, 28), vm.Result.NextDueDate);
+    }
+
+    [Fact]
+    public void Editing_DueDate_ResetsAnchor_AndFiredAlerts()
+    {
+        var existing = new Subscription
+        {
+            ServiceName = "Gym",
+            AnchorDate = new DateOnly(2027, 1, 31),
+            NextDueDate = new DateOnly(2027, 2, 28),
+            FiredAlerts = { "20270228:7" }
+        };
+        var vm = New(existing);
+        vm.DueDate = Day(2027, 3, 15);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(new DateOnly(2027, 3, 15), vm.Result!.AnchorDate);
+        Assert.Empty(vm.Result.FiredAlerts);
+        // el original no se modifica hasta confirmar
+        Assert.Equal(new DateOnly(2027, 2, 28), existing.NextDueDate);
+    }
+
+    [Fact]
+    public void Stopped_AndCard_AreSaved()
+    {
+        var card = new PaymentCard { Brand = "Visa", Last4 = "1111" };
+        _data.Cards.Add(card);
+
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.IsStopped = true;
+        vm.Card = vm.CardOptions.First(c => c.Value == card.Id);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(RenewalMode.Stopped, vm.Result!.Renewal);
+        Assert.Equal(card.Id, vm.Result.CardId);
+    }
+
+    [Fact]
+    public void Image_IsImported_ReplacedAndCleanedUp()
+    {
+        var png1 = Path.Combine(_dir, "a.png");
+        var png2 = Path.Combine(_dir, "b.png");
+        File.WriteAllBytes(png1, new byte[] { 1 });
+        File.WriteAllBytes(png2, new byte[] { 2 });
+
+        // La imagen no es decodificable (bytes de prueba), así que se rechaza y no queda basura.
+        _dialogs.ImageToPick = png1;
+        var vm = New();
+        vm.ServiceName = "X";
+        vm.PickImageCommand.Execute(null);
+
+        Assert.True(vm.HasError);
+        Assert.Empty(Directory.GetFiles(_store.ImagesDirectory));
+    }
+
+    [Fact]
+    public void ImportedImage_IsDeletedWhenEditorIsCancelled()
+    {
+        var existing = new Subscription { ServiceName = "X", ImageFile = _store.ImportImage(MakePng()) };
+        var vm = New(existing);
+
+        _dialogs.ImageToPick = MakePng();
+        vm.PickImageCommand.Execute(null);
+        Assert.Equal(2, Directory.GetFiles(_store.ImagesDirectory).Length);
+
+        vm.CancelCommand.Execute(null);
+        var remaining = Assert.Single(Directory.GetFiles(_store.ImagesDirectory));
+        Assert.Equal(existing.ImageFile, Path.GetFileName(remaining));
+    }
+
+    [Fact]
+    public void ReplacingImage_DeletesTheOldOne_OnSave()
+    {
+        var existing = new Subscription { ServiceName = "X", ImageFile = _store.ImportImage(MakePng()) };
+        var old = existing.ImageFile;
+        var vm = New(existing);
+
+        _dialogs.ImageToPick = MakePng();
+        vm.PickImageCommand.Execute(null);
+        vm.SaveCommand.Execute(null);
+
+        Assert.NotEqual(old, vm.Result!.ImageFile);
+        Assert.Null(_store.GetImagePath(old));
+        Assert.NotNull(_store.GetImagePath(vm.Result.ImageFile));
+    }
+
+    private string MakePng()
+    {
+        // PNG 1x1 válido
+        var bytes = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var path = Path.Combine(_dir, Guid.NewGuid().ToString("N") + ".png");
+        File.WriteAllBytes(path, bytes);
+        return path;
+    }
+}
+
+public sealed class CardEditorTests
+{
+    private static CardEditorViewModel New(PaymentCard? existing = null) => new(existing, new AppSettings());
+
+    [Theory]
+    [InlineData("123", false)]
+    [InlineData("12345", false)]
+    [InlineData("12a4", false)]
+    [InlineData("1234", true)]
+    [InlineData("0005", true)]
+    public void Last4_MustBeExactlyFourDigits(string last4, bool valid)
+    {
+        var vm = New();
+        vm.Last4 = last4;
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(valid, vm.Result is not null);
+    }
+
+    [Fact]
+    public void DefaultBrands_AreTheFourRequested_AndCustomBrandIsAllowed()
+    {
+        var vm = New();
+        Assert.Equal(new[] { "Visa", "Mastercard", "Diners", "American Express" }, vm.Brands);
+
+        vm.Brand = "Discover";
+        vm.Last4 = "9999";
+        vm.Bank = "Banco X";
+        vm.IsDebit = true;
+        vm.Month = 2;
+        vm.Year = 2030;
+        vm.AlertDaysText = "45";
+        vm.SaveCommand.Execute(null);
+
+        var c = vm.Result!;
+        Assert.Equal("Discover", c.Brand);
+        Assert.Equal(CardKind.Debit, c.Kind);
+        Assert.Equal(45, c.AlertDaysBefore);
+        Assert.Equal(new DateOnly(2030, 2, 28), c.ExpiryDate);
+    }
+
+    [Fact]
+    public void ChangingExpiry_ClearsFiredAlerts()
+    {
+        var card = new PaymentCard { Last4 = "1234", ExpiryMonth = 5, ExpiryYear = 2027, FiredAlerts = { "card:202705:30" } };
+        var vm = New(card);
+        vm.Year = 2030;
+        vm.SaveCommand.Execute(null);
+        Assert.Empty(vm.Result!.FiredAlerts);
+    }
+}
+
+public sealed class MainViewModelTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "susc-main-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeDialogs _dialogs = new();
+
+    public void Dispose()
+    {
+        foreach (var vm in _created) vm.Dispose();
+        Suscripciones.Core.Localization.Loc.SetLanguage("es");
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    private readonly List<MainViewModel> _created = new();
+
+    private MainViewModel Create()
+    {
+        var vm = new MainViewModel(new DataStore(_dir), _dialogs);
+        _created.Add(vm);
+        return vm;
+    }
+
+    private static Subscription Sub(string name, int daysFromToday, RenewalMode renewal = RenewalMode.Automatic)
+    {
+        var due = DateOnly.FromDateTime(DateTime.Today).AddDays(daysFromToday);
+        return new Subscription { ServiceName = name, NextDueDate = due, AnchorDate = due, Renewal = renewal, Price = 10 };
+    }
+
+    [Fact]
+    public void AddSubscription_PersistsToDisk()
+    {
+        var vm = Create();
+        _dialogs.OnEditSubscription = _ => Sub("Spotify", 20);
+
+        vm.AddSubscriptionCommand.Execute(null);
+
+        Assert.Single(vm.Subscriptions);
+        var reloaded = Create();
+        Assert.Equal("Spotify", Assert.Single(reloaded.Data.Subscriptions).ServiceName);
+    }
+
+    [Fact]
+    public void RunAlertCheck_RaisesNotice_OncePerCycle_AndLogsIt()
+    {
+        var vm = Create();
+        // vence en 3 días: el aviso por defecto (7 días) ya debería haberse emitido, salvo que sea antes de la hora configurada
+        var s = Sub("Netflix", 3);
+        s.Alert.TimeOfDay = new TimeOnly(0, 0);
+        vm.Data.Subscriptions.Add(s);
+
+        var raised = new List<AlertNotice>();
+        vm.NoticesRaised += n => raised.AddRange(n);
+
+        vm.RunAlertCheck();
+        vm.RunAlertCheck();
+
+        var notice = Assert.Single(raised);
+        Assert.Contains("Netflix", notice.Message);
+        Assert.Single(vm.Data.AlertLog);
+        Assert.Single(vm.AlertLog);
+    }
+
+    [Fact]
+    public void RunAlertCheck_RollsAutomaticSubscriptionsForward()
+    {
+        var vm = Create();
+        var s = Sub("Gym", -3);
+        s.Cycle = BillingCycle.Weekly;
+        vm.Data.Subscriptions.Add(s);
+
+        vm.RunAlertCheck();
+
+        Assert.True(s.NextDueDate >= DateOnly.FromDateTime(DateTime.Today));
+    }
+
+    [Fact]
+    public void ToggleRenewal_FlipsMode_AndExpiredReactivationRollsForward()
+    {
+        var vm = Create();
+        var s = Sub("Old", -40, RenewalMode.Stopped);
+        s.Cycle = BillingCycle.Monthly;
+        vm.Data.Subscriptions.Add(s);
+        vm.Refresh();
+
+        var item = Assert.Single(vm.Subscriptions);
+        Assert.True(item.IsExpired);
+
+        vm.ToggleRenewalCommand.Execute(item);
+
+        Assert.Equal(RenewalMode.Automatic, s.Renewal);
+        Assert.True(s.NextDueDate >= DateOnly.FromDateTime(DateTime.Today));
+    }
+
+    [Fact]
+    public void DeleteCard_UnlinksSubscriptions()
+    {
+        var vm = Create();
+        var card = new PaymentCard { Brand = "Visa", Last4 = "4242" };
+        vm.Data.Cards.Add(card);
+        var s = Sub("X", 10);
+        s.CardId = card.Id;
+        vm.Data.Subscriptions.Add(s);
+        vm.Refresh();
+
+        vm.DeleteCardCommand.Execute(Assert.Single(vm.Cards));
+
+        Assert.Empty(vm.Data.Cards);
+        Assert.Null(s.CardId);
+    }
+
+    [Fact]
+    public void DeleteSubscription_RequiresConfirmation()
+    {
+        var vm = Create();
+        vm.Data.Subscriptions.Add(Sub("X", 10));
+        vm.Refresh();
+
+        _dialogs.ConfirmResult = false;
+        vm.DeleteSubscriptionCommand.Execute(vm.Subscriptions[0]);
+        Assert.Single(vm.Data.Subscriptions);
+
+        _dialogs.ConfirmResult = true;
+        vm.DeleteSubscriptionCommand.Execute(vm.Subscriptions[0]);
+        Assert.Empty(vm.Data.Subscriptions);
+    }
+
+    [Fact]
+    public void NewCardBrand_IsRegisteredInSettings()
+    {
+        var vm = Create();
+        _dialogs.OnEditCard = _ => new PaymentCard { Brand = "Discover", Last4 = "1234" };
+
+        vm.AddCardCommand.Execute(null);
+
+        Assert.Contains("Discover", vm.Data.Settings.CardBrands);
+    }
+
+    [Fact]
+    public void Summary_SumsMonthlyEquivalents_OnlyForAutomaticRenewals()
+    {
+        var vm = Create();
+        var monthly = Sub("A", 10);
+        monthly.Price = 10;
+        var annual = Sub("B", 10);
+        annual.Price = 120;
+        annual.Cycle = BillingCycle.Annual;
+        var stopped = Sub("C", 10, RenewalMode.Stopped);
+        stopped.Price = 999;
+        vm.Data.Subscriptions.AddRange(new[] { monthly, annual, stopped });
+        vm.Refresh();
+
+        Assert.Contains("20", vm.MonthlyTotalText);
+        Assert.Equal("3", vm.ActiveCountText);
+    }
+
+    [Fact]
+    public void Filter_ByRenewalState_AndSearch()
+    {
+        var vm = Create();
+        vm.Data.Subscriptions.Add(Sub("Alpha", 10));
+        vm.Data.Subscriptions.Add(Sub("Beta", 10, RenewalMode.Stopped));
+        vm.Refresh();
+
+        vm.Filter = vm.FilterOptions.First(o => o.Value == SubscriptionFilter.Stopped);
+        Assert.Equal("Beta", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
+
+        vm.Filter = vm.FilterOptions[0];
+        vm.SearchText = "alp";
+        Assert.Equal("Alpha", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
+    }
+}

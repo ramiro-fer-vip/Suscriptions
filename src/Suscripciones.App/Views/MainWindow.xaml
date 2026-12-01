@@ -1,0 +1,596 @@
+﻿<Window x:Class="Suscripciones.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Suscripciones.App.Localization"
+        Title="{loc:T App_Title}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1220" Height="780" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+
+        <!-- Fila de suscripción -->
+        <DataTemplate x:Key="SubscriptionTemplate">
+            <Border Style="{StaticResource SubscriptionCard}" Margin="0,0,0,10"
+                    ToolTip="{Binding DetailsTooltip}"
+                    ToolTipService.IsEnabled="{Binding HasDetails}"
+                    ToolTipService.InitialShowDelay="600">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" MinWidth="150" />
+                        <ColumnDefinition Width="Auto" MinWidth="120" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Caja de imagen -->
+                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                        <Border Style="{StaticResource ImageBox}">
+                            <TextBlock Text="{Binding Initial}" FontSize="26" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       Visibility="{Binding HasImage, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                        </Border>
+                        <Border Style="{StaticResource ImageBox}"
+                                Visibility="{Binding HasImage, Converter={StaticResource Vis}}">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Image}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+
+                    <!-- Datos principales -->
+                    <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding ServiceName}" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <Border Style="{StaticResource AccentChip}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding HasPlan, Converter={StaticResource Vis}}">
+                                <TextBlock Text="{Binding PlanText}" Style="{StaticResource ChipText}"
+                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}" Margin="0,2,0,6"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                        <WrapPanel>
+                            <Border Style="{StaticResource RenewalChip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,5,0"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                        <TextBlock.Text>&#xE895;</TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding RenewalText}" Style="{StaticResource ChipText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Chip}" Visibility="{Binding HasCard, Converter={StaticResource Vis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,5,0"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                        <TextBlock.Text>&#xE8C7;</TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding CardText}" Style="{StaticResource ChipText}" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding BenefitChips}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource AccentChip}">
+                                            <TextBlock Text="{Binding}" Style="{StaticResource ChipText}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,5,0"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                <TextBlock.Text>&#xEA8F;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{Binding AlertText}" Style="{StaticResource TertiaryText}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Vencimiento -->
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <Border Style="{StaticResource UrgencyBadge}">
+                            <TextBlock Text="{Binding DaysLeftText}" Style="{StaticResource UrgencyBadgeText}" />
+                        </Border>
+                        <TextBlock Text="{Binding DueText}" Style="{StaticResource SecondaryText}"
+                                   HorizontalAlignment="Right" TextAlignment="Right" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <!-- Precio -->
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding PriceText}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding CycleText}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" />
+                    </StackPanel>
+
+                    <!-- Acciones -->
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}"
+                                ToolTip="{Binding ToggleRenewalTooltip}" AutomationProperties.Name="{Binding ToggleRenewalTooltip}"
+                                Command="{Binding DataContext.ToggleRenewalCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock FontSize="15">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+                                        <Setter Property="Text" Value="&#xE769;" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAutomatic}" Value="False">
+                                                <Setter Property="Text" Value="&#xE768;" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Action_Edit}" AutomationProperties.Name="{loc:T Action_Edit}"
+                                Command="{Binding DataContext.EditSubscriptionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE70F;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Action_Delete}" AutomationProperties.Name="{loc:T Action_Delete}"
+                                Command="{Binding DataContext.DeleteSubscriptionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE74D;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Fila de tarjeta -->
+        <DataTemplate x:Key="CardTemplate">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" MinWidth="170" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource ImageBox}" Width="56" Height="40" CornerRadius="6">
+                        <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        <TextBlock Style="{StaticResource TertiaryText}" Margin="0,4,0,0">
+                            <Run Text="{Binding UsageText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding AlertText, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <Border Style="{StaticResource UrgencyBadge}">
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource UrgencyBadgeText}" />
+                        </Border>
+                        <TextBlock Text="{Binding ExpiryText}" Style="{StaticResource SecondaryText}"
+                                   HorizontalAlignment="Right" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Action_Edit}" AutomationProperties.Name="{loc:T Action_Edit}"
+                                Command="{Binding DataContext.EditCardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE70F;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Action_Delete}" AutomationProperties.Name="{loc:T Action_Delete}"
+                                Command="{Binding DataContext.DeleteCardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE74D;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Próximo vencimiento -->
+        <DataTemplate x:Key="UpcomingTemplate">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8" Padding="14,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource SecondaryText}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Border Style="{StaticResource UrgencyBadge}">
+                            <TextBlock Text="{Binding DaysText}" Style="{StaticResource UrgencyBadgeText}" />
+                        </Border>
+                        <TextBlock Text="{Binding DateText}" Style="{StaticResource TertiaryText}"
+                                   HorizontalAlignment="Right" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Aviso emitido -->
+        <DataTemplate x:Key="LogTemplate">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8" Padding="14,10">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding TimeText}" Style="{StaticResource TertiaryText}" HorizontalAlignment="Right" />
+                    </Grid>
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource SecondaryText}" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BrandTemplate">
+            <TextBlock Text="{Binding}" Padding="4,4" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navegación -->
+        <Grid Grid.Column="0" Margin="12,16,12,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="8,4,0,24">
+                <Image Source="pack://application:,,,/Assets/app.ico" Width="32" Height="32" />
+                <TextBlock Text="{loc:T App_Title}" FontSize="18" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1">
+                <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Subscriptions}" Tag="&#xE8F1;"
+                             IsChecked="{Binding IsSubscriptionsPage, Mode=TwoWay}" />
+                <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Cards}" Tag="&#xE8C7;"
+                             IsChecked="{Binding IsCardsPage, Mode=TwoWay}" />
+                <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Alerts}" Tag="&#xEA8F;"
+                             IsChecked="{Binding IsAlertsPage, Mode=TwoWay}" />
+                <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Settings}" Tag="&#xE713;"
+                             IsChecked="{Binding IsSettingsPage, Mode=TwoWay}" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="2" Style="{StaticResource TertiaryText}" Margin="10,0,6,0"
+                       Text="{loc:T Nav_BackgroundHint}" />
+        </Grid>
+
+        <!-- Contenido -->
+        <Grid Grid.Column="1" Margin="0,0,28,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Barra superior: selector de idioma (bandera) -->
+            <Button x:Name="LanguageButton" Grid.Row="0" HorizontalAlignment="Right" Margin="0,14,0,0" Padding="10,6"
+                    Click="LanguageButton_Click" ToolTip="{Binding LanguageTooltip}"
+                    AutomationProperties.Name="{Binding LanguageTooltip}">
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource FlagBox}" Background="{Binding CurrentFlag, Converter={StaticResource FlagBrush}}" />
+                    <TextBlock Style="{StaticResource Glyph}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock.Text>&#xE70D;</TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+            </Button>
+
+            <!-- ===== Suscripciones ===== -->
+            <Grid Grid.Row="1" Margin="8,4,0,16" Visibility="{Binding IsSubscriptionsPage, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Margin="0,0,0,16">
+                    <TextBlock Text="{loc:T Nav_Subscriptions}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+                    <Button HorizontalAlignment="Right" Padding="16,8" Command="{Binding AddSubscriptionCommand}" AutomationProperties.Name="{loc:T Subs_Add}"
+                            Style="{DynamicResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Margin="0,0,8,0">
+                                <TextBlock.Text>&#xE710;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Subs_Add}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,16">
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Summary_Monthly}" Style="{StaticResource SecondaryText}" />
+                            <TextBlock Text="{Binding MonthlyTotalText}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:T Summary_MonthlyHint}" Style="{StaticResource TertiaryText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Margin="4,0">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Summary_Active}" Style="{StaticResource SecondaryText}" />
+                            <TextBlock Text="{Binding ActiveCountText}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{loc:T Summary_ActiveHint}" Style="{StaticResource TertiaryText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Summary_Next}" Style="{StaticResource SecondaryText}" />
+                            <TextBlock Text="{Binding NextDueText}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding NextDueDetail}" Style="{StaticResource TertiaryText}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12"
+                            Visibility="{Binding HasSubscriptions, Converter={StaticResource Vis}}">
+                    <Grid Width="300">
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="{loc:T Search_Tooltip}" />
+                        <TextBlock Text="{loc:T Search_Placeholder}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                   Visibility="{Binding SearchText, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                    </Grid>
+                    <ComboBox Width="220" Margin="12,0,0,0" ItemsSource="{Binding FilterOptions}" DisplayMemberPath="Label"
+                              SelectedItem="{Binding Filter}" />
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding SubscriptionsView}" ItemTemplate="{StaticResource SubscriptionTemplate}" />
+
+                        <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
+                                    Visibility="{Binding NoSubscriptions, Converter={StaticResource Vis}}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                <TextBlock.Text>&#xE8F1;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Empty_SubsTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{loc:T Empty_SubsText}"
+                                       Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ===== Tarjetas ===== -->
+            <Grid Grid.Row="1" Margin="8,4,0,16" Visibility="{Binding IsCardsPage, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Nav_Cards}" Style="{StaticResource PageTitle}" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Margin="0,4,0,0"
+                                   Text="{loc:T Cards_Subtitle}" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Padding="16,8" Command="{Binding AddCardCommand}" AutomationProperties.Name="{loc:T Cards_Add}"
+                            Style="{DynamicResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Margin="0,0,8,0">
+                                <TextBlock.Text>&#xE710;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Cards_Add}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource CardTemplate}" />
+                        <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
+                                    Visibility="{Binding NoCards, Converter={StaticResource Vis}}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                <TextBlock.Text>&#xE8C7;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Empty_CardsTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{loc:T Empty_CardsText}"
+                                       Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ===== Alertas ===== -->
+            <Grid Grid.Row="1" Margin="8,4,0,16" Visibility="{Binding IsAlertsPage, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,16">
+                    <TextBlock Text="{loc:T Nav_Alerts}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+                    <Button HorizontalAlignment="Right" Padding="16,8" Command="{Binding CheckAlertsCommand}" AutomationProperties.Name="{loc:T Alerts_CheckNow}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Margin="0,0,8,0">
+                                <TextBlock.Text>&#xE895;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Alerts_CheckNow}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Margin="0,0,10,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{loc:T Alerts_Upcoming}" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" Height="32" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Upcoming}" ItemTemplate="{StaticResource UpcomingTemplate}" />
+                                <TextBlock Text="{loc:T Alerts_NoUpcoming}" Style="{StaticResource SecondaryText}"
+                                           Visibility="{Binding HasUpcoming, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <Grid Grid.Column="1" Margin="10,0,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Margin="0,0,0,10" Height="32">
+                            <TextBlock Text="{loc:T Alerts_History}" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Top" />
+                            <Button HorizontalAlignment="Right" Content="{loc:T Alerts_Clear}" Command="{Binding ClearLogCommand}"
+                                    Visibility="{Binding HasLog, Converter={StaticResource Vis}}" />
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding AlertLog}" ItemTemplate="{StaticResource LogTemplate}" />
+                                <TextBlock Text="{loc:T Alerts_NoHistory}" Style="{StaticResource SecondaryText}"
+                                           Visibility="{Binding HasLog, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- ===== Configuración ===== -->
+            <ScrollViewer Grid.Row="1" Margin="8,4,0,16" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0"
+                          Visibility="{Binding IsSettingsPage, Converter={StaticResource Vis}}">
+                <StackPanel DataContext="{Binding Settings}" MaxWidth="760" HorizontalAlignment="Left">
+                    <TextBlock Text="{loc:T Settings_Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_SubAlerts}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_DefaultLead}" Style="{StaticResource FieldLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" MinWidth="170" />
+                                </Grid.ColumnDefinitions>
+                                <Slider Minimum="0" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding DefaultAlertDays, Mode=TwoWay}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                                           Text="{Binding DefaultAlertDaysText}" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource TertiaryText}" Margin="0,4,0,12"
+                                       Text="{loc:T Settings_LeadHint}" />
+                            <TextBlock Text="{loc:T Settings_Time}" Style="{StaticResource FieldLabel}" />
+                            <TextBox Width="120" HorizontalAlignment="Left" MaxLength="5" Text="{Binding TimeText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_CardsSection}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_CardLead}" Style="{StaticResource FieldLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" MinWidth="170" />
+                                </Grid.ColumnDefinitions>
+                                <Slider Minimum="0" Maximum="120" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding CardAlertDays, Mode=TwoWay}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                                           Text="{Binding CardAlertDaysText}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_Brands}" Style="{StaticResource SectionTitle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ListBox ItemsSource="{Binding Brands}" SelectedItem="{Binding SelectedBrand}"
+                                         ItemTemplate="{StaticResource BrandTemplate}" Height="190" />
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" Width="230">
+                                    <TextBlock Text="{loc:T Settings_NewBrand}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding NewBrand, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Content="{loc:T Settings_Add}" Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                                            Command="{Binding AddBrandCommand}" />
+                                    <Button Content="{loc:T Settings_RemoveBrand}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                            Command="{Binding RemoveBrandCommand}" />
+                                    <Button Content="{loc:T Settings_RestoreBrands}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                            Command="{Binding RestoreBrandsCommand}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_General}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_Currency}" Style="{StaticResource FieldLabel}" />
+                            <ComboBox Width="140" HorizontalAlignment="Left" IsEditable="True" Margin="0,0,0,12"
+                                      ItemsSource="{Binding Currencies}" Text="{Binding Currency, UpdateSourceTrigger=PropertyChanged}" />
+                            <CheckBox Content="{loc:T Settings_StartWithWindows}" IsChecked="{Binding StartWithWindows}" />
+                            <CheckBox Content="{loc:T Settings_StartHidden}"
+                                      IsChecked="{Binding StartMinimized}" Margin="0,4,0,0" />
+                            <CheckBox Content="{loc:T Settings_CloseToTray}" Margin="0,4,0,0"
+                                      IsChecked="{Binding CloseToTray}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_Data}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource SecondaryText}" Margin="0,0,0,8"
+                                       Text="{loc:T Settings_DataHint}" />
+                            <Button Content="{loc:T Settings_OpenFolder}" HorizontalAlignment="Left"
+                                    Command="{Binding DataContext.OpenDataFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,24">
+                        <Button Content="{loc:T Settings_Save}" Padding="20,8" Command="{Binding SaveCommand}"
+                                Style="{DynamicResource AccentButtonStyle}" />
+                        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap" MaxWidth="460">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
