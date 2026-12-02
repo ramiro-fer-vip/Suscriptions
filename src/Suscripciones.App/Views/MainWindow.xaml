@@ -72,6 +72,15 @@
                                     <TextBlock Text="{Binding CardText}" Style="{StaticResource ChipText}" />
                                 </StackPanel>
                             </Border>
+                            <Border Style="{StaticResource Chip}" Visibility="{Binding HasAccount, Converter={StaticResource Vis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,5,0"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                        <TextBlock.Text>&#xE77B;</TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding AccountText}" Style="{StaticResource ChipText}" />
+                                </StackPanel>
+                            </Border>
                             <ItemsControl ItemsSource="{Binding BenefitChips}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -114,8 +123,16 @@
 
                     <!-- Acciones -->
                     <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Tip_OpenLinks}" AutomationProperties.Name="{loc:T Tip_OpenLinks}"
+                                Visibility="{Binding HasLinks, Converter={StaticResource Vis}}"
+                                Click="OpenLinks_Click" Tag="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE774;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
                         <Button Style="{StaticResource IconButton}"
                                 ToolTip="{Binding ToggleRenewalTooltip}" AutomationProperties.Name="{Binding ToggleRenewalTooltip}"
+                                Visibility="{Binding CanToggleRenewal, Converter={StaticResource Vis}}"
                                 Command="{Binding DataContext.ToggleRenewalCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 CommandParameter="{Binding}">
                             <TextBlock FontSize="15">
@@ -274,6 +291,8 @@
                              IsChecked="{Binding IsCardsPage, Mode=TwoWay}" />
                 <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Alerts}" Tag="&#xEA8F;"
                              IsChecked="{Binding IsAlertsPage, Mode=TwoWay}" />
+                <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Attention}" Tag="&#xE7BA;"
+                             IsChecked="{Binding IsAttentionPage, Mode=TwoWay}" />
                 <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Settings}" Tag="&#xE713;"
                              IsChecked="{Binding IsSettingsPage, Mode=TwoWay}" />
             </StackPanel>
@@ -481,6 +500,32 @@
                 </Grid>
             </Grid>
 
+            <!-- ===== Atención ===== -->
+            <Grid Grid.Row="1" Margin="8,4,0,16" Visibility="{Binding IsAttentionPage, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="{loc:T Nav_Attention}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{loc:T Att_Subtitle}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Attention}" ItemTemplate="{StaticResource UpcomingTemplate}" />
+                        <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
+                                    Visibility="{Binding NoAttention, Converter={StaticResource Vis}}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                <TextBlock.Text>&#xE7BA;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Att_EmptyTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{loc:T Att_EmptyText}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
             <!-- ===== Configuración ===== -->
             <ScrollViewer Grid.Row="1" Margin="8,4,0,16" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0"
                           Visibility="{Binding IsSettingsPage, Converter={StaticResource Vis}}">

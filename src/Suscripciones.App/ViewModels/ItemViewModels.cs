@@ -41,17 +41,21 @@ public static class Format
         return string.IsNullOrWhiteSpace(b.Note) ? text : $"{text} {b.Note.Trim()}";
     }
 
-    public static string CycleSuffix(Subscription s) => s.Cycle switch
+    public static string CycleSuffix(Subscription s)
     {
-        BillingCycle.Weekly => Loc.T("Suffix_Weekly"),
-        BillingCycle.Biweekly => Loc.T("Suffix_Biweekly"),
-        BillingCycle.Monthly => Loc.T("Suffix_Monthly"),
-        BillingCycle.Bimonthly => Loc.T("Suffix_Bimonthly"),
-        BillingCycle.Quarterly => Loc.T("Suffix_Quarterly"),
-        BillingCycle.Semiannual => Loc.T("Suffix_Semiannual"),
-        BillingCycle.Annual => Loc.T("Suffix_Annual"),
-        _ => Loc.T("Suffix_Custom", LowerFirst(BillingCalendar.Describe(s)))
-    };
+        if (s.Kind == SubscriptionKind.Lifetime || !s.HasSchedule) return Loc.T("Suffix_Lifetime");
+        return s.Cycle switch
+        {
+            BillingCycle.Weekly => Loc.T("Suffix_Weekly"),
+            BillingCycle.Biweekly => Loc.T("Suffix_Biweekly"),
+            BillingCycle.Monthly => Loc.T("Suffix_Monthly"),
+            BillingCycle.Bimonthly => Loc.T("Suffix_Bimonthly"),
+            BillingCycle.Quarterly => Loc.T("Suffix_Quarterly"),
+            BillingCycle.Semiannual => Loc.T("Suffix_Semiannual"),
+            BillingCycle.Annual => Loc.T("Suffix_Annual"),
+            _ => Loc.T("Suffix_Custom", LowerFirst(BillingCalendar.Describe(s)))
+        };
+    }
 
     public static string LowerFirst(string text) =>
         text.Length == 0 ? text : char.ToLower(text[0], Loc.Culture) + text[1..];
@@ -90,70 +94,135 @@ public sealed class SubscriptionItemViewModel : ObservableObject
     public string DaysLeftText { get; private set; } = "";
     public Urgency Urgency { get; private set; }
     public string RenewalText { get; private set; } = "";
-    public bool IsAutomatic => Model.Renewal == RenewalMode.Automatic;
+    public bool IsAutomatic => Model.Renewal == RenewalMode.Automatic && Model.HasSchedule && Model.Kind != SubscriptionKind.Lifetime;
     public string ToggleRenewalTooltip => Loc.T(IsAutomatic ? "Tip_StopRenewal" : "Tip_ResumeRenewal");
     public string CardText { get; private set; } = "";
     public bool HasCard { get; private set; }
     public string AlertText { get; private set; } = "";
     public string BenefitsText { get; private set; } = "";
-    public bool HasBenefits => Model.Benefits.Count > 0;
+    public bool HasBenefits => BenefitChips.Count > 0;
     public IReadOnlyList<string> BenefitChips { get; private set; } = Array.Empty<string>();
     public string DetailsTooltip { get; private set; } = "";
     public bool HasDetails => DetailsTooltip.Length > 0;
     public bool IsExpired { get; private set; }
+    public bool HasSchedule { get; private set; }
+    public bool HasLinks => Model.Links.Count > 0;
+    public bool HasAccount => !string.IsNullOrWhiteSpace(Model.AccountLogin);
+    public string AccountText { get; private set; } = "";
+    public IReadOnlyList<SubscriptionLink> Links => Model.Links;
+    public string KindText { get; private set; } = "";
+    public bool CanToggleRenewal => Model.HasSchedule && Model.Kind != SubscriptionKind.Lifetime;
 
     public void Refresh()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var state = Model.GetState(today);
         IsExpired = state == SubscriptionState.Expired;
-        var days = Model.NextDueDate.DayNumber - today.DayNumber;
+        HasSchedule = Model.HasSchedule && Model.Kind != SubscriptionKind.Lifetime;
+        var days = HasSchedule ? Model.NextDueDate.DayNumber - today.DayNumber : 0;
+        var renew = Model.IsRenewalSchedule;
 
         Image = ImageLoader.Load(_store.GetImagePath(Model.ImageFile));
 
         PlanText = Model.PlanName.Trim();
+        KindText = Model.Kind switch
+        {
+            SubscriptionKind.Free => Loc.T("Kind_Free"),
+            SubscriptionKind.Lifetime => Loc.T("Kind_Lifetime"),
+            SubscriptionKind.Undefined => Loc.T("Kind_Undefined"),
+            _ => ""
+        };
         var parts = new List<string> { BillingCalendar.Describe(Model) };
+        if (!string.IsNullOrWhiteSpace(KindText)) parts.Insert(0, KindText);
         if (!string.IsNullOrWhiteSpace(Model.SubscribedVia)) parts.Add(Loc.T("Sub_ViaFmt", Model.SubscribedVia.Trim()));
         Subtitle = string.Join(" · ", parts);
 
-        PriceText = Model.Price > 0 ? Format.Money(Model.Price, Model.Currency) : Loc.T("Price_None");
-        CycleText = Model.Price > 0 ? Format.CycleSuffix(Model) : "";
+        AccountText = Model.AccountLogin.Trim();
 
-        DueText = Loc.T(state == SubscriptionState.Expired ? "Due_Ended" : IsAutomatic ? "Due_Expires" : "Due_Ends",
-            Format.Date(Model.NextDueDate));
+        var period = HasSchedule
+            ? PriceSchedule.ForDue(Model, Model.NextDueDate)
+            : new PeriodPrice(Model.Price, false, Model.Kind == SubscriptionKind.Free, null);
 
-        DaysLeftText = state switch
+        if (Model.Kind == SubscriptionKind.Lifetime)
         {
-            SubscriptionState.Expired => days == -1 ? Loc.T("Days_ExpiredYesterday") : Loc.T("Days_ExpiredAgo", -days),
-            _ when days == 0 => Loc.T(IsAutomatic ? "Days_ExpiresToday" : "Days_EndsToday"),
-            _ when days == 1 => Loc.T(IsAutomatic ? "Days_ExpiresTomorrow" : "Days_EndsTomorrow"),
-            _ => Loc.T(IsAutomatic ? "Days_InDays" : "Days_EndsInDays", days)
-        };
-
-        var offsets = AlertEngine.GetEffectiveOffsets(Model, _data.Settings);
-        var soonThreshold = offsets.Count > 0 ? Math.Max(offsets.Max(), 1) : 7;
-        Urgency = state == SubscriptionState.Expired ? Urgency.Expired
-            : days <= 0 ? Urgency.Today
-            : days <= soonThreshold ? Urgency.Soon
-            : Urgency.Normal;
-
-        RenewalText = state switch
+            PriceText = Model.Price > 0 ? Format.Money(Model.Price, Model.Currency) : Loc.T("Price_None");
+            CycleText = Loc.T("Suffix_Lifetime");
+        }
+        else if (period.Skipped)
         {
-            SubscriptionState.Active => Loc.T("Renewal_Auto"),
-            SubscriptionState.Ending => Loc.T("Renewal_Stopped"),
-            _ => Loc.T("Renewal_Finished")
-        };
+            PriceText = Loc.T("Price_Skipped");
+            CycleText = Format.CycleSuffix(Model);
+        }
+        else if (period.Free || (Model.Kind == SubscriptionKind.Free && period.Amount <= 0))
+        {
+            PriceText = Loc.T("Price_Free");
+            CycleText = HasSchedule ? Format.CycleSuffix(Model) : "";
+        }
+        else if (period.Amount > 0)
+        {
+            PriceText = Format.Money(period.Amount, Model.Currency);
+            if (period.PercentOff is { } pct && pct > 0)
+                PriceText += " (−" + pct.ToString("0.##", Loc.Culture) + "%)";
+            CycleText = Format.CycleSuffix(Model);
+        }
+        else
+        {
+            PriceText = Loc.T("Price_None");
+            CycleText = "";
+        }
+
+        if (!HasSchedule)
+        {
+            DueText = Loc.T("Due_Lifetime");
+            DaysLeftText = Loc.T("Days_Lifetime");
+            Urgency = Urgency.Normal;
+        }
+        else
+        {
+            DueText = Loc.T(
+                state == SubscriptionState.Expired ? "Due_Ended"
+                : renew ? "Due_Renews"
+                : "Due_Ends",
+                Format.Date(Model.NextDueDate));
+
+            DaysLeftText = state switch
+            {
+                SubscriptionState.Expired => days == -1 ? Loc.T("Days_ExpiredYesterday") : Loc.T("Days_ExpiredAgo", -days),
+                _ when days == 0 => Loc.T(renew ? "Days_RenewsToday" : "Days_EndsToday"),
+                _ when days == 1 => Loc.T(renew ? "Days_RenewsTomorrow" : "Days_EndsTomorrow"),
+                _ => Loc.T(renew ? "Days_RenewsInDays" : "Days_EndsInDays", days)
+            };
+
+            var offsets = AlertEngine.GetEffectiveOffsets(Model, _data.Settings);
+            var soonThreshold = offsets.Count > 0 ? Math.Max(offsets.Max(), 1) : AlertEngine.AttentionDays;
+            Urgency = state == SubscriptionState.Expired ? Urgency.Expired
+                : days <= 0 ? Urgency.Today
+                : days <= soonThreshold ? Urgency.Soon
+                : Urgency.Normal;
+        }
+
+        RenewalText = Model.Kind == SubscriptionKind.Lifetime ? Loc.T("Renewal_Lifetime")
+            : Model.Kind == SubscriptionKind.Free && Model.Price <= 0 && Model.PriceRules.Count == 0 ? Loc.T("Renewal_Free")
+            : state switch
+            {
+                SubscriptionState.Active => Loc.T("Renewal_Auto"),
+                SubscriptionState.Ending => Loc.T("Renewal_Stopped"),
+                _ => Loc.T("Renewal_Finished")
+            };
 
         var card = _data.Cards.FirstOrDefault(c => c.Id == Model.CardId);
         HasCard = card is not null;
         CardText = card is null ? "" : $"{card.Brand} •••• {card.Last4}" + (string.IsNullOrWhiteSpace(card.Bank) ? "" : $" · {card.Bank}");
 
         AlertText = AlertEngine.Describe(Model, _data.Settings);
-        BenefitChips = Model.Benefits.Select(Format.Benefit).ToList();
+        var chips = Model.Benefits.Select(Format.Benefit).ToList();
+        chips.AddRange(PriceSchedule.DescribeRules(Model));
+        BenefitChips = chips;
         BenefitsText = string.Join(" · ", BenefitChips);
 
         var tip = new List<string>();
         if (!string.IsNullOrWhiteSpace(Model.PlanFeatures)) tip.Add(Loc.T("Tip_PlanFeatures", Model.PlanFeatures.Trim()));
+        if (HasAccount) tip.Add(Loc.T("Tip_Account", AccountText));
         if (Model.StartDate is { } start) tip.Add(Loc.T("Tip_StartedOn", Format.Date(start)));
         if (!string.IsNullOrWhiteSpace(Model.Notes)) tip.Add(Loc.T("Tip_Notes", Model.Notes.Trim()));
         DetailsTooltip = string.Join("\n\n", tip);
@@ -214,18 +283,26 @@ public sealed class AlertLogItem
     {
         Title = entry.Title;
         Message = entry.Message;
-        IsCard = entry.IsCard;
         TimeText = entry.Time.ToString("g", Loc.Culture);
+        IsCard = entry.IsCard;
     }
 
     public string Title { get; }
     public string Message { get; }
-    public bool IsCard { get; }
     public string TimeText { get; }
+    public bool IsCard { get; }
 }
 
-/// <summary>Entrada del selector de idioma (bandera + nombre nativo). <c>FlagCode</c> es el idioma cuya bandera se dibuja.</summary>
-public sealed record LanguageOption(string Code, string Name, string FlagCode, bool IsSelected, bool IsAuto);
+/// <summary>Fila de la pantalla Atención (avisos activos o ≤3 días).</summary>
+public sealed record AttentionItem(
+    string Title,
+    string Detail,
+    string DateText,
+    string DaysText,
+    Urgency Urgency,
+    bool IsCard,
+    Guid? SubscriptionId,
+    Guid? CardId);
 
 /// <summary>Opción del filtro de la lista; el texto cambia con el idioma sin cambiar de instancia.</summary>
 public sealed class FilterOption : ObservableObject
@@ -244,3 +321,6 @@ public sealed class FilterOption : ObservableObject
 
     public override string ToString() => Label;
 }
+
+/// <summary>Opción del selector de idioma (bandera).</summary>
+public sealed record LanguageOption(string Code, string Name, string FlagCode, bool IsSelected, bool IsAuto);

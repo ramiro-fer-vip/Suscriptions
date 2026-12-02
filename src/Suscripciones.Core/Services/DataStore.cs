@@ -128,9 +128,16 @@ public sealed class DataStore
             s.Alert ??= new AlertSettings();
             s.Benefits ??= new();
             s.FiredAlerts ??= new();
+            s.Links ??= new();
+            s.PriceRules ??= new();
+            s.AccountLogin ??= "";
+            if (s.Kind == SubscriptionKind.Lifetime) s.HasSchedule = false;
+            else if (s.Kind != SubscriptionKind.Lifetime && !s.HasSchedule && s.NextDueDate != default)
+                s.HasSchedule = true;
         }
         foreach (var c in data.Cards) c.FiredAlerts ??= new();
 
+        if (data.Version < 2) data.Version = 2;
         return data;
     }
 }

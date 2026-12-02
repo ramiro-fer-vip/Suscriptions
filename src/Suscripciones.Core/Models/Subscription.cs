@@ -15,6 +15,31 @@ public sealed class PlanBenefit
     public string Note { get; set; } = "";
 }
 
+/// <summary>Sitio web asociado a la suscripción (puede haber varios).</summary>
+public sealed class SubscriptionLink
+{
+    public string Label { get; set; } = "";
+    public string Url { get; set; } = "";
+}
+
+/// <summary>
+/// Regla de precio especial: descuentos, periodos gratis o saltos de cobro.
+/// Los periodos se cuentan desde 1 a partir de <see cref="Subscription.StartDate"/> (o del ancla).
+/// </summary>
+public sealed class PriceRule
+{
+    public PriceRuleKind Kind { get; set; } = PriceRuleKind.DiscountPercent;
+
+    /// <summary>Periodo inicial (1 = primer cobro). Para <see cref="PriceRuleKind.SkipPeriod"/> es el periodo que se salta.</summary>
+    public int StartPeriod { get; set; } = 1;
+
+    /// <summary>Cuántos periodos aplica (descuento o gratis). Ignorado en saltos.</summary>
+    public int PeriodCount { get; set; } = 1;
+
+    /// <summary>Porcentaje de descuento (0–100). Solo para <see cref="PriceRuleKind.DiscountPercent"/>.</summary>
+    public decimal PercentOff { get; set; }
+}
+
 /// <summary>Configuración de avisos propia de una suscripción.</summary>
 public sealed class AlertSettings
 {
@@ -29,6 +54,9 @@ public sealed class AlertSettings
 
     /// <summary>Hora del aviso. Si es null se usa la hora global.</summary>
     public TimeOnly? TimeOfDay { get; set; }
+
+    /// <summary>Avisar si cambia el monto o el método de pago respecto a lo registrado.</summary>
+    public bool AlertOnPaymentChange { get; set; }
 }
 
 public sealed class Subscription
@@ -40,6 +68,12 @@ public sealed class Subscription
 
     /// <summary>Aplicación o sitio web a través del cual se contrató (p. ej. App Store, Google Play, web oficial).</summary>
     public string SubscribedVia { get; set; } = "";
+
+    /// <summary>Usuario o correo usado en el sitio de la suscripción.</summary>
+    public string AccountLogin { get; set; } = "";
+
+    /// <summary>Sitios web asociados (se pueden abrir desde la lista).</summary>
+    public List<SubscriptionLink> Links { get; set; } = new();
 
     /// <summary>Nombre del archivo de imagen dentro de la carpeta de imágenes de la app.</summary>
     public string? ImageFile { get; set; }
@@ -55,6 +89,9 @@ public sealed class Subscription
     public List<PlanBenefit> Benefits { get; set; } = new();
 
     // --- Cobro ---
+    /// <summary>Paid / Free / Lifetime / Undefined.</summary>
+    public SubscriptionKind Kind { get; set; } = SubscriptionKind.Paid;
+
     public decimal Price { get; set; }
     public string Currency { get; set; } = "USD";
 
@@ -64,10 +101,16 @@ public sealed class Subscription
     public int CustomEvery { get; set; } = 1;
     public IntervalUnit CustomUnit { get; set; } = IntervalUnit.Month;
 
+    /// <summary>Promociones: descuentos, periodos gratis o saltos de cobro.</summary>
+    public List<PriceRule> PriceRules { get; set; } = new();
+
     /// <summary>Fecha en la que se contrató.</summary>
     public DateOnly? StartDate { get; set; }
 
-    /// <summary>Próxima fecha de vencimiento/cobro.</summary>
+    /// <summary>
+    /// Próxima fecha relevante: renovación/pago (Paid/Free) o caducidad si la renovación está detenida.
+    /// No aplica a Lifetime (HasSchedule = false).
+    /// </summary>
     public DateOnly NextDueDate { get; set; } = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
 
     /// <summary>
@@ -76,9 +119,12 @@ public sealed class Subscription
     /// </summary>
     public DateOnly AnchorDate { get; set; } = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
 
+    /// <summary>false = Lifetime u otra suscripción sin calendario de pagos.</summary>
+    public bool HasSchedule { get; set; } = true;
+
     public RenewalMode Renewal { get; set; } = RenewalMode.Automatic;
 
-    /// <summary>Tarjeta con la que se paga (opcional).</summary>
+    /// <summary>Tarjeta con la que se paga (opcional; Free/Lifetime/Undefined pueden no tenerla).</summary>
     public Guid? CardId { get; set; }
 
     public AlertSettings Alert { get; set; } = new();
@@ -86,12 +132,26 @@ public sealed class Subscription
     /// <summary>Claves de avisos ya emitidos para el ciclo actual.</summary>
     public List<string> FiredAlerts { get; set; } = new();
 
+    /// <summary>Último monto de pago registrado (para detectar cambios).</summary>
+    public decimal? RecordedPaymentAmount { get; set; }
+
+    public string? RecordedPaymentCurrency { get; set; }
+    public Guid? RecordedCardId { get; set; }
+
+    /// <summary>Fecha (día/mes/año) del último pago registrado.</summary>
+    public DateOnly? RecordedPaymentDate { get; set; }
+
     public string Notes { get; set; } = "";
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+    /// <summary>true si hoy es renovación/pago (no un final) y hay calendario.</summary>
+    public bool IsRenewalSchedule =>
+        HasSchedule && Kind != SubscriptionKind.Lifetime && Renewal == RenewalMode.Automatic;
+
     public SubscriptionState GetState(DateOnly today)
     {
+        if (!HasSchedule || Kind == SubscriptionKind.Lifetime) return SubscriptionState.Active;
         if (Renewal == RenewalMode.Automatic) return SubscriptionState.Active;
         return NextDueDate < today ? SubscriptionState.Expired : SubscriptionState.Ending;
     }
@@ -102,6 +162,7 @@ public sealed class Subscription
     /// </summary>
     public bool RollForward(DateOnly today)
     {
+        if (!HasSchedule || Kind == SubscriptionKind.Lifetime) return false;
         if (Renewal != RenewalMode.Automatic || NextDueDate >= today) return false;
 
         var interval = BillingCalendar.GetInterval(this);

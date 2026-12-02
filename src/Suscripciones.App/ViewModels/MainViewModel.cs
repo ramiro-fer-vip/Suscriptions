@@ -69,6 +69,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Refresh();
         });
         OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
+        OpenLinkCommand = new RelayCommand(p => OpenLink(p as SubscriptionLink));
         NavigateCommand = new RelayCommand(p =>
         {
             if (p is string s && int.TryParse(s, out var i)) PageIndex = i;
@@ -96,6 +97,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<CardItemViewModel> Cards { get; } = new();
     public ObservableCollection<UpcomingItem> Upcoming { get; } = new();
     public ObservableCollection<AlertLogItem> AlertLog { get; } = new();
+    public ObservableCollection<AttentionItem> Attention { get; } = new();
     public IReadOnlyList<FilterOption> FilterOptions => _filterOptions;
 
     private readonly IReadOnlyList<FilterOption> _filterOptions;
@@ -190,13 +192,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Raise(nameof(IsSubscriptionsPage));
             Raise(nameof(IsCardsPage));
             Raise(nameof(IsAlertsPage));
+            Raise(nameof(IsAttentionPage));
             Raise(nameof(IsSettingsPage));
         }
     }
     public bool IsSubscriptionsPage { get => PageIndex == 0; set { if (value) PageIndex = 0; } }
     public bool IsCardsPage { get => PageIndex == 1; set { if (value) PageIndex = 1; } }
     public bool IsAlertsPage { get => PageIndex == 2; set { if (value) PageIndex = 2; } }
-    public bool IsSettingsPage { get => PageIndex == 3; set { if (value) PageIndex = 3; } }
+    public bool IsAttentionPage { get => PageIndex == 3; set { if (value) PageIndex = 3; } }
+    public bool IsSettingsPage { get => PageIndex == 4; set { if (value) PageIndex = 4; } }
 
     // --- Filtros -----------------------------------------------------------------------------------
     public string SearchText
@@ -222,6 +226,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool NoCards => Cards.Count == 0;
     public bool HasUpcoming => Upcoming.Count > 0;
     public bool HasLog => AlertLog.Count > 0;
+    public bool HasAttention => Attention.Count > 0;
+    public bool NoAttention => Attention.Count == 0;
 
     // --- Comandos ----------------------------------------------------------------------------------
     public ICommand AddSubscriptionCommand { get; }
@@ -234,6 +240,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand CheckAlertsCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand OpenDataFolderCommand { get; }
+    public ICommand OpenLinkCommand { get; }
     public ICommand NavigateCommand { get; }
 
     // --- Avisos y fechas ---------------------------------------------------------------------------
@@ -295,7 +302,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void ToggleRenewal(SubscriptionItemViewModel? item)
     {
-        if (item is null) return;
+        if (item is null || !item.CanToggleRenewal) return;
         var s = item.Model;
         s.Renewal = s.Renewal == RenewalMode.Automatic ? RenewalMode.Stopped : RenewalMode.Automatic;
         s.FiredAlerts.Clear();
@@ -403,6 +410,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var e in Data.AlertLog.Take(50)) AlertLog.Add(new AlertLogItem(e));
 
         BuildUpcoming(today);
+        BuildAttention(today);
         BuildSummary(today);
         SubscriptionsView.Refresh();
 
@@ -412,6 +420,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(NoCards));
         Raise(nameof(HasUpcoming));
         Raise(nameof(HasLog));
+        Raise(nameof(HasAttention));
+        Raise(nameof(NoAttention));
         Raise(nameof(MonthlyTotalText));
         Raise(nameof(ActiveCountText));
         Raise(nameof(NextDueText));
@@ -427,13 +437,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         foreach (var s in Data.Subscriptions)
         {
+            if (!s.HasSchedule || s.Kind == SubscriptionKind.Lifetime) continue;
             var days = s.NextDueDate.DayNumber - today.DayNumber;
             if (days < 0 || days > 90) continue;
-            var auto = s.Renewal == RenewalMode.Automatic;
+            var renew = s.IsRenewalSchedule;
             var name = string.IsNullOrWhiteSpace(s.PlanName) ? s.ServiceName : $"{s.ServiceName} · {s.PlanName}";
-            var detail = auto
-                ? (s.Price > 0 ? Loc.T("Up_RenewsPrice", Format.Money(s.Price, s.Currency)) : Loc.T("Up_RenewsAuto"))
-                : Loc.T("Up_Ends");
+            var period = PriceSchedule.ForDue(s, s.NextDueDate);
+            var detail = !renew ? Loc.T("Up_Ends")
+                : period.Skipped ? Loc.T("Up_Skip")
+                : period.Amount > 0 ? Loc.T("Up_RenewsPrice", Format.Money(period.Amount, s.Currency))
+                : Loc.T("Up_RenewsAuto");
             items.Add(new UpcomingItem(name, detail, Format.Date(s.NextDueDate), DaysText(days), UrgencyFor(days, 7), false, s.NextDueDate));
         }
 
@@ -447,6 +460,33 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         foreach (var i in items.OrderBy(i => i.Date)) Upcoming.Add(i);
+    }
+
+    private void BuildAttention(DateOnly today)
+    {
+        Attention.Clear();
+        foreach (var (sub, card, days) in AlertEngine.AttentionItems(Data, today))
+        {
+            if (sub is not null)
+            {
+                var name = string.IsNullOrWhiteSpace(sub.PlanName) ? sub.ServiceName : $"{sub.ServiceName} · {sub.PlanName}";
+                var period = PriceSchedule.ForDue(sub, sub.NextDueDate);
+                var detail = sub.IsRenewalSchedule
+                    ? (period.Amount > 0 ? Loc.T("Up_RenewsPrice", Format.Money(period.Amount, sub.Currency)) : Loc.T("Up_RenewsAuto"))
+                    : Loc.T("Up_Ends");
+                if (sub.Alert.Enabled) detail += " · " + Loc.T("Att_HasAlert");
+                Attention.Add(new AttentionItem(name, detail, Format.Date(sub.NextDueDate), DaysText(days),
+                    UrgencyFor(days, AlertEngine.AttentionDays), false, sub.Id, null));
+            }
+            else if (card is not null)
+            {
+                Attention.Add(new AttentionItem(
+                    Loc.T("Up_CardTitle", $"{card.Brand} •••• {card.Last4}"),
+                    Loc.T("Up_CardDetail") + (string.IsNullOrWhiteSpace(card.Bank) ? "" : $" · {card.Bank}"),
+                    Format.Date(card.ExpiryDate), DaysText(days),
+                    UrgencyFor(days, AlertEngine.AttentionDays), true, null, card.Id));
+            }
+        }
     }
 
     private static string DaysText(int days) => days switch
@@ -465,13 +505,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ActiveCountText = live.Count.ToString();
 
         var totals = live
-            .Where(s => s.Renewal == RenewalMode.Automatic && s.Price > 0)
-            .GroupBy(s => s.Currency)
-            .Select(g => Format.Money(g.Sum(s => BillingCalendar.ToMonthly(s.Price, BillingCalendar.GetInterval(s))), g.Key))
+            .Where(s => s.IsRenewalSchedule && s.Kind == SubscriptionKind.Paid)
+            .Select(s => (s, PriceSchedule.ForDue(s, s.NextDueDate)))
+            .Where(x => x.Item2.Amount > 0 && !x.Item2.Skipped)
+            .GroupBy(x => x.s.Currency)
+            .Select(g => Format.Money(g.Sum(x => BillingCalendar.ToMonthly(x.Item2.Amount, BillingCalendar.GetInterval(x.s))), g.Key))
             .ToList();
         MonthlyTotalText = totals.Count == 0 ? "—" : string.Join(" + ", totals);
 
-        var next = live.OrderBy(s => s.NextDueDate).FirstOrDefault();
+        var next = live.Where(s => s.HasSchedule && s.Kind != SubscriptionKind.Lifetime).OrderBy(s => s.NextDueDate).FirstOrDefault();
         if (next is null)
         {
             NextDueText = "—";
@@ -485,12 +527,28 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    private void OpenLink(SubscriptionLink? link)
+    {
+        if (link is null || string.IsNullOrWhiteSpace(link.Url)) return;
+        var url = link.Url.Trim();
+        if (!url.Contains("://", StringComparison.Ordinal)) url = "https://" + url;
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception)
+        {
+            _dialogs.ShowError(Loc.T("Dlg_OpenLinkFail"), ex.Message);
+        }
+    }
+
     private string BuildTrayStatus()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        var live = Data.Subscriptions.Where(s => s.GetState(today) != SubscriptionState.Expired).OrderBy(s => s.NextDueDate).ToList();
+        var live = Data.Subscriptions.Where(s => s.GetState(today) != SubscriptionState.Expired).ToList();
         if (live.Count == 0) return Loc.T("Tray_NoActive");
-        var next = live[0];
+        var next = live.Where(s => s.HasSchedule && s.Kind != SubscriptionKind.Lifetime).OrderBy(s => s.NextDueDate).FirstOrDefault();
+        if (next is null) return Loc.T("Tray_StatusSimple", live.Count);
         var days = next.NextDueDate.DayNumber - today.DayNumber;
         return Loc.T("Tray_Status", live.Count, next.ServiceName, Format.LowerFirst(DaysText(days)));
     }

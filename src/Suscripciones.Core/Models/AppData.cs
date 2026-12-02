@@ -40,7 +40,7 @@ public sealed class AlertLogEntry
 /// <summary>Raíz del archivo de datos.</summary>
 public sealed class AppData
 {
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = 2;
     public AppSettings Settings { get; set; } = new();
     public List<PaymentCard> Cards { get; set; } = new();
     public List<Subscription> Subscriptions { get; set; } = new();

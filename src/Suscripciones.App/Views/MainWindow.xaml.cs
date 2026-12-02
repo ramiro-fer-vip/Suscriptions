@@ -18,6 +18,24 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
+    private void OpenLinks_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: SubscriptionItemViewModel item } || !item.HasLinks) return;
+        if (item.Links.Count == 1)
+        {
+            _viewModel.OpenLinkCommand.Execute(item.Links[0]);
+            return;
+        }
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var link in item.Links)
+        {
+            var copy = link;
+            var mi = new MenuItem { Header = string.IsNullOrWhiteSpace(copy.Label) ? copy.Url : copy.Label };
+            mi.Click += (_, _) => _viewModel.OpenLinkCommand.Execute(copy);
+            menu.Items.Add(mi);
+        }
+        menu.IsOpen = true;
+    }
     /// <summary>Menú con una bandera por idioma (más "Automático"), que se abre desde la barra superior.</summary>
     private void LanguageButton_Click(object sender, RoutedEventArgs e)
     {

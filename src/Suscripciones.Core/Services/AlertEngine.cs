@@ -24,9 +24,13 @@ public sealed record AlertNotice(
 /// </summary>
 public static class AlertEngine
 {
+    /// <summary>Umbral de la pantalla Atención: días hasta el próximo pago/caducidad.</summary>
+    public const int AttentionDays = 3;
+
     /// <summary>Días de antelación efectivos de una suscripción, ordenados de menor a mayor. Vacío si no hay avisos.</summary>
     public static IReadOnlyList<int> GetEffectiveOffsets(Subscription s, AppSettings settings)
     {
+        if (!s.HasSchedule || s.Kind == SubscriptionKind.Lifetime) return Array.Empty<int>();
         if (!s.Alert.Enabled) return Array.Empty<int>();
 
         IEnumerable<int> offsets = s.Alert.Mode switch
@@ -49,7 +53,10 @@ public static class AlertEngine
     /// <summary>Texto corto que describe cuándo avisa una suscripción.</summary>
     public static string Describe(Subscription s, AppSettings settings)
     {
-        if (!s.Alert.Enabled) return Loc.T("Alert_Disabled");
+        if (!s.HasSchedule || s.Kind == SubscriptionKind.Lifetime)
+            return s.Alert.AlertOnPaymentChange ? Loc.T("Alert_PayChangeOnly") : Loc.T("Alert_NoSchedule");
+        if (!s.Alert.Enabled)
+            return s.Alert.AlertOnPaymentChange ? Loc.T("Alert_PayChangeOnly") : Loc.T("Alert_Disabled");
 
         var time = GetAlertTime(s, settings).ToString("HH:mm", CultureInfo.InvariantCulture);
         switch (s.Alert.Mode)
@@ -65,7 +72,8 @@ public static class AlertEngine
                     o == 0 ? Loc.T("Alert_OffsetSameDay")
                     : o == 1 ? Loc.T("Alert_OffsetOne")
                     : Loc.T("Alert_OffsetMany", o)));
-                return Loc.T("Alert_Offsets", text, time);
+                var baseText = Loc.T("Alert_Offsets", text, time);
+                return s.Alert.AlertOnPaymentChange ? baseText + " · " + Loc.T("Alert_PayChangeAlso") : baseText;
         }
     }
 
@@ -80,7 +88,11 @@ public static class AlertEngine
 
         foreach (var s in data.Subscriptions)
         {
-            if (s.NextDueDate < today) continue; // ya venció (si es automática se renueva antes de llegar aquí)
+            if (TryBuildPaymentChangeNotice(s, data, today, out var payChange))
+                notices.Add(payChange);
+
+            if (!s.HasSchedule || s.Kind == SubscriptionKind.Lifetime) continue;
+            if (s.NextDueDate < today) continue;
 
             var time = GetAlertTime(s, data.Settings);
             var pending = new List<string>();
@@ -116,13 +128,49 @@ public static class AlertEngine
         return notices;
     }
 
+    /// <summary>
+    /// Suscripciones/tarjetas para la pantalla Atención: con avisos activos o a ≤3 días del pago/caducidad,
+    /// aunque no se hayan configurado alertas.
+    /// </summary>
+    public static IReadOnlyList<(Subscription? Sub, PaymentCard? Card, int Days)> AttentionItems(AppData data, DateOnly today)
+    {
+        var list = new List<(Subscription?, PaymentCard?, int)>();
+
+        foreach (var s in data.Subscriptions)
+        {
+            if (!s.HasSchedule || s.Kind == SubscriptionKind.Lifetime) continue;
+            if (s.GetState(today) == SubscriptionState.Expired) continue;
+            var days = s.NextDueDate.DayNumber - today.DayNumber;
+            if (days < 0) continue;
+            var hasAlert = s.Alert.Enabled || s.Alert.AlertOnPaymentChange;
+            if (hasAlert || days <= AttentionDays)
+                list.Add((s, null, days));
+        }
+
+        foreach (var c in data.Cards)
+        {
+            var days = c.ExpiryDate.DayNumber - today.DayNumber;
+            if (days < 0) continue;
+            if (c.AlertEnabled || days <= AttentionDays)
+                list.Add((null, c, days));
+        }
+
+        return list.OrderBy(x => x.Item3).ToList();
+    }
+
     /// <summary>Registra que un aviso ya se mostró y lo añade al historial.</summary>
     public static void MarkFired(AppData data, AlertNotice notice, DateTime now)
     {
         switch (notice.Source)
         {
             case AlertSource.Subscription:
-                data.Subscriptions.FirstOrDefault(s => s.Id == notice.OwnerId)?.FiredAlerts.AddRange(notice.Keys);
+                var sub = data.Subscriptions.FirstOrDefault(s => s.Id == notice.OwnerId);
+                if (sub is not null)
+                {
+                    sub.FiredAlerts.AddRange(notice.Keys);
+                    if (notice.Keys.Any(k => k.StartsWith("paychg:", StringComparison.Ordinal)))
+                        RecordCurrentPayment(sub);
+                }
                 break;
             case AlertSource.Card:
                 data.Cards.FirstOrDefault(c => c.Id == notice.OwnerId)?.FiredAlerts.AddRange(notice.Keys);
@@ -139,6 +187,60 @@ public static class AlertEngine
         if (data.AlertLog.Count > 100) data.AlertLog.RemoveRange(100, data.AlertLog.Count - 100);
     }
 
+    /// <summary>Guarda el monto/tarjeta actuales como referencia para detectar cambios futuros.</summary>
+    public static void RecordCurrentPayment(Subscription s, DateOnly? onDate = null)
+    {
+        s.RecordedPaymentAmount = s.Price;
+        s.RecordedPaymentCurrency = s.Currency;
+        s.RecordedCardId = s.CardId;
+        s.RecordedPaymentDate = onDate ?? DateOnly.FromDateTime(DateTime.Today);
+    }
+
+    private static bool TryBuildPaymentChangeNotice(Subscription s, AppData data, DateOnly today, out AlertNotice notice)
+    {
+        notice = null!;
+        if (!s.Alert.AlertOnPaymentChange) return false;
+        if (s.RecordedPaymentAmount is null && s.RecordedCardId is null && s.RecordedPaymentDate is null)
+        {
+            // Primera vez: solo registrar, sin avisar.
+            RecordCurrentPayment(s, today);
+            return false;
+        }
+
+        var amountChanged = s.RecordedPaymentAmount is { } oldAmt
+                            && (oldAmt != s.Price || !string.Equals(s.RecordedPaymentCurrency, s.Currency, StringComparison.OrdinalIgnoreCase));
+        var methodChanged = s.RecordedCardId != s.CardId;
+        if (!amountChanged && !methodChanged) return false;
+
+        var key = $"paychg:{s.Price:0.##}:{s.Currency}:{s.CardId}";
+        if (s.FiredAlerts.Contains(key)) return false;
+
+        var name = string.IsNullOrWhiteSpace(s.PlanName) ? s.ServiceName : $"{s.ServiceName} {s.PlanName}";
+        var parts = new List<string>();
+        if (amountChanged)
+            parts.Add(Loc.T("Notice_PayAmount", FormatMoney(s.RecordedPaymentAmount ?? 0, s.RecordedPaymentCurrency ?? s.Currency), FormatMoney(s.Price, s.Currency)));
+        if (methodChanged)
+        {
+            string Label(Guid? id)
+            {
+                if (id is null) return Loc.T("Opt_NoCard");
+                var c = data.Cards.FirstOrDefault(x => x.Id == id);
+                return c is null ? Loc.T("Opt_NoCard") : $"{c.Brand} •••• {c.Last4}";
+            }
+            parts.Add(Loc.T("Notice_PayMethod", Label(s.RecordedCardId), Label(s.CardId)));
+        }
+
+        var when = s.RecordedPaymentDate is { } d
+            ? Loc.T("Notice_PaySince", d.ToString("d", Loc.Culture))
+            : "";
+        notice = new AlertNotice(
+            AlertSource.Subscription, s.Id,
+            Loc.T("Notice_PayChangeTitle"),
+            Loc.T("Notice_PayChangeMsg", name, string.Join(" ", parts), when).Trim(),
+            new[] { key });
+        return true;
+    }
+
     private static string When(int days, string dateText) => days switch
     {
         0 => Loc.T("When_Today"),
@@ -150,24 +252,31 @@ public static class AlertEngine
     {
         var days = s.NextDueDate.DayNumber - today.DayNumber;
         var when = When(days, s.NextDueDate.ToString("d", Loc.Culture));
-
         var name = string.IsNullOrWhiteSpace(s.PlanName) ? s.ServiceName : $"{s.ServiceName} {s.PlanName}";
+        var period = PriceSchedule.ForDue(s, s.NextDueDate);
+
         string message;
-        if (s.Renewal == RenewalMode.Automatic)
+        string title;
+        if (s.IsRenewalSchedule)
         {
-            message = s.Price > 0
-                ? Loc.T("Notice_AutoPrice", name, when, FormatMoney(s.Price, s.Currency))
-                : Loc.T("Notice_AutoNoPrice", name, when);
+            title = Loc.T("Notice_AutoTitle");
+            if (period.Skipped)
+                message = Loc.T("Notice_Skip", name, when);
+            else if (period.Free || period.Amount <= 0)
+                message = Loc.T("Notice_AutoNoPrice", name, when);
+            else
+                message = Loc.T("Notice_AutoPrice", name, when, FormatMoney(period.Amount, s.Currency));
 
             var card = data.Cards.FirstOrDefault(c => c.Id == s.CardId);
-            if (card is not null) message += " " + Loc.T("Notice_CardSuffix", $"{card.Brand} •••• {card.Last4}");
+            if (card is not null && period.Amount > 0 && !period.Skipped)
+                message += " " + Loc.T("Notice_CardSuffix", $"{card.Brand} •••• {card.Last4}");
         }
         else
         {
+            title = Loc.T("Notice_EndTitle");
             message = Loc.T("Notice_End", name, when);
         }
 
-        var title = Loc.T(s.Renewal == RenewalMode.Automatic ? "Notice_AutoTitle" : "Notice_EndTitle");
         return new AlertNotice(AlertSource.Subscription, s.Id, title, message, keys);
     }
 

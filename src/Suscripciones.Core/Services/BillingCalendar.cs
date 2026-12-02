@@ -71,6 +71,11 @@ public static class BillingCalendar
 
     public static string Describe(Subscription s)
     {
+        if (s.Kind == SubscriptionKind.Lifetime || !s.HasSchedule)
+            return Loc.T("Cycle_Lifetime");
+        if (s.Kind == SubscriptionKind.Free && s.Price <= 0 && s.PriceRules.Count == 0)
+            return Loc.T("Cycle_Free");
+
         return s.Cycle switch
         {
             BillingCycle.Weekly => Loc.T("Cycle_Weekly"),

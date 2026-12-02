@@ -68,3 +68,27 @@ public enum SubscriptionState
     /// <summary>Renovación detenida y fecha de vencimiento ya pasada.</summary>
     Expired
 }
+
+/// <summary>Clasificación de cobro de la suscripción.</summary>
+public enum SubscriptionKind
+{
+    /// <summary>Pago periódico (el valor por defecto al migrar datos antiguos).</summary>
+    Paid,
+    /// <summary>Gratuita (puede tener un periodo de prueba antes del primer pago).</summary>
+    Free,
+    /// <summary>Pago único sin caducidad ni renovaciones.</summary>
+    Lifetime,
+    /// <summary>Sin tipo de pago definido todavía.</summary>
+    Undefined
+}
+
+/// <summary>Regla de precio especial (promoción, descuento o salto de cobro).</summary>
+public enum PriceRuleKind
+{
+    /// <summary>Descuento porcentual durante N periodos consecutivos.</summary>
+    DiscountPercent,
+    /// <summary>Salta el cobro de un periodo concreto (p. ej. el 2.º mes).</summary>
+    SkipPeriod,
+    /// <summary>Los primeros N periodos son gratis; después empieza el cobro.</summary>
+    FreePeriods
+}

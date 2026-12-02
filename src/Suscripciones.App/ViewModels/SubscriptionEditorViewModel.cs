@@ -44,6 +44,32 @@ public sealed class BenefitEditorItem : ObservableObject
     public bool UnitEnabled => Kind is BenefitKind.Money or BenefitKind.Other;
 }
 
+public sealed class LinkEditorItem : ObservableObject
+{
+    private string _label = "";
+    private string _url = "";
+    public string Label { get => _label; set => Set(ref _label, value); }
+    public string Url { get => _url; set => Set(ref _url, value); }
+}
+
+public sealed class PromoEditorItem : ObservableObject
+{
+    private PriceRuleKind _kind = PriceRuleKind.DiscountPercent;
+    private string _startPeriodText = "1";
+    private string _periodCountText = "1";
+    private string _percentText = "50";
+    public PriceRuleKind Kind
+    {
+        get => _kind;
+        set { if (Set(ref _kind, value)) { Raise(nameof(ShowPercent)); Raise(nameof(ShowCount)); } }
+    }
+    public string StartPeriodText { get => _startPeriodText; set => Set(ref _startPeriodText, value); }
+    public string PeriodCountText { get => _periodCountText; set => Set(ref _periodCountText, value); }
+    public string PercentText { get => _percentText; set => Set(ref _percentText, value); }
+    public bool ShowPercent => Kind == PriceRuleKind.DiscountPercent;
+    public bool ShowCount => Kind != PriceRuleKind.SkipPeriod;
+}
+
 public sealed class SubscriptionEditorViewModel : ObservableObject
 {
     private static readonly string[] CurrencyList = { "USD", "EUR", "MXN", "COP", "PEN", "ARS", "CLP", "BRL", "GBP" };
@@ -62,6 +88,9 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
     private string _serviceName;
     private string _subscribedVia;
+    private string _accountLogin;
+    private Option<SubscriptionKind> _kind;
+    private bool _alertOnPaymentChange;
     private string _planName;
     private string _planFeatures;
     private string _notes;
@@ -97,6 +126,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         var s = _original;
         _serviceName = s.ServiceName;
         _subscribedVia = s.SubscribedVia;
+        _accountLogin = s.AccountLogin;
         _planName = s.PlanName;
         _planFeatures = s.PlanFeatures;
         _notes = s.Notes;
@@ -120,6 +150,31 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
             new Option<IntervalUnit>(IntervalUnit.Month, Loc.T("Unit_Months")),
             new Option<IntervalUnit>(IntervalUnit.Year, Loc.T("Unit_Years"))
         };
+        KindOptions = new[]
+        {
+            new Option<SubscriptionKind>(SubscriptionKind.Paid, Loc.T("Kind_Paid")),
+            new Option<SubscriptionKind>(SubscriptionKind.Free, Loc.T("Kind_Free")),
+            new Option<SubscriptionKind>(SubscriptionKind.Lifetime, Loc.T("Kind_Lifetime")),
+            new Option<SubscriptionKind>(SubscriptionKind.Undefined, Loc.T("Kind_Undefined"))
+        };
+        _kind = KindOptions.First(o => o.Value == s.Kind);
+        PromoKindOptions = new[]
+        {
+            new Option<PriceRuleKind>(PriceRuleKind.DiscountPercent, Loc.T("Promo_KindDiscount")),
+            new Option<PriceRuleKind>(PriceRuleKind.SkipPeriod, Loc.T("Promo_KindSkip")),
+            new Option<PriceRuleKind>(PriceRuleKind.FreePeriods, Loc.T("Promo_KindFree"))
+        };
+        foreach (var link in s.Links)
+            Links.Add(new LinkEditorItem { Label = link.Label, Url = link.Url });
+        foreach (var rule in s.PriceRules)
+            Promos.Add(new PromoEditorItem
+            {
+                Kind = rule.Kind,
+                StartPeriodText = Math.Max(1, rule.StartPeriod).ToString(CultureInfo.InvariantCulture),
+                PeriodCountText = Math.Max(1, rule.PeriodCount).ToString(CultureInfo.InvariantCulture),
+                PercentText = rule.PercentOff.ToString("0.##", CultureInfo.InvariantCulture)
+            });
+        _alertOnPaymentChange = s.Alert.AlertOnPaymentChange;
         _cycle = CycleOptions.First(o => o.Value == s.Cycle);
         _customEveryText = Math.Max(1, s.CustomEvery).ToString(CultureInfo.InvariantCulture);
         _customUnit = UnitOptions.First(o => o.Value == s.CustomUnit);
@@ -173,10 +228,14 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         {
             if (p is BenefitEditorItem b) Benefits.Remove(b);
         });
+        AddLinkCommand = new RelayCommand(() => Links.Add(new LinkEditorItem()));
+        RemoveLinkCommand = new RelayCommand(p => { if (p is LinkEditorItem l) Links.Remove(l); });
+        AddPromoCommand = new RelayCommand(() => Promos.Add(new PromoEditorItem()));
+        RemovePromoCommand = new RelayCommand(p => { if (p is PromoEditorItem r) Promos.Remove(r); });
         SaveCommand = new RelayCommand(Save);
         CancelCommand = new RelayCommand(Cancel);
 
-        RecomputeDue(); // vencimiento automático (deshabilitado por defecto)
+        RecomputeDue();
     }
 
     private static Subscription NewDefault(AppSettings settings)
@@ -202,13 +261,32 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
     public IReadOnlyList<Option<IntervalUnit>> UnitOptions { get; }
     public IReadOnlyList<Option<Guid?>> CardOptions { get; }
     public IReadOnlyList<Option<BenefitKind>> BenefitKindOptions { get; }
+    public IReadOnlyList<Option<SubscriptionKind>> KindOptions { get; }
+    public IReadOnlyList<Option<PriceRuleKind>> PromoKindOptions { get; }
     public IReadOnlyList<string> Currencies { get; }
     public IReadOnlyList<string> Plans { get; }
     public ObservableCollection<BenefitEditorItem> Benefits { get; } = new();
+    public ObservableCollection<LinkEditorItem> Links { get; } = new();
+    public ObservableCollection<PromoEditorItem> Promos { get; } = new();
 
     // --- Datos generales ---------------------------------------------------------------------------
-    public string ServiceName { get => _serviceName; set => Set(ref _serviceName, value); }
+    public string ServiceName { get => _serviceName; set { if (Set(ref _serviceName, value)) Raise(nameof(Initial)); } }
     public string SubscribedVia { get => _subscribedVia; set => Set(ref _subscribedVia, value); }
+    public string AccountLogin { get => _accountLogin; set => Set(ref _accountLogin, value); }
+    public Option<SubscriptionKind> Kind
+    {
+        get => _kind;
+        set
+        {
+            if (!Set(ref _kind, value)) return;
+            Raise(nameof(ShowsSchedule));
+            Raise(nameof(ShowsPriceRules));
+            if (!ShowsSchedule) UseManualDue = false;
+            else RecomputeDue();
+        }
+    }
+    public bool ShowsSchedule => Kind.Value is SubscriptionKind.Paid or SubscriptionKind.Free or SubscriptionKind.Undefined;
+    public bool ShowsPriceRules => Kind.Value is SubscriptionKind.Paid or SubscriptionKind.Free;
     public string PlanName { get => _planName; set => Set(ref _planName, value); }
     public string PlanFeatures { get => _planFeatures; set => Set(ref _planFeatures, value); }
     public string Notes { get => _notes; set => Set(ref _notes, value); }
@@ -272,7 +350,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
     private void RecomputeDue()
     {
-        if (_useManualDue || !TryComputeAutoDue(out var due, out _)) return;
+        if (!ShowsSchedule || _useManualDue || !TryComputeAutoDue(out var due, out _)) return;
         _computingDue = true;
         try { DueDate = due.ToDateTime(TimeOnly.MinValue); }
         finally { _computingDue = false; }
@@ -333,6 +411,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
     // --- Alertas -----------------------------------------------------------------------------------
     public bool AlertsEnabled { get => _alertsEnabled; set => Set(ref _alertsEnabled, value); }
+    public bool AlertOnPaymentChange { get => _alertOnPaymentChange; set => Set(ref _alertOnPaymentChange, value); }
 
     public bool IsModeDefault { get => _alertMode == AlertMode.Default; set { if (value) SetMode(AlertMode.Default); } }
     public bool IsModeDays { get => _alertMode == AlertMode.DaysBefore; set { if (value) SetMode(AlertMode.DaysBefore); } }
@@ -363,6 +442,10 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
     public ICommand RemoveImageCommand { get; }
     public ICommand AddBenefitCommand { get; }
     public ICommand RemoveBenefitCommand { get; }
+    public ICommand AddLinkCommand { get; }
+    public ICommand RemoveLinkCommand { get; }
+    public ICommand AddPromoCommand { get; }
+    public ICommand RemovePromoCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
 
@@ -466,22 +549,50 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
             benefits.Add(new PlanBenefit { Kind = b.Kind, Amount = amount, Unit = b.Unit.Trim(), Note = b.Note.Trim() });
         }
 
-        // Vencimiento: opcional. Salvo que se indique a mano, se calcula desde la contratación y la periodicidad.
-        DateOnly due, anchor;
-        if (UseManualDue)
+        DateOnly due = DateOnly.FromDateTime(DateTime.Today);
+        DateOnly anchor = due;
+        if (ShowsSchedule)
         {
-            if (DueDate is null) { error = Loc.T("Err_DueRequired"); return false; }
-            due = DateOnly.FromDateTime(DueDate.Value);
-            // Si la fecha no cambió se conserva el ancla (así un cobro del día 31 no se pierde).
-            anchor = !_isNew && due == _original.NextDueDate ? _original.AnchorDate : due;
-        }
-        else if (!TryComputeAutoDue(out due, out anchor))
-        {
-            error = Loc.T("Err_CustomEvery");
-            return false;
+            if (UseManualDue)
+            {
+                if (DueDate is null) { error = Loc.T("Err_DueRequired"); return false; }
+                due = DateOnly.FromDateTime(DueDate.Value);
+                anchor = !_isNew && due == _original.NextDueDate ? _original.AnchorDate : due;
+            }
+            else if (!TryComputeAutoDue(out due, out anchor))
+            {
+                error = Loc.T("Err_CustomEvery");
+                return false;
+            }
         }
 
-        var alert = new AlertSettings { Enabled = AlertsEnabled, Mode = _alertMode };
+        var links = new List<SubscriptionLink>();
+        foreach (var l in Links)
+        {
+            var url = l.Url.Trim();
+            if (url.Length == 0 && l.Label.Trim().Length == 0) continue;
+            if (url.Length == 0) { error = Loc.T("Err_LinkUrl"); return false; }
+            links.Add(new SubscriptionLink { Label = string.IsNullOrWhiteSpace(l.Label) ? url : l.Label.Trim(), Url = url });
+        }
+
+        var rules = new List<PriceRule>();
+        if (ShowsPriceRules)
+        {
+            foreach (var p in Promos)
+            {
+                if (!int.TryParse(p.StartPeriodText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var start) || start < 1 || start > 999)
+                { error = Loc.T("Err_PromoPeriod"); return false; }
+                var count = 1;
+                if (p.ShowCount && (!int.TryParse(p.PeriodCountText, NumberStyles.Integer, CultureInfo.InvariantCulture, out count) || count < 1 || count > 999))
+                { error = Loc.T("Err_PromoPeriod"); return false; }
+                decimal pct = 0;
+                if (p.ShowPercent && (!TryParseDecimal(p.PercentText, out pct) || pct < 0 || pct > 100))
+                { error = Loc.T("Err_PromoPercent"); return false; }
+                rules.Add(new PriceRule { Kind = p.Kind, StartPeriod = start, PeriodCount = count, PercentOff = pct });
+            }
+        }
+
+        var alert = new AlertSettings { Enabled = AlertsEnabled && ShowsSchedule, Mode = _alertMode, AlertOnPaymentChange = AlertOnPaymentChange };
         if (AlertsEnabled)
         {
             if (_alertMode == AlertMode.DaysBefore)
@@ -521,6 +632,9 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
         s.ServiceName = service;
         s.SubscribedVia = SubscribedVia.Trim();
+        s.AccountLogin = AccountLogin.Trim();
+        s.Kind = Kind.Value;
+        s.HasSchedule = ShowsSchedule;
         s.PlanName = PlanName.Trim();
         s.PlanFeatures = PlanFeatures.Trim();
         s.Notes = Notes.Trim();
@@ -530,18 +644,22 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         s.CustomEvery = customEvery;
         s.CustomUnit = newUnit;
         s.StartDate = StartDate is null ? null : DateOnly.FromDateTime(StartDate.Value);
-        s.Renewal = IsAutomatic ? RenewalMode.Automatic : RenewalMode.Stopped;
+        s.Renewal = !ShowsSchedule ? RenewalMode.Automatic : (IsAutomatic ? RenewalMode.Automatic : RenewalMode.Stopped);
         s.CardId = Card.Value;
         s.ImageFile = _imageFile;
         s.Benefits = benefits;
+        s.Links = links;
+        s.PriceRules = rules;
         s.Alert = alert;
 
-        if (scheduleChanged)
+        if (ShowsSchedule && scheduleChanged)
         {
             s.NextDueDate = due;
-            s.AnchorDate = anchor; // los siguientes vencimientos se calculan desde esta fecha
+            s.AnchorDate = anchor;
         }
         if (alertChanged) s.FiredAlerts.Clear();
+        if (AlertOnPaymentChange && (s.RecordedPaymentAmount is null || s.RecordedPaymentDate is null))
+            AlertEngine.RecordCurrentPayment(s);
 
         result = s;
         return true;
@@ -549,7 +667,8 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
     private static bool SameAlert(AlertSettings a, AlertSettings b) =>
         a.Enabled == b.Enabled && a.Mode == b.Mode && a.SpecificDate == b.SpecificDate &&
-        a.TimeOfDay == b.TimeOfDay && a.DaysBefore.OrderBy(x => x).SequenceEqual(b.DaysBefore.OrderBy(x => x));
+        a.TimeOfDay == b.TimeOfDay && a.AlertOnPaymentChange == b.AlertOnPaymentChange &&
+        a.DaysBefore.OrderBy(x => x).SequenceEqual(b.DaysBefore.OrderBy(x => x));
 
     public static bool TryParseDecimal(string text, out decimal value)
     {
