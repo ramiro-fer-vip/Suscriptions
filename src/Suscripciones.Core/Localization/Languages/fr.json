@@ -309,5 +309,22 @@
   "Err_PromoPeriod": "Les périodes de promotion doivent être des nombres entre 1 et 999.",
   "Err_PromoPercent": "La réduction doit être un pourcentage entre 0 et 100.",
   "Dlg_OpenLinkFail": "Impossible d'ouvrir le site web",
-  "Tray_StatusSimple": "Abonnements — {0} actifs"
+  "Tray_StatusSimple": "Abonnements — {0} actifs",
+  "Settings_Export": "Exporter…",
+  "Settings_Import": "Importer…",
+  "Settings_BackupHint": "Vous pouvez exporter un ZIP (données + images) ou un JSON (données seules, même format que data.json). L'importation remplace les données actuelles.",
+  "Dlg_ExportTitle": "Exporter les données",
+  "Dlg_ImportTitle": "Importer les données",
+  "Dlg_ExportFilter": "Sauvegarde avec images (*.zip)|*.zip|Données JSON seules (*.json)|*.json",
+  "Dlg_ImportFilter": "Sauvegardes (*.zip;*.json)|*.zip;*.json|ZIP (*.zip)|*.zip|JSON (*.json)|*.json|Tous les fichiers|*.*",
+  "Dlg_ExportOkTitle": "Exportation terminée",
+  "Dlg_ExportOkMsg": "Sauvegarde enregistrée dans :\\n{0}",
+  "Dlg_ExportFail": "Échec de l'exportation",
+  "Dlg_ImportConfirmTitle": "Importer la sauvegarde",
+  "Dlg_ImportConfirmMsg": "Tous les abonnements, cartes, alertes et paramètres actuels seront remplacés par le contenu du fichier. Cette action est irréversible dans l'application. Continuer ?",
+  "Dlg_ImportOkTitle": "Importation terminée",
+  "Dlg_ImportOkMsg": "Les données de la sauvegarde sont maintenant actives.",
+  "Dlg_ImportFail": "Échec de l'importation",
+  "Err_ImportMissing": "Fichier de sauvegarde introuvable.",
+  "Err_ImportInvalid": "Le fichier n'est pas une sauvegarde Suscripciones valide."
 }

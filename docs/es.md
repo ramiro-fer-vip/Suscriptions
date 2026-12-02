@@ -47,6 +47,8 @@ Pantalla aparte con lo que conviene mirar ya:
 
 Antelación y hora por defecto de los avisos, avisos de tarjetas, marcas disponibles, moneda, inicio con Windows, segundo plano al cerrar, y acceso a la carpeta de datos.
 
+**Exportar / importar:** en Datos puedes guardar un respaldo **ZIP** (datos + imágenes) o **JSON** (solo datos, mismo formato que `data.json`). Al importar se **reemplazan** suscripciones, tarjetas, avisos y ajustes actuales.
+
 ## Idioma
 
 Bandera arriba a la derecha:

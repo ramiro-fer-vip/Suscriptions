@@ -13,7 +13,14 @@ public interface IDialogService
 
     bool Confirm(string title, string message);
     void ShowError(string title, string message);
+    void ShowInfo(string title, string message);
 
     /// <summary>Selector de imagen. Devuelve la ruta o null.</summary>
     string? PickImage();
+
+    /// <summary>Diálogo para guardar un respaldo (.json o .zip). Devuelve la ruta o null.</summary>
+    string? PickExportPath();
+
+    /// <summary>Diálogo para elegir un respaldo (.json o .zip). Devuelve la ruta o null.</summary>
+    string? PickImportPath();
 }

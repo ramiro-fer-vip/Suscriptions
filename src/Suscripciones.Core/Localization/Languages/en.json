@@ -309,5 +309,22 @@
   "Err_PromoPeriod": "Promotion periods must be numbers between 1 and 999.",
   "Err_PromoPercent": "The discount must be a percentage between 0 and 100.",
   "Dlg_OpenLinkFail": "The website could not be opened",
-  "Tray_StatusSimple": "Subscriptions — {0} active"
+  "Tray_StatusSimple": "Subscriptions — {0} active",
+  "Settings_Export": "Export…",
+  "Settings_Import": "Import…",
+  "Settings_BackupHint": "You can export a ZIP (data + images) or a JSON file (data only, same format as data.json). Importing replaces your current data.",
+  "Dlg_ExportTitle": "Export data",
+  "Dlg_ImportTitle": "Import data",
+  "Dlg_ExportFilter": "Backup with images (*.zip)|*.zip|JSON data only (*.json)|*.json",
+  "Dlg_ImportFilter": "Backups (*.zip;*.json)|*.zip;*.json|ZIP (*.zip)|*.zip|JSON (*.json)|*.json|All files|*.*",
+  "Dlg_ExportOkTitle": "Export completed",
+  "Dlg_ExportOkMsg": "Backup saved to:\\n{0}",
+  "Dlg_ExportFail": "Export failed",
+  "Dlg_ImportConfirmTitle": "Import backup",
+  "Dlg_ImportConfirmMsg": "All current subscriptions, cards, alerts and settings will be replaced by the file contents. This cannot be undone from the app. Continue?",
+  "Dlg_ImportOkTitle": "Import completed",
+  "Dlg_ImportOkMsg": "The backup data is now active.",
+  "Dlg_ImportFail": "Import failed",
+  "Err_ImportMissing": "The backup file was not found.",
+  "Err_ImportInvalid": "The file is not a valid Suscripciones backup."
 }

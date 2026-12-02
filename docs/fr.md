@@ -47,6 +47,8 @@ Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajout
 
 Préavis et heure par défaut des alertes, alertes cartes, réseaux disponibles, devise, démarrage avec Windows, arrière-plan à la fermeture et dossier des données.
 
+**Exporter / importer :** dans Données, vous pouvez enregistrer une sauvegarde **ZIP** (données + images) ou **JSON** (données seules, même format que `data.json`). L’importation **remplace** abonnements, cartes, alertes et paramètres actuels.
+
 ## Langue
 
 Drapeau en haut à droite :

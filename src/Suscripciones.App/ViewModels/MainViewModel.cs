@@ -69,6 +69,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Refresh();
         });
         OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
+        ExportDataCommand = new RelayCommand(ExportData);
+        ImportDataCommand = new RelayCommand(ImportData);
         OpenLinkCommand = new RelayCommand(p => OpenLink(p as SubscriptionLink));
         NavigateCommand = new RelayCommand(p =>
         {
@@ -240,6 +242,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand CheckAlertsCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand OpenDataFolderCommand { get; }
+    public ICommand ExportDataCommand { get; }
+    public ICommand ImportDataCommand { get; }
     public ICommand OpenLinkCommand { get; }
     public ICommand NavigateCommand { get; }
 
@@ -371,6 +375,72 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             _dialogs.ShowError(Loc.T("Dlg_OpenFolderFail"), ex.Message);
         }
+    }
+
+    private void ExportData()
+    {
+        var path = _dialogs.PickExportPath();
+        if (path is null) return;
+        try
+        {
+            _store.ExportBackup(Data, path);
+            _dialogs.ShowInfo(Loc.T("Dlg_ExportOkTitle"), Loc.T("Dlg_ExportOkMsg", path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _dialogs.ShowError(Loc.T("Dlg_ExportFail"), ex.Message);
+        }
+    }
+
+    private void ImportData()
+    {
+        var path = _dialogs.PickImportPath();
+        if (path is null) return;
+        if (!_dialogs.Confirm(Loc.T("Dlg_ImportConfirmTitle"), Loc.T("Dlg_ImportConfirmMsg"))) return;
+
+        try
+        {
+            var imported = _store.ImportBackup(path);
+            ApplyImportedData(imported);
+            Loc.SetLanguage(Data.Settings.Language);
+            SaveData();
+            Settings.Reload();
+            Refresh();
+            SettingsApplied?.Invoke();
+            StatusUpdated?.Invoke(BuildTrayStatus());
+            _dialogs.ShowInfo(Loc.T("Dlg_ImportOkTitle"), Loc.T("Dlg_ImportOkMsg"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or FileNotFoundException)
+        {
+            _dialogs.ShowError(Loc.T("Dlg_ImportFail"), ex.Message);
+        }
+    }
+
+    /// <summary>Sustituye el contenido en memoria por el del respaldo (misma instancia de <see cref="Data"/>).</summary>
+    private void ApplyImportedData(AppData imported)
+    {
+        Data.Version = imported.Version;
+
+        var s = Data.Settings;
+        var i = imported.Settings;
+        s.DefaultAlertDays = i.DefaultAlertDays;
+        s.DefaultAlertTime = i.DefaultAlertTime;
+        s.CardAlertDays = i.CardAlertDays;
+        s.DefaultCurrency = i.DefaultCurrency;
+        s.Language = i.Language;
+        s.StartWithWindows = i.StartWithWindows;
+        s.CloseToTray = i.CloseToTray;
+        s.StartMinimized = i.StartMinimized;
+        s.CardBrands = i.CardBrands.ToList();
+
+        Data.Cards.Clear();
+        Data.Cards.AddRange(imported.Cards);
+        Data.Subscriptions.Clear();
+        Data.Subscriptions.AddRange(imported.Subscriptions);
+        Data.AlertLog.Clear();
+        Data.AlertLog.AddRange(imported.AlertLog);
+
+        RollForwardAll();
     }
 
     // --- Persistencia y refresco -------------------------------------------------------------------

@@ -47,6 +47,8 @@ Eigener Bildschirm für das, was jetzt wichtig ist:
 
 Standard-Vorlauf und Uhrzeit der Hinweise, Kartenwarnungen, verfügbare Marken, Währung, Start mit Windows, Hintergrundbetrieb beim Schließen und Datenordner.
 
+**Exportieren / importieren:** unter Daten können Sie eine **ZIP**-Sicherung (Daten + Bilder) oder **JSON** (nur Daten, gleiches Format wie `data.json`) speichern. Der Import **ersetzt** aktuelle Abonnements, Karten, Hinweise und Einstellungen.
+
 ## Sprache
 
 Flagge oben rechts:

@@ -21,6 +21,7 @@ Aplicación de escritorio para **Windows 11** (WPF, **.NET 10**, tema Fluent nat
 | **Atención** | Pantalla aparte con lo que tiene alertas o está a ≤3 días del próximo pago/caducidad, aunque no se hayan configurado avisos. |
 | **Cambio de pago** | Opción de avisar si cambia el monto o el método de pago (guarda la referencia de fecha/monto/tarjeta). |
 | **Idiomas** | Español, English, Italiano, Deutsch y Français. Al primer arranque se **detecta el idioma de Windows** (si no está soportado se usa inglés). Se cambia al instante, sin reiniciar, con la **bandera de la esquina superior derecha** (menú: Automático + 5 idiomas); la elección se guarda y también traduce el icono de la bandeja, los avisos, los diálogos y el formato de fechas y números. |
+| **Exportar / importar** | En Configuración → Datos: **ZIP** (datos + imágenes) o **JSON** (mismo formato que `data.json`). La importación reemplaza los datos actuales tras confirmar. |
 
 ## Ejecutar y compilar
 

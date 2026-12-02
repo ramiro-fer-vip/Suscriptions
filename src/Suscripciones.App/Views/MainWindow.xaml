@@ -613,8 +613,16 @@
                             <TextBlock Text="{loc:T Settings_Data}" Style="{StaticResource SectionTitle}" />
                             <TextBlock Style="{StaticResource SecondaryText}" Margin="0,0,0,8"
                                        Text="{loc:T Settings_DataHint}" />
-                            <Button Content="{loc:T Settings_OpenFolder}" HorizontalAlignment="Left"
-                                    Command="{Binding DataContext.OpenDataFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            <TextBlock Style="{StaticResource TertiaryText}" Margin="0,0,0,10"
+                                       Text="{loc:T Settings_BackupHint}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{loc:T Settings_Export}" Padding="14,6" Margin="0,0,8,0"
+                                        Command="{Binding DataContext.ExportDataCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <Button Content="{loc:T Settings_Import}" Padding="14,6" Margin="0,0,8,0"
+                                        Command="{Binding DataContext.ImportDataCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <Button Content="{loc:T Settings_OpenFolder}" Padding="14,6"
+                                        Command="{Binding DataContext.OpenDataFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 

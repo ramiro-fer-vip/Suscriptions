@@ -17,7 +17,12 @@ internal sealed class FakeDialogs : IDialogService
     public PaymentCard? EditCard(PaymentCard? existing) => OnEditCard(existing);
     public bool Confirm(string title, string message) => ConfirmResult;
     public void ShowError(string title, string message) => Errors.Add(message);
+    public void ShowInfo(string title, string message) { }
     public string? PickImage() => ImageToPick;
+    public string? ExportPath { get; set; }
+    public string? ImportPath { get; set; }
+    public string? PickExportPath() => ExportPath;
+    public string? PickImportPath() => ImportPath;
 }
 
 public sealed class SubscriptionEditorTests : IDisposable

@@ -73,6 +73,24 @@ public sealed class SettingsViewModel : ObservableObject
         Raise(nameof(CardAlertDaysText));
         Status = "";
     }
+
+    /// <summary>Recarga los controles desde <see cref="AppSettings"/> (p. ej. tras importar un respaldo).</summary>
+    public void Reload()
+    {
+        DefaultAlertDays = _settings.DefaultAlertDays;
+        CardAlertDays = _settings.CardAlertDays;
+        TimeText = _settings.DefaultAlertTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+        Currency = _settings.DefaultCurrency;
+        StartWithWindows = _settings.StartWithWindows;
+        CloseToTray = _settings.CloseToTray;
+        StartMinimized = _settings.StartMinimized;
+        Brands.Clear();
+        foreach (var b in _settings.CardBrands) Brands.Add(b);
+        SelectedBrand = null;
+        StatusIsError = false;
+        Status = "";
+        RefreshTexts();
+    }
     public string TimeText { get => _timeText; set => Set(ref _timeText, value); }
     public string Currency { get => _currency; set => Set(ref _currency, value); }
     public bool StartWithWindows { get => _startWithWindows; set => Set(ref _startWithWindows, value); }

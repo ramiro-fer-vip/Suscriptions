@@ -309,5 +309,22 @@
   "Err_PromoPeriod": "I periodi della promozione devono essere numeri tra 1 e 999.",
   "Err_PromoPercent": "Lo sconto deve essere una percentuale tra 0 e 100.",
   "Dlg_OpenLinkFail": "Impossibile aprire il sito web",
-  "Tray_StatusSimple": "Abbonamenti — {0} attivi"
+  "Tray_StatusSimple": "Abbonamenti — {0} attivi",
+  "Settings_Export": "Esporta…",
+  "Settings_Import": "Importa…",
+  "Settings_BackupHint": "Puoi esportare uno ZIP (dati + immagini) o un JSON (solo dati, stesso formato di data.json). L'importazione sostituisce i dati attuali.",
+  "Dlg_ExportTitle": "Esporta dati",
+  "Dlg_ImportTitle": "Importa dati",
+  "Dlg_ExportFilter": "Backup con immagini (*.zip)|*.zip|Solo dati JSON (*.json)|*.json",
+  "Dlg_ImportFilter": "Backup (*.zip;*.json)|*.zip;*.json|ZIP (*.zip)|*.zip|JSON (*.json)|*.json|Tutti i file|*.*",
+  "Dlg_ExportOkTitle": "Esportazione completata",
+  "Dlg_ExportOkMsg": "Backup salvato in:\\n{0}",
+  "Dlg_ExportFail": "Esportazione non riuscita",
+  "Dlg_ImportConfirmTitle": "Importa backup",
+  "Dlg_ImportConfirmMsg": "Tutti gli abbonamenti, le carte, gli avvisi e le impostazioni attuali verranno sostituiti dal contenuto del file. Non si può annullare dall'app. Continuare?",
+  "Dlg_ImportOkTitle": "Importazione completata",
+  "Dlg_ImportOkMsg": "I dati del backup sono ora attivi.",
+  "Dlg_ImportFail": "Importazione non riuscita",
+  "Err_ImportMissing": "File di backup non trovato.",
+  "Err_ImportInvalid": "Il file non è un backup valido di Suscripciones."
 }

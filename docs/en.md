@@ -47,6 +47,8 @@ Separate screen for what needs a look now:
 
 Default alert lead time and hour, card alerts, available brands, currency, start with Windows, stay in background when closing, and open the data folder.
 
+**Export / import:** under Data you can save a **ZIP** backup (data + images) or **JSON** (data only, same format as `data.json`). Importing **replaces** current subscriptions, cards, alerts, and settings.
+
 ## Language
 
 Flag at the top right:

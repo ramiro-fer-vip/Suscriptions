@@ -309,5 +309,22 @@
   "Err_PromoPeriod": "Aktionszeiträume müssen Zahlen zwischen 1 und 999 sein.",
   "Err_PromoPercent": "Der Rabatt muss ein Prozentsatz zwischen 0 und 100 sein.",
   "Dlg_OpenLinkFail": "Die Website konnte nicht geöffnet werden",
-  "Tray_StatusSimple": "Abonnements — {0} aktiv"
+  "Tray_StatusSimple": "Abonnements — {0} aktiv",
+  "Settings_Export": "Exportieren…",
+  "Settings_Import": "Importieren…",
+  "Settings_BackupHint": "Sie können eine ZIP-Datei (Daten + Bilder) oder eine JSON-Datei (nur Daten, gleiches Format wie data.json) exportieren. Beim Import werden die aktuellen Daten ersetzt.",
+  "Dlg_ExportTitle": "Daten exportieren",
+  "Dlg_ImportTitle": "Daten importieren",
+  "Dlg_ExportFilter": "Sicherung mit Bildern (*.zip)|*.zip|Nur JSON-Daten (*.json)|*.json",
+  "Dlg_ImportFilter": "Sicherungen (*.zip;*.json)|*.zip;*.json|ZIP (*.zip)|*.zip|JSON (*.json)|*.json|Alle Dateien|*.*",
+  "Dlg_ExportOkTitle": "Export abgeschlossen",
+  "Dlg_ExportOkMsg": "Sicherung gespeichert unter:\\n{0}",
+  "Dlg_ExportFail": "Export fehlgeschlagen",
+  "Dlg_ImportConfirmTitle": "Sicherung importieren",
+  "Dlg_ImportConfirmMsg": "Alle aktuellen Abonnements, Karten, Hinweise und Einstellungen werden durch den Dateiinhalt ersetzt. Das lässt sich in der App nicht rückgängig machen. Fortfahren?",
+  "Dlg_ImportOkTitle": "Import abgeschlossen",
+  "Dlg_ImportOkMsg": "Die Sicherungsdaten sind jetzt aktiv.",
+  "Dlg_ImportFail": "Import fehlgeschlagen",
+  "Err_ImportMissing": "Sicherungsdatei nicht gefunden.",
+  "Err_ImportInvalid": "Die Datei ist keine gültige Suscripciones-Sicherung."
 }

@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.IO.Compression;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Suscripciones.Core.Localization;
 using Suscripciones.Core.Models;
@@ -81,6 +82,141 @@ public sealed class DataStore
     /// <summary>Copia profunda (vía JSON) para editar sin tocar el original hasta confirmar.</summary>
     public static T Clone<T>(T value) =>
         JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!;
+
+    // --- Exportar / importar -----------------------------------------------------------------------
+
+    /// <summary>
+    /// Exporta datos a <paramref name="path"/>.
+    /// <c>.json</c>: solo el archivo de datos (mismo formato que data.json).
+    /// <c>.zip</c>: data.json + carpeta images/ con las imágenes referenciadas.
+    /// </summary>
+    public void ExportBackup(AppData data, string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+
+        if (ext == ".zip")
+        {
+            ExportZip(data, path);
+            return;
+        }
+
+        // Por defecto (y .json): JSON legible e intercambiable con data.json.
+        using var stream = File.Create(path);
+        JsonSerializer.Serialize(stream, data, JsonOptions);
+    }
+
+    /// <summary>
+    /// Importa desde <c>.json</c> o <c>.zip</c>. Sustituye las imágenes locales por las del respaldo
+    /// cuando el archivo es un ZIP. Devuelve los datos normalizados (aún no guardados en disco).
+    /// </summary>
+    public AppData ImportBackup(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (!File.Exists(path))
+            throw new FileNotFoundException(Loc.T("Err_ImportMissing"), path);
+
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        return ext == ".zip" ? ImportZip(path) : ImportJson(path);
+    }
+
+    private void ExportZip(AppData data, string zipPath)
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "susc-export-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(temp);
+            var imagesDir = Path.Combine(temp, "images");
+            Directory.CreateDirectory(imagesDir);
+
+            using (var stream = File.Create(Path.Combine(temp, "data.json")))
+                JsonSerializer.Serialize(stream, data, JsonOptions);
+
+            foreach (var name in ReferencedImages(data))
+            {
+                var source = GetImagePath(name);
+                if (source is null) continue;
+                File.Copy(source, Path.Combine(imagesDir, name), overwrite: true);
+            }
+
+            if (File.Exists(zipPath)) File.Delete(zipPath);
+            ZipFile.CreateFromDirectory(temp, zipPath, CompressionLevel.Optimal, includeBaseDirectory: false);
+        }
+        finally
+        {
+            try { if (Directory.Exists(temp)) Directory.Delete(temp, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    private AppData ImportJson(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            var data = JsonSerializer.Deserialize<AppData>(stream, JsonOptions) ?? new AppData();
+            return Normalize(data);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException(Loc.T("Err_ImportInvalid"), ex);
+        }
+    }
+
+    private AppData ImportZip(string zipPath)
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "susc-import-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            ZipFile.ExtractToDirectory(zipPath, temp);
+            var jsonPath = FindDataJson(temp)
+                           ?? throw new InvalidOperationException(Loc.T("Err_ImportInvalid"));
+
+            var data = ImportJson(jsonPath);
+            var imagesSource = Path.Combine(Path.GetDirectoryName(jsonPath)!, "images");
+            if (!Directory.Exists(imagesSource))
+                imagesSource = Path.Combine(temp, "images");
+
+            lock (_gate)
+            {
+                Directory.CreateDirectory(ImagesDirectory);
+                if (Directory.Exists(imagesSource))
+                {
+                    foreach (var file in Directory.EnumerateFiles(imagesSource))
+                    {
+                        var name = Path.GetFileName(file);
+                        if (string.IsNullOrEmpty(name)) continue;
+                        File.Copy(file, Path.Combine(ImagesDirectory, name), overwrite: true);
+                    }
+                }
+            }
+
+            return data;
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new InvalidOperationException(Loc.T("Err_ImportInvalid"), ex);
+        }
+        finally
+        {
+            try { if (Directory.Exists(temp)) Directory.Delete(temp, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    private static string? FindDataJson(string root)
+    {
+        var direct = Path.Combine(root, "data.json");
+        if (File.Exists(direct)) return direct;
+        return Directory.EnumerateFiles(root, "data.json", SearchOption.AllDirectories).FirstOrDefault()
+               ?? Directory.EnumerateFiles(root, "*.json", SearchOption.TopDirectoryOnly).FirstOrDefault();
+    }
+
+    private static IEnumerable<string> ReferencedImages(AppData data) =>
+        data.Subscriptions
+            .Select(s => s.ImageFile)
+            .Where(f => !string.IsNullOrWhiteSpace(f))
+            .Select(f => Path.GetFileName(f)!)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
     // --- Imágenes ---------------------------------------------------------------------------------
 

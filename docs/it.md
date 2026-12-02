@@ -47,6 +47,8 @@ Schermata separata per ciò che va controllato subito:
 
 Antelazione e ora predefinite degli avvisi, avvisi carte, circuiti disponibili, valuta, avvio con Windows, esecuzione in background alla chiusura e cartella dei dati.
 
+**Esporta / importa:** in Dati puoi salvare un backup **ZIP** (dati + immagini) o **JSON** (solo dati, stesso formato di `data.json`). L’importazione **sostituisce** abbonamenti, carte, avvisi e impostazioni attuali.
+
 ## Lingua
 
 Bandiera in alto a destra:

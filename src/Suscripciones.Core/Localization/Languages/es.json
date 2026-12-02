@@ -309,5 +309,22 @@
   "Err_PromoPeriod": "Los periodos de la promoción deben ser números entre 1 y 999.",
   "Err_PromoPercent": "El descuento debe ser un porcentaje entre 0 y 100.",
   "Dlg_OpenLinkFail": "No se pudo abrir el sitio web",
-  "Tray_StatusSimple": "Suscripciones — {0} activas"
+  "Tray_StatusSimple": "Suscripciones — {0} activas",
+  "Settings_Export": "Exportar…",
+  "Settings_Import": "Importar…",
+  "Settings_BackupHint": "Puedes exportar un ZIP (datos + imágenes) o un JSON (solo datos, el mismo formato que data.json). Al importar se reemplazan los datos actuales.",
+  "Dlg_ExportTitle": "Exportar datos",
+  "Dlg_ImportTitle": "Importar datos",
+  "Dlg_ExportFilter": "Respaldo con imágenes (*.zip)|*.zip|Solo datos JSON (*.json)|*.json",
+  "Dlg_ImportFilter": "Respaldos (*.zip;*.json)|*.zip;*.json|ZIP (*.zip)|*.zip|JSON (*.json)|*.json|Todos los archivos|*.*",
+  "Dlg_ExportOkTitle": "Exportación completada",
+  "Dlg_ExportOkMsg": "Se guardó el respaldo en:\\n{0}",
+  "Dlg_ExportFail": "No se pudo exportar",
+  "Dlg_ImportConfirmTitle": "Importar respaldo",
+  "Dlg_ImportConfirmMsg": "Se reemplazarán todas las suscripciones, tarjetas, avisos y ajustes actuales por el contenido del archivo. Esta acción no se puede deshacer desde la app. ¿Continuar?",
+  "Dlg_ImportOkTitle": "Importación completada",
+  "Dlg_ImportOkMsg": "Los datos del respaldo ya están activos.",
+  "Dlg_ImportFail": "No se pudo importar",
+  "Err_ImportMissing": "No se encontró el archivo de respaldo.",
+  "Err_ImportInvalid": "El archivo no es un respaldo válido de Suscripciones."
 }

@@ -92,12 +92,50 @@ public sealed class DialogService : IDialogService
             System.Windows.MessageBox.Show(owner, message, title, MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
+    public void ShowInfo(string title, string message)
+    {
+        var owner = ActiveWindow;
+        if (owner is null)
+            System.Windows.MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        else
+            System.Windows.MessageBox.Show(owner, message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     public string? PickImage()
     {
         var dialog = new OpenFileDialog
         {
             Title = Loc.T("Dlg_PickImage"),
             Filter = Loc.T("Dlg_ImageFilter") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.ico|" + Loc.T("Dlg_AllFiles") + "|*.*",
+            CheckFileExists = true
+        };
+        var owner = ActiveWindow;
+        var ok = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
+        return ok == true ? dialog.FileName : null;
+    }
+
+    public string? PickExportPath()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Loc.T("Dlg_ExportTitle"),
+            Filter = Loc.T("Dlg_ExportFilter"),
+            FileName = $"Suscripciones-{DateTime.Now:yyyyMMdd-HHmm}",
+            AddExtension = true,
+            DefaultExt = ".zip",
+            OverwritePrompt = true
+        };
+        var owner = ActiveWindow;
+        var ok = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
+        return ok == true ? dialog.FileName : null;
+    }
+
+    public string? PickImportPath()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Loc.T("Dlg_ImportTitle"),
+            Filter = Loc.T("Dlg_ImportFilter"),
             CheckFileExists = true
         };
         var owner = ActiveWindow;
