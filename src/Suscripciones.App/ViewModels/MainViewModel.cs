@@ -511,12 +511,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var days = s.NextDueDate.DayNumber - today.DayNumber;
             if (days < 0 || days > 90) continue;
             var renew = s.IsRenewalSchedule;
-            var name = string.IsNullOrWhiteSpace(s.PlanName) ? s.ServiceName : $"{s.ServiceName} · {s.PlanName}";
+            var plan = PriceSchedule.EffectivePlanName(s, today);
+            var name = string.IsNullOrWhiteSpace(plan) ? s.ServiceName : $"{s.ServiceName} · {plan}";
             var period = PriceSchedule.ForDue(s, s.NextDueDate);
             var detail = !renew ? Loc.T("Up_Ends")
                 : period.Skipped ? Loc.T("Up_Skip")
                 : period.Amount > 0 ? Loc.T("Up_RenewsPrice", Format.Money(period.Amount, s.Currency))
                 : Loc.T("Up_RenewsAuto");
+            if (PriceSchedule.PromoPriceSummary(s, today) is { } promo)
+                detail += " · " + promo;
             items.Add(new UpcomingItem(name, detail, Format.Date(s.NextDueDate), DaysText(days), UrgencyFor(days, 7), false, s.NextDueDate));
         }
 

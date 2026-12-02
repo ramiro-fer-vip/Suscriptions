@@ -96,3 +96,21 @@ public enum PriceRuleKind
     /// <summary>Mejora temporal de plan (Pro, Plus…); al vencer vuelve el plan normal.</summary>
     PlanUpgrade = 4
 }
+
+/// <summary>Qué representa el precio guardado en la suscripción cuando hay descuento %.</summary>
+public enum PriceAmountBasis
+{
+    /// <summary>El precio es el normal/final (sin descuento). El actual se calcula aplicando el %.</summary>
+    Regular = 0,
+    /// <summary>El precio es lo que se paga ahora (ya descontado). El final se calcula a partir del %.</summary>
+    Current = 1
+}
+
+/// <summary>Cuándo aplica el tiempo gratis respecto al primer cobro.</summary>
+public enum FreeTimePhase
+{
+    /// <summary>Gratis desde el inicio de la promo; después se empieza a pagar.</summary>
+    FromStart = 0,
+    /// <summary>Se paga el primer cobro completo y luego hay tiempo gratis.</summary>
+    AfterFirstPayment = 1
+}

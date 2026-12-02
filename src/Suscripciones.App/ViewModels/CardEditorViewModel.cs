@@ -62,8 +62,25 @@ public sealed class CardEditorViewModel : ObservableObject
     public string Brand { get => _brand; set => Set(ref _brand, value); }
     public string Last4 { get => _last4; set => Set(ref _last4, value); }
     public string Bank { get => _bank; set => Set(ref _bank, value); }
-    public bool IsCredit { get => _isCredit; set { if (Set(ref _isCredit, value)) Raise(nameof(IsDebit)); } }
-    public bool IsDebit { get => !_isCredit; set => IsCredit = !value; }
+    // Solo IsChecked=true: el GroupName de WPF escribe false al desmarcar y no debe invertir el tipo.
+    public bool IsCredit
+    {
+        get => _isCredit;
+        set { if (value) SetCredit(true); }
+    }
+    public bool IsDebit
+    {
+        get => !_isCredit;
+        set { if (value) SetCredit(false); }
+    }
+
+    private void SetCredit(bool credit)
+    {
+        if (_isCredit == credit) return;
+        _isCredit = credit;
+        Raise(nameof(IsCredit));
+        Raise(nameof(IsDebit));
+    }
     public int Month { get => _month; set => Set(ref _month, value); }
     public int Year { get => _year; set => Set(ref _year, value); }
     public bool AlertEnabled { get => _alertEnabled; set => Set(ref _alertEnabled, value); }

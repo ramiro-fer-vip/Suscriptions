@@ -1,6 +1,6 @@
 # Abonnements — Bedienungsanleitung (Deutsch)
 
-Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.3**.
+Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.4**.
 
 ## Überblick
 
@@ -95,11 +95,11 @@ Abbuchungen am 31. werden von einem Ankerdatum aus berechnet: nach einem kurzen 
 
 Sie können mehrere hinzufügen. Arten:
 
-1. **% Rabatt** — Prozentsatz und Dauer (Tage, Wochen, Monate oder Jahre)
-2. **Gratiszeit** — kostenlose Dauer mit derselben Zeiteinheit
-3. **Tarif-Upgrade** — z. B. Pro oder Plus für eine Weile
+1. **% Rabatt** — Prozentsatz, Dauer und ob der Preis der **aktuelle (rabattierte)** oder der **Endpreis** ist
+2. **Gratiszeit** — ab Beginn oder nach der ersten Zahlung; Dauer oder konkretes Zahlungsbeginn-Datum
+3. **Tarif-Upgrade** — Tarif während der Aktion (z. B. Pro) und danach (z. B. Basic), mit Dauer
 
-Nach Ende der Aktion gilt wieder der **normale Preis bzw. Tarif**. Unter **Aufmerksamkeit** sehen Sie die aktive Aktion und das Datum der Rückkehr.
+Danach gilt wieder der **normale Preis/Tarif**. Liste, Tooltips, **Hinweise** und **Aufmerksamkeit** zeigen aktuellen und späteren Preis/Tarif.
 
 ### Hinweise zum Abonnement
 

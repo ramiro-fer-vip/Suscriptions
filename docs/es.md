@@ -1,6 +1,6 @@
 # Suscripciones — Guía de uso (Español)
 
-Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.3**.
+Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.4**.
 
 ## Idea general
 
@@ -95,11 +95,11 @@ Los cobros del día 31 se recalculan desde una fecha ancla: tras un mes corto pu
 
 Puedes añadir varias. Tipos:
 
-1. **% Descuento** — porcentaje y duración (días, semanas, meses o años)
-2. **Tiempo gratis** — duración gratis con la misma unidad de tiempo
-3. **Mejora de plan** — p. ej. Pro o Plus durante un tiempo
+1. **% Descuento** — porcentaje, duración, y si el precio de la suscripción es el **actual (con dto.)** o el **final**
+2. **Tiempo gratis** — desde el inicio o tras el primer pago; duración o fecha concreta para empezar a pagar
+3. **Mejora de plan** — plan durante la promo (p. ej. Pro) y plan al terminar (p. ej. Basic), con duración
 
-Al terminar la promoción se aplica de nuevo la **tarifa o plan normales**. En **Atención** verás la promo activa y la fecha en que vuelve lo normal.
+Al terminar vuelve la **tarifa/plan normales**. Lista, tooltips, **Avisos** y **Atención** muestran el precio/plan actual y el posterior.
 
 ### Avisos de la suscripción
 

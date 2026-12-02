@@ -1,6 +1,6 @@
 # Abbonamenti — Guida all’uso (Italiano)
 
-Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.3**.
+Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.4**.
 
 ## Panoramica
 
@@ -95,11 +95,11 @@ Gli addebiti del giorno 31 si calcolano da una data ancora: dopo un mese corto p
 
 Puoi aggiungerne diverse. Tipi:
 
-1. **% Sconto** — percentuale e durata (giorni, settimane, mesi o anni)
-2. **Tempo gratis** — durata gratuita con la stessa unità di tempo
-3. **Upgrade del piano** — es. Pro o Plus per un periodo
+1. **% Sconto** — percentuale, durata e se il prezzo è quello **attuale (scontato)** o **finale**
+2. **Tempo gratis** — dall’inizio o dopo il primo pagamento; durata o data di inizio pagamento
+3. **Upgrade del piano** — piano in promo (es. Pro) e piano dopo (es. Basic), con durata
 
-Al termine della promozione torna la **tariffa o il piano normali**. In **Attenzione** vedi la promo attiva e la data in cui torna il normale.
+Al termine torna la **tariffa/piano normali**. Elenco, tooltip, **Avvisi** e **Attenzione** mostrano prezzo/piano attuali e successivi.
 
 ### Avvisi dell’abbonamento
 

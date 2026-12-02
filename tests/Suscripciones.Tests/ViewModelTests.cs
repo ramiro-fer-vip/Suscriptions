@@ -298,6 +298,72 @@ public sealed class SubscriptionEditorTests : IDisposable
     }
 
     [Fact]
+    public void Editing_PreservesAutomaticRenewal_IgnoringRadioUncheck()
+    {
+        var due = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
+        var existing = new Subscription
+        {
+            ServiceName = "Netflix",
+            Renewal = RenewalMode.Automatic,
+            NextDueDate = due,
+            AnchorDate = due,
+            Price = 15
+        };
+        var vm = New(existing);
+        Assert.True(vm.IsAutomatic);
+        Assert.False(vm.IsStopped);
+
+        // WPF GroupName escribe false al desmarcar el radio; no debe cambiar el modo.
+        vm.IsAutomatic = false;
+        Assert.True(vm.IsAutomatic);
+
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(RenewalMode.Automatic, vm.Result!.Renewal);
+    }
+
+    [Fact]
+    public void Editing_CanSwitchToStopped_AndBack()
+    {
+        var due = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
+        var existing = new Subscription
+        {
+            ServiceName = "Netflix",
+            Renewal = RenewalMode.Automatic,
+            NextDueDate = due,
+            AnchorDate = due
+        };
+        var vm = New(existing);
+        vm.IsStopped = true;
+        Assert.False(vm.IsAutomatic);
+        vm.IsAutomatic = true;
+        Assert.True(vm.IsAutomatic);
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(RenewalMode.Automatic, vm.Result!.Renewal);
+    }
+
+    [Fact]
+    public void Promo_PlanUpgrade_SavesBothPlans_AndSyncsSubscriptionPlan()
+    {
+        var vm = New();
+        vm.ServiceName = "Stream";
+        vm.PlanName = "Basic";
+        vm.PriceText = "10";
+        vm.Promos.Add(new PromoEditorItem(vm.UnitOptions[2], vm.PriceBasisOptions[0], vm.FreePhaseOptions[0])
+        {
+            Kind = PriceRuleKind.PlanUpgrade,
+            UpgradePlan = "Pro",
+            AfterPlan = "Basic",
+            DurationText = "3"
+        });
+        vm.SaveCommand.Execute(null);
+        Assert.False(vm.HasError);
+        var rule = Assert.Single(vm.Result!.PriceRules);
+        Assert.Equal("Pro", rule.UpgradePlanName);
+        Assert.Equal("Basic", rule.AfterPlanName);
+        Assert.Equal("Basic", vm.Result.PlanName);
+    }
+
+    [Fact]
     public void Image_IsImported_ReplacedAndCleanedUp()
     {
         var png1 = Path.Combine(_dir, "a.png");

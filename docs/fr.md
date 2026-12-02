@@ -1,6 +1,6 @@
 # Abonnements — Guide d’utilisation (Français)
 
-Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.3**.
+Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.4**.
 
 ## Présentation
 
@@ -95,11 +95,11 @@ Les prélèvements du 31 sont calculés depuis une date d’ancrage : après un 
 
 Vous pouvez en ajouter plusieurs. Types :
 
-1. **% Remise** — pourcentage et durée (jours, semaines, mois ou années)
-2. **Temps gratuit** — durée gratuite avec la même unité de temps
-3. **Amélioration de forfait** — ex. Pro ou Plus pendant un temps
+1. **% Remise** — pourcentage, durée, et si le prix est **actuel (remisé)** ou **final**
+2. **Temps gratuit** — dès le début ou après le premier paiement ; durée ou date de début de paiement
+3. **Amélioration de forfait** — forfait pendant la promo (ex. Pro) et après (ex. Basic), avec durée
 
-À la fin de la promotion, le **tarif ou forfait normal** s’applique à nouveau. **Attention** affiche la promo active et la date du retour au normal.
+Ensuite, le **tarif/forfait normal** revient. Liste, info-bulles, **Alertes** et **Attention** montrent le prix/forfait actuel et le suivant.
 
 ### Alertes de l’abonnement
 

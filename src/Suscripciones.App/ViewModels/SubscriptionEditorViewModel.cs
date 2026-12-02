@@ -58,9 +58,22 @@ public sealed class PromoEditorItem : ObservableObject
     private string _percentText = "50";
     private string _durationText = "1";
     private Option<IntervalUnit> _durationUnit;
+    private Option<PriceAmountBasis> _priceBasis;
+    private Option<FreeTimePhase> _freePhase;
     private string _upgradePlan = "Pro";
+    private string _afterPlan = "Basic";
+    private DateTime? _payFromDate;
+    private bool _usePayFromDate;
 
-    public PromoEditorItem(Option<IntervalUnit> durationUnit) => _durationUnit = durationUnit;
+    public PromoEditorItem(
+        Option<IntervalUnit> durationUnit,
+        Option<PriceAmountBasis> priceBasis,
+        Option<FreeTimePhase> freePhase)
+    {
+        _durationUnit = durationUnit;
+        _priceBasis = priceBasis;
+        _freePhase = freePhase;
+    }
 
     /// <summary>Inicio ya guardado; las nuevas usan la fecha de contratación o hoy.</summary>
     public DateOnly? ExistingStartDate { get; init; }
@@ -73,7 +86,9 @@ public sealed class PromoEditorItem : ObservableObject
             if (Set(ref _kind, value))
             {
                 Raise(nameof(ShowPercent));
+                Raise(nameof(ShowFree));
                 Raise(nameof(ShowUpgrade));
+                Raise(nameof(ShowDuration));
             }
         }
     }
@@ -81,10 +96,25 @@ public sealed class PromoEditorItem : ObservableObject
     public string PercentText { get => _percentText; set => Set(ref _percentText, value); }
     public string DurationText { get => _durationText; set => Set(ref _durationText, value); }
     public Option<IntervalUnit> DurationUnit { get => _durationUnit; set => Set(ref _durationUnit, value); }
+    public Option<PriceAmountBasis> PriceBasis { get => _priceBasis; set => Set(ref _priceBasis, value); }
+    public Option<FreeTimePhase> FreePhase { get => _freePhase; set => Set(ref _freePhase, value); }
     public string UpgradePlan { get => _upgradePlan; set => Set(ref _upgradePlan, value); }
+    public string AfterPlan { get => _afterPlan; set => Set(ref _afterPlan, value); }
+    public DateTime? PayFromDate { get => _payFromDate; set => Set(ref _payFromDate, value); }
+    public bool UsePayFromDate
+    {
+        get => _usePayFromDate;
+        set
+        {
+            if (Set(ref _usePayFromDate, value))
+                Raise(nameof(ShowDuration));
+        }
+    }
 
     public bool ShowPercent => Kind == PriceRuleKind.DiscountPercent;
+    public bool ShowFree => Kind == PriceRuleKind.FreeTime;
     public bool ShowUpgrade => Kind == PriceRuleKind.PlanUpgrade;
+    public bool ShowDuration => Kind != PriceRuleKind.FreeTime || !UsePayFromDate;
 }
 
 public sealed class SubscriptionEditorViewModel : ObservableObject
@@ -181,13 +211,25 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
             new Option<PriceRuleKind>(PriceRuleKind.FreeTime, Loc.T("Promo_KindFreeTime")),
             new Option<PriceRuleKind>(PriceRuleKind.PlanUpgrade, Loc.T("Promo_KindUpgrade"))
         };
+        PriceBasisOptions = new[]
+        {
+            new Option<PriceAmountBasis>(PriceAmountBasis.Regular, Loc.T("Promo_BasisRegular")),
+            new Option<PriceAmountBasis>(PriceAmountBasis.Current, Loc.T("Promo_BasisCurrent"))
+        };
+        FreePhaseOptions = new[]
+        {
+            new Option<FreeTimePhase>(FreeTimePhase.FromStart, Loc.T("Promo_FreeFromStart")),
+            new Option<FreeTimePhase>(FreeTimePhase.AfterFirstPayment, Loc.T("Promo_FreeAfterFirstPay"))
+        };
         foreach (var link in s.Links)
             Links.Add(new LinkEditorItem { Label = link.Label, Url = link.Url });
         foreach (var rule in s.PriceRules)
         {
             if (rule.Kind is PriceRuleKind.SkipPeriod or PriceRuleKind.FreePeriods) continue;
             var unit = UnitOptions.FirstOrDefault(u => u.Value == rule.DurationUnit) ?? UnitOptions[2];
-            Promos.Add(new PromoEditorItem(unit)
+            var basis = PriceBasisOptions.FirstOrDefault(o => o.Value == rule.PriceBasis) ?? PriceBasisOptions[0];
+            var phase = FreePhaseOptions.FirstOrDefault(o => o.Value == rule.FreePhase) ?? FreePhaseOptions[0];
+            Promos.Add(new PromoEditorItem(unit, basis, phase)
             {
                 Kind = rule.Kind is PriceRuleKind.DiscountPercent or PriceRuleKind.FreeTime or PriceRuleKind.PlanUpgrade
                     ? rule.Kind
@@ -197,6 +239,11 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
                     : "50",
                 DurationText = Math.Max(1, rule.DurationValue).ToString(CultureInfo.InvariantCulture),
                 UpgradePlan = string.IsNullOrWhiteSpace(rule.UpgradePlanName) ? "Pro" : rule.UpgradePlanName,
+                AfterPlan = string.IsNullOrWhiteSpace(rule.AfterPlanName)
+                    ? (string.IsNullOrWhiteSpace(s.PlanName) ? "Basic" : s.PlanName)
+                    : rule.AfterPlanName,
+                UsePayFromDate = rule.PayFromDate is not null,
+                PayFromDate = rule.PayFromDate?.ToDateTime(TimeOnly.MinValue),
                 ExistingStartDate = rule.StartDate
             });
         }
@@ -256,7 +303,11 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         });
         AddLinkCommand = new RelayCommand(() => Links.Add(new LinkEditorItem()));
         RemoveLinkCommand = new RelayCommand(p => { if (p is LinkEditorItem l) Links.Remove(l); });
-        AddPromoCommand = new RelayCommand(() => Promos.Add(new PromoEditorItem(UnitOptions[2])));
+        AddPromoCommand = new RelayCommand(() =>
+            Promos.Add(new PromoEditorItem(UnitOptions[2], PriceBasisOptions[0], FreePhaseOptions[0])
+            {
+                AfterPlan = string.IsNullOrWhiteSpace(PlanName) ? "Basic" : PlanName.Trim()
+            }));
         RemovePromoCommand = new RelayCommand(p => { if (p is PromoEditorItem r) Promos.Remove(r); });
         SaveCommand = new RelayCommand(Save);
         CancelCommand = new RelayCommand(Cancel);
@@ -289,6 +340,8 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
     public IReadOnlyList<Option<BenefitKind>> BenefitKindOptions { get; }
     public IReadOnlyList<Option<SubscriptionKind>> KindOptions { get; }
     public IReadOnlyList<Option<PriceRuleKind>> PromoKindOptions { get; }
+    public IReadOnlyList<Option<PriceAmountBasis>> PriceBasisOptions { get; }
+    public IReadOnlyList<Option<FreeTimePhase>> FreePhaseOptions { get; }
     public IReadOnlyList<string> Currencies { get; }
     public IReadOnlyList<string> Plans { get; }
     public ObservableCollection<BenefitEditorItem> Benefits { get; } = new();
@@ -414,18 +467,24 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
     private static DateOnly Max(DateOnly a, DateOnly b) => a >= b ? a : b;
 
+    // Solo reaccionamos a IsChecked=true: el GroupName de WPF pone false al desmarcar y no debe cambiar el modo.
     public bool IsAutomatic
     {
         get => _isAutomatic;
-        set
-        {
-            if (Set(ref _isAutomatic, value)) Raise(nameof(IsStopped));
-        }
+        set { if (value) SetRenewal(true); }
     }
     public bool IsStopped
     {
         get => !_isAutomatic;
-        set => IsAutomatic = !value;
+        set { if (value) SetRenewal(false); }
+    }
+
+    private void SetRenewal(bool automatic)
+    {
+        if (_isAutomatic == automatic) return;
+        _isAutomatic = automatic;
+        Raise(nameof(IsAutomatic));
+        Raise(nameof(IsStopped));
     }
 
     public Option<Guid?> Card { get => _card; set => Set(ref _card, value); }
@@ -609,14 +668,30 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
                 : DateOnly.FromDateTime(DateTime.Today);
             foreach (var p in Promos)
             {
-                if (!int.TryParse(p.DurationText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var duration) || duration < 1 || duration > 999)
-                { error = Loc.T("Err_PromoDuration"); return false; }
+                var duration = 1;
+                if (p.ShowDuration)
+                {
+                    if (!int.TryParse(p.DurationText, NumberStyles.Integer, CultureInfo.InvariantCulture, out duration) || duration < 1 || duration > 999)
+                    { error = Loc.T("Err_PromoDuration"); return false; }
+                }
                 decimal pct = 0;
                 if (p.ShowPercent && (!TryParseDecimal(p.PercentText, out pct) || pct <= 0 || pct > 100))
                 { error = Loc.T("Err_PromoPercent"); return false; }
                 var upgrade = p.UpgradePlan.Trim();
-                if (p.ShowUpgrade && upgrade.Length == 0)
-                { error = Loc.T("Err_PromoUpgrade"); return false; }
+                var after = p.AfterPlan.Trim();
+                if (p.ShowUpgrade)
+                {
+                    if (upgrade.Length == 0) { error = Loc.T("Err_PromoUpgrade"); return false; }
+                    if (after.Length == 0) { error = Loc.T("Err_PromoAfterPlan"); return false; }
+                }
+                DateOnly? payFrom = null;
+                if (p.ShowFree && p.UsePayFromDate)
+                {
+                    if (p.PayFromDate is null) { error = Loc.T("Err_PromoPayFrom"); return false; }
+                    payFrom = DateOnly.FromDateTime(p.PayFromDate.Value);
+                    var start = p.ExistingStartDate ?? defaultStart;
+                    if (payFrom <= start) { error = Loc.T("Err_PromoPayFrom"); return false; }
+                }
                 rules.Add(new PriceRule
                 {
                     Kind = p.Kind,
@@ -624,9 +699,14 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
                     DurationValue = duration,
                     DurationUnit = p.DurationUnit.Value,
                     PercentOff = pct,
-                    UpgradePlanName = upgrade
+                    PriceBasis = p.PriceBasis.Value,
+                    FreePhase = p.FreePhase.Value,
+                    PayFromDate = payFrom,
+                    UpgradePlanName = upgrade,
+                    AfterPlanName = after
                 });
             }
+
         }
 
         var alert = new AlertSettings { Enabled = AlertsEnabled && ShowsSchedule, Mode = _alertMode, AlertOnPaymentChange = AlertOnPaymentChange };
@@ -672,7 +752,11 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         s.AccountLogin = AccountLogin.Trim();
         s.Kind = Kind.Value;
         s.HasSchedule = ShowsSchedule;
-        s.PlanName = PlanName.Trim();
+        var planName = PlanName.Trim();
+        var upgradeRule = rules.FirstOrDefault(r => r.Kind == PriceRuleKind.PlanUpgrade);
+        if (upgradeRule is not null && !string.IsNullOrWhiteSpace(upgradeRule.AfterPlanName))
+            planName = upgradeRule.AfterPlanName.Trim();
+        s.PlanName = planName;
         s.PlanFeatures = PlanFeatures.Trim();
         s.Notes = Notes.Trim();
         s.Price = price;

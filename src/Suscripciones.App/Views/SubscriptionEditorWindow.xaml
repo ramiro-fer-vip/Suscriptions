@@ -238,36 +238,62 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <TextBlock Text="{loc:T Ed_PromoType}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
-                                                <ComboBox Width="220" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                <ComboBox Width="240" HorizontalAlignment="Left" Margin="0,0,0,8"
                                                           ItemsSource="{Binding DataContext.PromoKindOptions, RelativeSource={RelativeSource AncestorType=Window}}"
                                                           SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding Kind}" />
 
-                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                                <StackPanel Margin="0,0,0,8"
                                                             Visibility="{Binding ShowPercent, Converter={StaticResource Vis}}">
-                                                    <StackPanel Width="120" Margin="0,0,12,0">
-                                                        <TextBlock Text="{loc:T Ed_PromoPercent}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
-                                                        <TextBox Text="{Binding PercentText, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                        <StackPanel Width="120" Margin="0,0,12,0">
+                                                            <TextBlock Text="{loc:T Ed_PromoPercent}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                            <TextBox Text="{Binding PercentText, UpdateSourceTrigger=PropertyChanged}" />
+                                                        </StackPanel>
                                                     </StackPanel>
+                                                    <TextBlock Text="{loc:T Ed_PromoPriceBasis}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                    <ComboBox Width="420" HorizontalAlignment="Left"
+                                                              ItemsSource="{Binding DataContext.PriceBasisOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                              SelectedItem="{Binding PriceBasis}" DisplayMemberPath="Label" />
+                                                </StackPanel>
+
+                                                <StackPanel Margin="0,0,0,8"
+                                                            Visibility="{Binding ShowFree, Converter={StaticResource Vis}}">
+                                                    <TextBlock Text="{loc:T Ed_PromoFreePhase}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                    <ComboBox Width="420" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                              ItemsSource="{Binding DataContext.FreePhaseOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                              SelectedItem="{Binding FreePhase}" DisplayMemberPath="Label" />
+                                                    <CheckBox Content="{loc:T Ed_PromoPayFrom}" IsChecked="{Binding UsePayFromDate}" Margin="0,0,0,6" />
+                                                    <DatePicker Width="180" HorizontalAlignment="Left"
+                                                                SelectedDate="{Binding PayFromDate}"
+                                                                IsEnabled="{Binding UsePayFromDate}" />
                                                 </StackPanel>
 
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
                                                             Visibility="{Binding ShowUpgrade, Converter={StaticResource Vis}}">
-                                                    <StackPanel Width="220">
+                                                    <StackPanel Width="200" Margin="0,0,12,0">
                                                         <TextBlock Text="{loc:T Ed_PromoUpgrade}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
                                                         <ComboBox IsEditable="True"
                                                                   ItemsSource="{Binding DataContext.Plans, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                   Text="{Binding UpgradePlan, UpdateSourceTrigger=PropertyChanged}" />
                                                     </StackPanel>
+                                                    <StackPanel Width="200">
+                                                        <TextBlock Text="{loc:T Ed_PromoAfterPlan}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                        <ComboBox IsEditable="True"
+                                                                  ItemsSource="{Binding DataContext.Plans, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  Text="{Binding AfterPlan, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </StackPanel>
                                                 </StackPanel>
 
-                                                <TextBlock Text="{loc:T Ed_PromoDuration}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBox Width="70" Margin="0,0,8,0"
-                                                             Text="{Binding DurationText, UpdateSourceTrigger=PropertyChanged}" />
-                                                    <ComboBox Width="140"
-                                                              ItemsSource="{Binding DataContext.UnitOptions, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                              SelectedItem="{Binding DurationUnit}"
-                                                              DisplayMemberPath="Label" />
+                                                <StackPanel Visibility="{Binding ShowDuration, Converter={StaticResource Vis}}">
+                                                    <TextBlock Text="{loc:T Ed_PromoDuration}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBox Width="70" Margin="0,0,8,0"
+                                                                 Text="{Binding DurationText, UpdateSourceTrigger=PropertyChanged}" />
+                                                        <ComboBox Width="140"
+                                                                  ItemsSource="{Binding DataContext.UnitOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  SelectedItem="{Binding DurationUnit}"
+                                                                  DisplayMemberPath="Label" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </StackPanel>
                                             <Button Grid.Column="1" Style="{StaticResource IconButton}" VerticalAlignment="Top"

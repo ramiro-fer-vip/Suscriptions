@@ -58,7 +58,7 @@ public sealed class LocalizationTests : IDisposable
     {
         foreach (var lang in Loc.Supported)
             foreach (var (key, value) in Loc.Table(lang.Code))
-                _ = string.Format(CultureInfo.InvariantCulture, value, "a", "b", "c");
+                _ = string.Format(CultureInfo.InvariantCulture, value, "a", "b", "c", "d", "e");
     }
 
     private static string RepoRoot()

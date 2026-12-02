@@ -107,6 +107,9 @@ public static class AlertEngine
 
             if (pending.Count > 0)
                 notices.Add(BuildSubscriptionNotice(s, today, data, pending));
+
+            if (s.Alert.Enabled)
+                notices.AddRange(BuildPromoEndNotices(s, data, today, now));
         }
 
         foreach (var c in data.Cards)
@@ -255,7 +258,8 @@ public static class AlertEngine
     {
         var days = s.NextDueDate.DayNumber - today.DayNumber;
         var when = When(days, s.NextDueDate.ToString("d", Loc.Culture));
-        var name = string.IsNullOrWhiteSpace(s.PlanName) ? s.ServiceName : $"{s.ServiceName} {s.PlanName}";
+        var plan = PriceSchedule.EffectivePlanName(s, today);
+        var name = string.IsNullOrWhiteSpace(plan) ? s.ServiceName : $"{s.ServiceName} {plan}";
         var period = PriceSchedule.ForDue(s, s.NextDueDate);
 
         string message;
@@ -280,7 +284,44 @@ public static class AlertEngine
             message = Loc.T("Notice_End", name, when);
         }
 
+        if (PriceSchedule.PromoPriceSummary(s, today) is { } promo)
+            message += " " + promo;
+
         return new AlertNotice(AlertSource.Subscription, s.Id, title, message, keys);
+    }
+
+    /// <summary>Avisos de fin de promoción (nuevo precio / plan) según la antelación configurada.</summary>
+    private static IEnumerable<AlertNotice> BuildPromoEndNotices(Subscription s, AppData data, DateOnly today, DateTime now)
+    {
+        var offsets = GetEffectiveOffsets(s, data.Settings);
+        if (offsets.Count == 0) yield break;
+
+        foreach (var promo in PriceSchedule.ActivePromos(s, today))
+        {
+            var end = promo.EndExclusive;
+            if (end < today) continue;
+            var pending = new List<string>();
+            var time = GetAlertTime(s, data.Settings);
+            foreach (var offset in offsets)
+            {
+                var key = $"promoend:{end:yyyyMMdd}:{offset}";
+                if (s.FiredAlerts.Contains(key)) continue;
+                var alertAt = end.AddDays(-offset).ToDateTime(time);
+                if (now >= alertAt) pending.Add(key);
+            }
+
+            if (pending.Count == 0) continue;
+
+            var plan = PriceSchedule.EffectivePlanName(s, today);
+            var name = string.IsNullOrWhiteSpace(plan) ? s.ServiceName : $"{s.ServiceName} {plan}";
+            var when = When(end.DayNumber - today.DayNumber, end.ToString("d", Loc.Culture));
+            var summary = PriceSchedule.PromoPriceSummary(s, today) ?? PriceSchedule.DescribeRule(s, promo.Rule);
+            yield return new AlertNotice(
+                AlertSource.Subscription, s.Id,
+                Loc.T("Notice_PromoEndTitle"),
+                Loc.T("Notice_PromoEndMsg", name, when, summary),
+                pending);
+        }
     }
 
     private static AlertNotice BuildCardNotice(PaymentCard c, DateOnly today, AppData data, string key)

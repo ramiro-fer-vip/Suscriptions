@@ -1,6 +1,6 @@
 # Subscriptions — User guide (English)
 
-Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.3**.
+Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.4**.
 
 ## Overview
 
@@ -95,11 +95,11 @@ Charges on the 31st are computed from an anchor date: after a short month they m
 
 You can add several. Types:
 
-1. **% Discount** — percentage and duration (days, weeks, months, or years)
-2. **Free time** — free duration with the same time unit
-3. **Plan upgrade** — e.g. Pro or Plus for a while
+1. **% Discount** — percentage, duration, and whether the subscription price is the **current (discounted)** or **final** amount
+2. **Free time** — from the start or after the first payment; duration or a specific pay-from date
+3. **Plan upgrade** — plan during the promo (e.g. Pro) and plan afterwards (e.g. Basic), with duration
 
-When a promotion ends, the **normal rate or plan** applies again. **Attention** shows the active promo and the date it reverts.
+When it ends, the **normal rate/plan** returns. List, tooltips, **Alerts**, and **Attention** show current vs later price/plan.
 
 ### Subscription alerts
 

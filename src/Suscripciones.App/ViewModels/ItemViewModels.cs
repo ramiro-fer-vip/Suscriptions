@@ -157,6 +157,9 @@ public sealed class SubscriptionItemViewModel : ObservableObject
         else if (period.Free || (Model.Kind == SubscriptionKind.Free && period.Amount <= 0))
         {
             PriceText = Loc.T("Price_Free");
+            var regular = PriceSchedule.RegularAmount(Model);
+            if (regular > 0 && PriceSchedule.HasActivePromo(Model, today))
+                PriceText += " → " + Format.Money(regular, Model.Currency);
             CycleText = HasSchedule ? Format.CycleSuffix(Model) : "";
         }
         else if (period.Amount > 0)
@@ -164,6 +167,8 @@ public sealed class SubscriptionItemViewModel : ObservableObject
             PriceText = Format.Money(period.Amount, Model.Currency);
             if (period.PercentOff is { } pct && pct > 0)
                 PriceText += " (−" + pct.ToString("0.##", Loc.Culture) + "%)";
+            if (period.RegularAmount is { } reg && reg > period.Amount && PriceSchedule.HasActivePromo(Model, today))
+                PriceText += " → " + Format.Money(reg, Model.Currency);
             CycleText = Format.CycleSuffix(Model);
         }
         else
@@ -223,11 +228,16 @@ public sealed class SubscriptionItemViewModel : ObservableObject
 
         var tip = new List<string>();
         if (!string.IsNullOrWhiteSpace(Model.PlanFeatures)) tip.Add(Loc.T("Tip_PlanFeatures", Model.PlanFeatures.Trim()));
-        var normalPlan = Model.PlanName.Trim();
-        if (PriceSchedule.HasActivePromo(Model, today)
-            && !string.IsNullOrWhiteSpace(normalPlan)
-            && !string.Equals(effectivePlan, normalPlan, StringComparison.OrdinalIgnoreCase))
-            tip.Add(Loc.T("Tip_PromoPlan", effectivePlan, normalPlan));
+        if (PriceSchedule.PromoPriceSummary(Model, today) is { } promoSummary)
+            tip.Add(promoSummary);
+        else
+        {
+            var afterPlan = PriceSchedule.AfterPromoPlanName(Model);
+            if (PriceSchedule.HasActivePromo(Model, today)
+                && !string.IsNullOrWhiteSpace(afterPlan)
+                && !string.Equals(effectivePlan, afterPlan, StringComparison.OrdinalIgnoreCase))
+                tip.Add(Loc.T("Tip_PromoPlan", effectivePlan, afterPlan));
+        }
         if (HasAccount) tip.Add(Loc.T("Tip_Account", AccountText));
         if (Model.StartDate is { } start) tip.Add(Loc.T("Tip_StartedOn", Format.Date(start)));
         if (!string.IsNullOrWhiteSpace(Model.Notes)) tip.Add(Loc.T("Tip_Notes", Model.Notes.Trim()));

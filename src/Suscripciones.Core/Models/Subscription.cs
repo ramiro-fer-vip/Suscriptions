@@ -24,7 +24,7 @@ public sealed class SubscriptionLink
 
 /// <summary>
 /// Promoción con fecha de inicio y duración. Al terminar se aplica de nuevo la tarifa/plan normales
-/// (sin mutar esos campos: el efecto es solo mientras la promoción está vigente).
+/// (el efecto es solo mientras la promoción está vigente).
 /// </summary>
 public sealed class PriceRule
 {
@@ -42,8 +42,23 @@ public sealed class PriceRule
     /// <summary>Porcentaje de descuento (0–100). Solo para <see cref="PriceRuleKind.DiscountPercent"/>.</summary>
     public decimal PercentOff { get; set; }
 
-    /// <summary>Nombre del plan promocional (Pro, Plus…). Solo para <see cref="PriceRuleKind.PlanUpgrade"/>.</summary>
+    /// <summary>Si el precio de la suscripción es el final o el actual (con descuento).</summary>
+    public PriceAmountBasis PriceBasis { get; set; } = PriceAmountBasis.Regular;
+
+    /// <summary>Cuándo empieza el tiempo gratis respecto al primer cobro.</summary>
+    public FreeTimePhase FreePhase { get; set; } = FreeTimePhase.FromStart;
+
+    /// <summary>
+    /// Fecha desde la que se empieza a pagar (tiempo gratis). Si está definida, sustituye el fin
+    /// calculado por duración.
+    /// </summary>
+    public DateOnly? PayFromDate { get; set; }
+
+    /// <summary>Nombre del plan durante la promoción (Pro, Plus…).</summary>
     public string UpgradePlanName { get; set; } = "";
+
+    /// <summary>Plan al terminar la promoción (p. ej. Basic). Si está vacío se usa <see cref="Subscription.PlanName"/>.</summary>
+    public string AfterPlanName { get; set; } = "";
 
     /// <summary>Legado (periodos de cobro). Conservado para migrar datos antiguos.</summary>
     public int StartPeriod { get; set; } = 1;
