@@ -42,6 +42,9 @@ El ejecutable queda en `publish\Suscripciones.exe`.
 ## Idiomas
 
 Los textos viven en `src/Suscripciones.Core/Localization/Languages/{es,en,it,de,fr}.json` (incrustados en el ensamblado). En XAML se usan con `{loc:T Clave}` y en código con `Loc.T("Clave", args)`. Para añadir un idioma: crear su `.json` con las mismas claves, registrarlo en `Loc.Supported` y añadir su bandera en `Themes/Flags.xaml` (`Flag_xx`). Las pruebas comprueban que todos los idiomas tienen las mismas claves y marcadores `{0}`, y que cada clave usada en el código o en XAML existe.
+
+Guías de funcionamiento para usuarios (una por idioma): carpeta [`docs/`](docs/README.md).
+
 ## Datos
 
 Se guardan localmente en `%LocalAppData%\Suscripciones\`:
