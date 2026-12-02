@@ -1,6 +1,6 @@
 # Suscripciones — Guía de uso (Español)
 
-Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.2**.
+Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.3**.
 
 ## Idea general
 

@@ -1,6 +1,6 @@
 # Abbonamenti — Guida all’uso (Italiano)
 
-Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.2**.
+Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.3**.
 
 ## Panoramica
 

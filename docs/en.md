@@ -1,6 +1,6 @@
 # Subscriptions — User guide (English)
 
-Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.2**.
+Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.3**.
 
 ## Overview
 

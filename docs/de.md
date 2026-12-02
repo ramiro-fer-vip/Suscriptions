@@ -1,6 +1,6 @@
 # Abonnements — Bedienungsanleitung (Deutsch)
 
-Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.2**.
+Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.3**.
 
 ## Überblick
 
