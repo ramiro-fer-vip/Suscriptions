@@ -82,13 +82,17 @@ public enum SubscriptionKind
     Undefined
 }
 
-/// <summary>Regla de precio especial (promoción, descuento o salto de cobro).</summary>
+/// <summary>Tipo de promoción o precio especial.</summary>
 public enum PriceRuleKind
 {
-    /// <summary>Descuento porcentual durante N periodos consecutivos.</summary>
-    DiscountPercent,
-    /// <summary>Salta el cobro de un periodo concreto (p. ej. el 2.º mes).</summary>
-    SkipPeriod,
-    /// <summary>Los primeros N periodos son gratis; después empieza el cobro.</summary>
-    FreePeriods
+    /// <summary>Descuento porcentual durante un tiempo (días/semanas/meses/años).</summary>
+    DiscountPercent = 0,
+    /// <summary>Legado: un periodo de cobro saltado. Se migra a <see cref="FreeTime"/>.</summary>
+    SkipPeriod = 1,
+    /// <summary>Legado: N periodos de cobro gratis. Se migra a <see cref="FreeTime"/>.</summary>
+    FreePeriods = 2,
+    /// <summary>Tiempo gratis (días, semanas, meses o años); luego vuelve la tarifa normal.</summary>
+    FreeTime = 3,
+    /// <summary>Mejora temporal de plan (Pro, Plus…); al vencer vuelve el plan normal.</summary>
+    PlanUpgrade = 4
 }

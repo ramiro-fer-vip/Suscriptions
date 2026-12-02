@@ -267,13 +267,14 @@ public sealed class DataStore
             s.Links ??= new();
             s.PriceRules ??= new();
             s.AccountLogin ??= "";
+            PriceSchedule.MigrateLegacyRules(s);
             if (s.Kind == SubscriptionKind.Lifetime) s.HasSchedule = false;
             else if (s.Kind != SubscriptionKind.Lifetime && !s.HasSchedule && s.NextDueDate != default)
                 s.HasSchedule = true;
         }
         foreach (var c in data.Cards) c.FiredAlerts ??= new();
 
-        if (data.Version < 2) data.Version = 2;
+        if (data.Version < 3) data.Version = 3;
         return data;
     }
 }

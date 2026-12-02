@@ -93,13 +93,13 @@ Gli addebiti del giorno 31 si calcolano da una data ancora: dopo un mese corto p
 
 ### Promozioni
 
-Esempi:
+Puoi aggiungerne diverse. Tipi:
 
-- 50% di sconto nei primi 2 periodi
-- Salta il 2º addebito (paghi il 1º, salti il 2º, poi continui)
-- 3 periodi gratis e poi a pagamento
+1. **% Sconto** — percentuale e durata (giorni, settimane, mesi o anni)
+2. **Tempo gratis** — durata gratuita con la stessa unità di tempo
+3. **Upgrade del piano** — es. Pro o Plus per un periodo
 
-Il **periodo 1** è il primo addebito. Elenco e avvisi usano l’importo effettivo di quel periodo.
+Al termine della promozione torna la **tariffa o il piano normali**. In **Attenzione** vedi la promo attiva e la data in cui torna il normale.
 
 ### Avvisi dell’abbonamento
 
@@ -137,6 +137,6 @@ Usa `SUSCRIPCIONES_DATA` per un’altra cartella.
 
 1. Piano mensile con rinnovo automatico → la data è il **prossimo addebito**, non “quando finisce”.
 2. Lifetime → niente avvisi di rinnovo.
-3. Promo o mesi gratis → configuralli in **Promozioni**; il prezzo in elenco segue il periodo corrente.
+3. Promo o mesi gratis → configuralli in **Promozioni**; al termine torna la tariffa/piano normali.
 4. Usa **Attenzione** come checklist dell’urgente.
 5. Cambia lingua con la bandiera; non serve riavviare.

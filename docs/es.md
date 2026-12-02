@@ -93,13 +93,13 @@ Los cobros del día 31 se recalculan desde una fecha ancla: tras un mes corto pu
 
 ### Promociones
 
-Ejemplos:
+Puedes añadir varias. Tipos:
 
-- 50 % de descuento en los 2 primeros periodos
-- Saltar el 2.º cobro (pagas el 1.º, saltas el 2.º, sigues después)
-- 3 periodos gratis y luego pago
+1. **% Descuento** — porcentaje y duración (días, semanas, meses o años)
+2. **Tiempo gratis** — duración gratis con la misma unidad de tiempo
+3. **Mejora de plan** — p. ej. Pro o Plus durante un tiempo
 
-El **periodo 1** es el primer cobro. La lista y los avisos usan el importe efectivo de ese periodo.
+Al terminar la promoción se aplica de nuevo la **tarifa o plan normales**. En **Atención** verás la promo activa y la fecha en que vuelve lo normal.
 
 ### Avisos de la suscripción
 
@@ -137,6 +137,6 @@ Variable `SUSCRIPCIONES_DATA` para usar otra carpeta.
 
 1. Plan mensual con renovación automática → la fecha es el **próximo cobro**, no “cuándo se acaba”.
 2. Lifetime → no esperes avisos de renovación.
-3. Promo o meses gratis → configúralos en **Promociones**; el precio de la lista reflejará el periodo actual.
+3. Promo o meses gratis → configúralos en **Promociones**; al vencer vuelve la tarifa/plan normal.
 4. Usa **Atención** como checklist de lo urgente.
 5. Cambia el idioma con la bandera; no hace falta reiniciar.

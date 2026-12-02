@@ -93,13 +93,13 @@ Charges on the 31st are computed from an anchor date: after a short month they m
 
 ### Promotions
 
-Examples:
+You can add several. Types:
 
-- 50% off for the first 2 periods
-- Skip the 2nd charge (pay the 1st, skip the 2nd, then continue)
-- 3 free periods, then paid
+1. **% Discount** — percentage and duration (days, weeks, months, or years)
+2. **Free time** — free duration with the same time unit
+3. **Plan upgrade** — e.g. Pro or Plus for a while
 
-**Period 1** is the first charge. The list and alerts use the effective amount for that period.
+When a promotion ends, the **normal rate or plan** applies again. **Attention** shows the active promo and the date it reverts.
 
 ### Subscription alerts
 
@@ -137,6 +137,6 @@ Use `SUSCRIPCIONES_DATA` to point to another folder.
 
 1. Monthly plan with automatic renewal → the date is the **next charge**, not “when it ends”.
 2. Lifetime → no renewal alerts.
-3. Promo or free months → set them under **Promotions**; the list price follows the current period.
+3. Promo or free months → set them under **Promotions**; when they end, the normal rate/plan returns.
 4. Use **Attention** as your urgent checklist.
 5. Change language with the flag; no restart needed.

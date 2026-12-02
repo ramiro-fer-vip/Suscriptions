@@ -143,7 +143,10 @@ public static class AlertEngine
             var days = s.NextDueDate.DayNumber - today.DayNumber;
             if (days < 0) continue;
             var hasAlert = s.Alert.Enabled || s.Alert.AlertOnPaymentChange;
-            if (hasAlert || days <= AttentionDays)
+            var hasPromo = PriceSchedule.HasActivePromo(s, today);
+            var promoEndingSoon = PriceSchedule.NextPromoEnd(s, today) is { } end
+                                  && end.DayNumber - today.DayNumber <= AttentionDays;
+            if (hasAlert || days <= AttentionDays || hasPromo || promoEndingSoon)
                 list.Add((s, null, days));
         }
 

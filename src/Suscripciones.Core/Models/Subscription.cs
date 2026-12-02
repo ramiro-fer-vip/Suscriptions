@@ -23,21 +23,33 @@ public sealed class SubscriptionLink
 }
 
 /// <summary>
-/// Regla de precio especial: descuentos, periodos gratis o saltos de cobro.
-/// Los periodos se cuentan desde 1 a partir de <see cref="Subscription.StartDate"/> (o del ancla).
+/// Promoción con fecha de inicio y duración. Al terminar se aplica de nuevo la tarifa/plan normales
+/// (sin mutar esos campos: el efecto es solo mientras la promoción está vigente).
 /// </summary>
 public sealed class PriceRule
 {
     public PriceRuleKind Kind { get; set; } = PriceRuleKind.DiscountPercent;
 
-    /// <summary>Periodo inicial (1 = primer cobro). Para <see cref="PriceRuleKind.SkipPeriod"/> es el periodo que se salta.</summary>
-    public int StartPeriod { get; set; } = 1;
+    /// <summary>Inicio de la promoción. Si es null se usa la fecha de contratación o el ancla.</summary>
+    public DateOnly? StartDate { get; set; }
 
-    /// <summary>Cuántos periodos aplica (descuento o gratis). Ignorado en saltos.</summary>
-    public int PeriodCount { get; set; } = 1;
+    /// <summary>Cantidad de la duración (p. ej. 3).</summary>
+    public int DurationValue { get; set; } = 1;
+
+    /// <summary>Unidad de la duración: días, semanas, meses o años.</summary>
+    public IntervalUnit DurationUnit { get; set; } = IntervalUnit.Month;
 
     /// <summary>Porcentaje de descuento (0–100). Solo para <see cref="PriceRuleKind.DiscountPercent"/>.</summary>
     public decimal PercentOff { get; set; }
+
+    /// <summary>Nombre del plan promocional (Pro, Plus…). Solo para <see cref="PriceRuleKind.PlanUpgrade"/>.</summary>
+    public string UpgradePlanName { get; set; } = "";
+
+    /// <summary>Legado (periodos de cobro). Conservado para migrar datos antiguos.</summary>
+    public int StartPeriod { get; set; } = 1;
+
+    /// <summary>Legado (cantidad de periodos). Conservado para migrar datos antiguos.</summary>
+    public int PeriodCount { get; set; } = 1;
 }
 
 /// <summary>Configuración de avisos propia de una suscripción.</summary>
@@ -101,7 +113,7 @@ public sealed class Subscription
     public int CustomEvery { get; set; } = 1;
     public IntervalUnit CustomUnit { get; set; } = IntervalUnit.Month;
 
-    /// <summary>Promociones: descuentos, periodos gratis o saltos de cobro.</summary>
+    /// <summary>Promociones: descuento %, tiempo gratis o mejora de plan.</summary>
     public List<PriceRule> PriceRules { get; set; } = new();
 
     /// <summary>Fecha en la que se contrató.</summary>

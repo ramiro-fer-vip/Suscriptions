@@ -86,7 +86,7 @@ public sealed class SubscriptionItemViewModel : ObservableObject
     public bool HasImage => Image is not null;
 
     public string PlanText { get; private set; } = "";
-    public bool HasPlan => !string.IsNullOrWhiteSpace(Model.PlanName);
+    public bool HasPlan => !string.IsNullOrWhiteSpace(PlanText);
     public string Subtitle { get; private set; } = "";
     public string PriceText { get; private set; } = "";
     public string CycleText { get; private set; } = "";
@@ -124,7 +124,8 @@ public sealed class SubscriptionItemViewModel : ObservableObject
 
         Image = ImageLoader.Load(_store.GetImagePath(Model.ImageFile));
 
-        PlanText = Model.PlanName.Trim();
+        var effectivePlan = PriceSchedule.EffectivePlanName(Model, today);
+        PlanText = effectivePlan;
         KindText = Model.Kind switch
         {
             SubscriptionKind.Free => Loc.T("Kind_Free"),
@@ -216,12 +217,17 @@ public sealed class SubscriptionItemViewModel : ObservableObject
 
         AlertText = AlertEngine.Describe(Model, _data.Settings);
         var chips = Model.Benefits.Select(Format.Benefit).ToList();
-        chips.AddRange(PriceSchedule.DescribeRules(Model));
+        chips.AddRange(PriceSchedule.DescribeRules(Model, today));
         BenefitChips = chips;
         BenefitsText = string.Join(" · ", BenefitChips);
 
         var tip = new List<string>();
         if (!string.IsNullOrWhiteSpace(Model.PlanFeatures)) tip.Add(Loc.T("Tip_PlanFeatures", Model.PlanFeatures.Trim()));
+        var normalPlan = Model.PlanName.Trim();
+        if (PriceSchedule.HasActivePromo(Model, today)
+            && !string.IsNullOrWhiteSpace(normalPlan)
+            && !string.Equals(effectivePlan, normalPlan, StringComparison.OrdinalIgnoreCase))
+            tip.Add(Loc.T("Tip_PromoPlan", effectivePlan, normalPlan));
         if (HasAccount) tip.Add(Loc.T("Tip_Account", AccountText));
         if (Model.StartDate is { } start) tip.Add(Loc.T("Tip_StartedOn", Format.Date(start)));
         if (!string.IsNullOrWhiteSpace(Model.Notes)) tip.Add(Loc.T("Tip_Notes", Model.Notes.Trim()));

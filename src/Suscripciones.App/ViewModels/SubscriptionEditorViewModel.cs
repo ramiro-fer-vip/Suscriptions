@@ -55,19 +55,36 @@ public sealed class LinkEditorItem : ObservableObject
 public sealed class PromoEditorItem : ObservableObject
 {
     private PriceRuleKind _kind = PriceRuleKind.DiscountPercent;
-    private string _startPeriodText = "1";
-    private string _periodCountText = "1";
     private string _percentText = "50";
+    private string _durationText = "1";
+    private Option<IntervalUnit> _durationUnit;
+    private string _upgradePlan = "Pro";
+
+    public PromoEditorItem(Option<IntervalUnit> durationUnit) => _durationUnit = durationUnit;
+
+    /// <summary>Inicio ya guardado; las nuevas usan la fecha de contratación o hoy.</summary>
+    public DateOnly? ExistingStartDate { get; init; }
+
     public PriceRuleKind Kind
     {
         get => _kind;
-        set { if (Set(ref _kind, value)) { Raise(nameof(ShowPercent)); Raise(nameof(ShowCount)); } }
+        set
+        {
+            if (Set(ref _kind, value))
+            {
+                Raise(nameof(ShowPercent));
+                Raise(nameof(ShowUpgrade));
+            }
+        }
     }
-    public string StartPeriodText { get => _startPeriodText; set => Set(ref _startPeriodText, value); }
-    public string PeriodCountText { get => _periodCountText; set => Set(ref _periodCountText, value); }
+
     public string PercentText { get => _percentText; set => Set(ref _percentText, value); }
+    public string DurationText { get => _durationText; set => Set(ref _durationText, value); }
+    public Option<IntervalUnit> DurationUnit { get => _durationUnit; set => Set(ref _durationUnit, value); }
+    public string UpgradePlan { get => _upgradePlan; set => Set(ref _upgradePlan, value); }
+
     public bool ShowPercent => Kind == PriceRuleKind.DiscountPercent;
-    public bool ShowCount => Kind != PriceRuleKind.SkipPeriod;
+    public bool ShowUpgrade => Kind == PriceRuleKind.PlanUpgrade;
 }
 
 public sealed class SubscriptionEditorViewModel : ObservableObject
@@ -161,19 +178,28 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         PromoKindOptions = new[]
         {
             new Option<PriceRuleKind>(PriceRuleKind.DiscountPercent, Loc.T("Promo_KindDiscount")),
-            new Option<PriceRuleKind>(PriceRuleKind.SkipPeriod, Loc.T("Promo_KindSkip")),
-            new Option<PriceRuleKind>(PriceRuleKind.FreePeriods, Loc.T("Promo_KindFree"))
+            new Option<PriceRuleKind>(PriceRuleKind.FreeTime, Loc.T("Promo_KindFreeTime")),
+            new Option<PriceRuleKind>(PriceRuleKind.PlanUpgrade, Loc.T("Promo_KindUpgrade"))
         };
         foreach (var link in s.Links)
             Links.Add(new LinkEditorItem { Label = link.Label, Url = link.Url });
         foreach (var rule in s.PriceRules)
-            Promos.Add(new PromoEditorItem
+        {
+            if (rule.Kind is PriceRuleKind.SkipPeriod or PriceRuleKind.FreePeriods) continue;
+            var unit = UnitOptions.FirstOrDefault(u => u.Value == rule.DurationUnit) ?? UnitOptions[2];
+            Promos.Add(new PromoEditorItem(unit)
             {
-                Kind = rule.Kind,
-                StartPeriodText = Math.Max(1, rule.StartPeriod).ToString(CultureInfo.InvariantCulture),
-                PeriodCountText = Math.Max(1, rule.PeriodCount).ToString(CultureInfo.InvariantCulture),
-                PercentText = rule.PercentOff.ToString("0.##", CultureInfo.InvariantCulture)
+                Kind = rule.Kind is PriceRuleKind.DiscountPercent or PriceRuleKind.FreeTime or PriceRuleKind.PlanUpgrade
+                    ? rule.Kind
+                    : PriceRuleKind.DiscountPercent,
+                PercentText = rule.PercentOff > 0
+                    ? rule.PercentOff.ToString("0.##", CultureInfo.InvariantCulture)
+                    : "50",
+                DurationText = Math.Max(1, rule.DurationValue).ToString(CultureInfo.InvariantCulture),
+                UpgradePlan = string.IsNullOrWhiteSpace(rule.UpgradePlanName) ? "Pro" : rule.UpgradePlanName,
+                ExistingStartDate = rule.StartDate
             });
+        }
         _alertOnPaymentChange = s.Alert.AlertOnPaymentChange;
         _cycle = CycleOptions.First(o => o.Value == s.Cycle);
         _customEveryText = Math.Max(1, s.CustomEvery).ToString(CultureInfo.InvariantCulture);
@@ -230,7 +256,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         });
         AddLinkCommand = new RelayCommand(() => Links.Add(new LinkEditorItem()));
         RemoveLinkCommand = new RelayCommand(p => { if (p is LinkEditorItem l) Links.Remove(l); });
-        AddPromoCommand = new RelayCommand(() => Promos.Add(new PromoEditorItem()));
+        AddPromoCommand = new RelayCommand(() => Promos.Add(new PromoEditorItem(UnitOptions[2])));
         RemovePromoCommand = new RelayCommand(p => { if (p is PromoEditorItem r) Promos.Remove(r); });
         SaveCommand = new RelayCommand(Save);
         CancelCommand = new RelayCommand(Cancel);
@@ -578,17 +604,28 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         var rules = new List<PriceRule>();
         if (ShowsPriceRules)
         {
+            var defaultStart = StartDate is { } sd
+                ? DateOnly.FromDateTime(sd)
+                : DateOnly.FromDateTime(DateTime.Today);
             foreach (var p in Promos)
             {
-                if (!int.TryParse(p.StartPeriodText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var start) || start < 1 || start > 999)
-                { error = Loc.T("Err_PromoPeriod"); return false; }
-                var count = 1;
-                if (p.ShowCount && (!int.TryParse(p.PeriodCountText, NumberStyles.Integer, CultureInfo.InvariantCulture, out count) || count < 1 || count > 999))
-                { error = Loc.T("Err_PromoPeriod"); return false; }
+                if (!int.TryParse(p.DurationText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var duration) || duration < 1 || duration > 999)
+                { error = Loc.T("Err_PromoDuration"); return false; }
                 decimal pct = 0;
-                if (p.ShowPercent && (!TryParseDecimal(p.PercentText, out pct) || pct < 0 || pct > 100))
+                if (p.ShowPercent && (!TryParseDecimal(p.PercentText, out pct) || pct <= 0 || pct > 100))
                 { error = Loc.T("Err_PromoPercent"); return false; }
-                rules.Add(new PriceRule { Kind = p.Kind, StartPeriod = start, PeriodCount = count, PercentOff = pct });
+                var upgrade = p.UpgradePlan.Trim();
+                if (p.ShowUpgrade && upgrade.Length == 0)
+                { error = Loc.T("Err_PromoUpgrade"); return false; }
+                rules.Add(new PriceRule
+                {
+                    Kind = p.Kind,
+                    StartDate = p.ExistingStartDate ?? defaultStart,
+                    DurationValue = duration,
+                    DurationUnit = p.DurationUnit.Value,
+                    PercentOff = pct,
+                    UpgradePlanName = upgrade
+                });
             }
         }
 

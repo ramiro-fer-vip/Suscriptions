@@ -16,7 +16,7 @@ Aplicación de escritorio para **Windows 11** (WPF, **.NET 10**, tema Fluent nat
 | **Avisos de tarjeta** | Aviso antes de que caduque (30 días por defecto, configurable por tarjeta), indicando qué suscripciones la usan. |
 | **Segundo plano** | Icono en la bandeja de la barra de tareas (clic = abrir; menú: abrir, agregar suscripción, revisar avisos, salir). Al cerrar la ventana la app sigue viva. Opción de iniciar con Windows (`--background`, sin ventana). Una sola instancia: abrirla de nuevo muestra la ya existente. |
 | **Alertas** | Notificaciones de Windows (globo de la bandeja), comprobación cada 30 s y al reanudar tras suspender; panel con próximos vencimientos e historial de avisos. Un aviso no se repite dentro del mismo ciclo. |
-| **Tipos y promociones** | Paid, Free, Lifetime (pago único sin caducidad) o sin tipo definido. Promociones: descuento % durante N periodos, saltar un cobro, o N periodos gratis antes de pagar. |
+| **Tipos y promociones** | Paid, Free, Lifetime (pago único sin caducidad) o sin tipo definido. Promociones: **% descuento**, **tiempo gratis** (días/semanas/meses/años) o **mejora de plan** (Pro, Plus…). Al vencer vuelven la tarifa/plan normales; Atención lo indica. |
 | **Cuenta y sitios** | Usuario/correo del servicio y uno o varios sitios web (abrirlos desde la lista con un clic). |
 | **Atención** | Pantalla aparte con lo que tiene alertas o está a ≤3 días del próximo pago/caducidad, aunque no se hayan configurado avisos. |
 | **Cambio de pago** | Opción de avisar si cambia el monto o el método de pago (guarda la referencia de fecha/monto/tarjeta). |

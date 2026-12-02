@@ -93,13 +93,13 @@ Les prélèvements du 31 sont calculés depuis une date d’ancrage : après un 
 
 ### Promotions
 
-Exemples :
+Vous pouvez en ajouter plusieurs. Types :
 
-- 50 % de réduction sur les 2 premières périodes
-- Sauter le 2e prélèvement (payer le 1er, sauter le 2e, puis continuer)
-- 3 périodes gratuites puis payantes
+1. **% Remise** — pourcentage et durée (jours, semaines, mois ou années)
+2. **Temps gratuit** — durée gratuite avec la même unité de temps
+3. **Amélioration de forfait** — ex. Pro ou Plus pendant un temps
 
-La **période 1** est le premier prélèvement. La liste et les alertes utilisent le montant effectif de cette période.
+À la fin de la promotion, le **tarif ou forfait normal** s’applique à nouveau. **Attention** affiche la promo active et la date du retour au normal.
 
 ### Alertes de l’abonnement
 
@@ -137,6 +137,6 @@ Utilisez `SUSCRIPCIONES_DATA` pour un autre dossier.
 
 1. Forfait mensuel avec renouvellement automatique → la date est le **prochain prélèvement**, pas « quand ça se termine ».
 2. Lifetime → pas d’alertes de renouvellement.
-3. Promo ou mois gratuits → configurez-les dans **Promotions** ; le prix de la liste suit la période en cours.
+3. Promo ou mois gratuits → configurez-les dans **Promotions** ; à la fin, le tarif/forfait normal revient.
 4. Utilisez **Attention** comme checklist de l’urgent.
 5. Changez de langue avec le drapeau ; pas besoin de redémarrer.

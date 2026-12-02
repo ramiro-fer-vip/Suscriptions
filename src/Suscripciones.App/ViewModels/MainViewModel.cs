@@ -539,12 +539,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (sub is not null)
             {
-                var name = string.IsNullOrWhiteSpace(sub.PlanName) ? sub.ServiceName : $"{sub.ServiceName} · {sub.PlanName}";
+                var plan = PriceSchedule.EffectivePlanName(sub, today);
+                var name = string.IsNullOrWhiteSpace(plan) ? sub.ServiceName : $"{sub.ServiceName} · {plan}";
                 var period = PriceSchedule.ForDue(sub, sub.NextDueDate);
                 var detail = sub.IsRenewalSchedule
                     ? (period.Amount > 0 ? Loc.T("Up_RenewsPrice", Format.Money(period.Amount, sub.Currency)) : Loc.T("Up_RenewsAuto"))
                     : Loc.T("Up_Ends");
                 if (sub.Alert.Enabled) detail += " · " + Loc.T("Att_HasAlert");
+                if (PriceSchedule.AttentionPromoDetail(sub, today) is { } promoDetail)
+                    detail += " · " + promoDetail;
                 Attention.Add(new AttentionItem(name, detail, Format.Date(sub.NextDueDate), DaysText(days),
                     UrgencyFor(days, AlertEngine.AttentionDays), false, sub.Id, null));
             }

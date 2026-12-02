@@ -225,31 +225,59 @@
                             <TextBlock Text="{loc:T Ed_Promos}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
                             <Button Content="{loc:T Ed_Add}" HorizontalAlignment="Right" Command="{Binding AddPromoCommand}" />
                         </Grid>
-                        <TextBlock Text="{loc:T Ed_PromosHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,8" />
+                        <TextBlock Text="{loc:T Ed_PromosHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,10" TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding Promos}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,0,0,6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="200" />
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="70" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox ItemsSource="{Binding DataContext.PromoKindOptions, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                  SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding Kind}" />
-                                        <TextBox Grid.Column="1" Margin="6,0,0,0" Text="{Binding StartPeriodText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Ed_PromoStart}" />
-                                        <TextBox Grid.Column="2" Margin="6,0,0,0" Text="{Binding PeriodCountText, UpdateSourceTrigger=PropertyChanged}"
-                                                 IsEnabled="{Binding ShowCount}" ToolTip="{loc:T Ed_PromoCount}" />
-                                        <TextBox Grid.Column="3" Margin="6,0,0,0" Text="{Binding PercentText, UpdateSourceTrigger=PropertyChanged}"
-                                                 IsEnabled="{Binding ShowPercent}" ToolTip="{loc:T Ed_PromoPercent}" />
-                                        <Button Grid.Column="4" Style="{StaticResource IconButton}" ToolTip="{loc:T Ed_RemovePromo}"
-                                                Command="{Binding DataContext.RemovePromoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}">
-                                            <TextBlock Style="{StaticResource Glyph}" FontSize="14"><TextBlock.Text>&#xE711;</TextBlock.Text></TextBlock>
-                                        </Button>
-                                    </Grid>
+                                    <Border Margin="0,0,0,8" Padding="10,8" CornerRadius="6"
+                                            Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{loc:T Ed_PromoType}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                <ComboBox Width="220" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                                          ItemsSource="{Binding DataContext.PromoKindOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding Kind}" />
+
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                                            Visibility="{Binding ShowPercent, Converter={StaticResource Vis}}">
+                                                    <StackPanel Width="120" Margin="0,0,12,0">
+                                                        <TextBlock Text="{loc:T Ed_PromoPercent}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                        <TextBox Text="{Binding PercentText, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                                            Visibility="{Binding ShowUpgrade, Converter={StaticResource Vis}}">
+                                                    <StackPanel Width="220">
+                                                        <TextBlock Text="{loc:T Ed_PromoUpgrade}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                        <ComboBox IsEditable="True"
+                                                                  ItemsSource="{Binding DataContext.Plans, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  Text="{Binding UpgradePlan, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <TextBlock Text="{loc:T Ed_PromoDuration}" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBox Width="70" Margin="0,0,8,0"
+                                                             Text="{Binding DurationText, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <ComboBox Width="140"
+                                                              ItemsSource="{Binding DataContext.UnitOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                              SelectedItem="{Binding DurationUnit}"
+                                                              DisplayMemberPath="Label" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Style="{StaticResource IconButton}" VerticalAlignment="Top"
+                                                    ToolTip="{loc:T Ed_RemovePromo}"
+                                                    Command="{Binding DataContext.RemovePromoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock Style="{StaticResource Glyph}" FontSize="14"><TextBlock.Text>&#xE711;</TextBlock.Text></TextBlock>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

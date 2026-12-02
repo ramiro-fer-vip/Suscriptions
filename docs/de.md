@@ -93,13 +93,13 @@ Abbuchungen am 31. werden von einem Ankerdatum aus berechnet: nach einem kurzen 
 
 ### Aktionen
 
-Beispiele:
+Sie können mehrere hinzufügen. Arten:
 
-- 50 % Rabatt in den ersten 2 Zeiträumen
-- 2. Abbuchung überspringen (1. zahlen, 2. auslassen, danach weiter)
-- 3 Gratiszeiträume, danach kostenpflichtig
+1. **% Rabatt** — Prozentsatz und Dauer (Tage, Wochen, Monate oder Jahre)
+2. **Gratiszeit** — kostenlose Dauer mit derselben Zeiteinheit
+3. **Tarif-Upgrade** — z. B. Pro oder Plus für eine Weile
 
-**Zeitraum 1** ist die erste Abbuchung. Liste und Warnungen nutzen den effektiven Betrag dieser Periode.
+Nach Ende der Aktion gilt wieder der **normale Preis bzw. Tarif**. Unter **Aufmerksamkeit** sehen Sie die aktive Aktion und das Datum der Rückkehr.
 
 ### Hinweise zum Abonnement
 
@@ -137,6 +137,6 @@ Mit `SUSCRIPCIONES_DATA` einen anderen Ordner nutzen.
 
 1. Monatlicher Tarif mit automatischer Verlängerung → Datum = **nächste Abbuchung**, nicht „wann es endet“.
 2. Lifetime → keine Verlängerungshinweise.
-3. Aktion oder Gratis-Monate → unter **Aktionen** eintragen; der Listenpreis folgt der aktuellen Periode.
+3. Aktion oder Gratis-Monate → unter **Aktionen** eintragen; danach gilt wieder der normale Preis/Tarif.
 4. **Achtung** als Checkliste für Dringendes nutzen.
 5. Sprache über die Flagge wechseln; kein Neustart nötig.
