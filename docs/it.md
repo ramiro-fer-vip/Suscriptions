@@ -1,6 +1,6 @@
 # Abbonamenti — Guida all’uso (Italiano)
 
-Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.4**.
+Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.5**.
 
 ## Panoramica
 
@@ -16,7 +16,7 @@ La data che vedi nell’elenco **non è sempre una scadenza**:
 
 ### Abbonamenti
 
-Elenco principale con riepilogo (spesa mensile stimata, attivi, prossimo pagamento), ricerca e filtri.
+Elenco principale con riepilogo (spesa del **mese successivo** separata per periodicità, attivi, prossimo pagamento), ricerca e filtri.
 
 Ogni riga mostra immagine o iniziale, piano, periodicità, rinnovo, carta, account, promozioni/vantaggi, prezzo del periodo corrente e giorni rimanenti.
 
@@ -25,6 +25,10 @@ Azioni rapide:
 - Aprire i siti web configurati
 - Mettere in pausa / riprendere il rinnovo automatico
 - Modificare o eliminare
+
+### Statistiche
+
+Spese annuali (già effettuate / future), spese a ciclo mensile separate, media mensile passata (include abbonamenti interrotti ancora attivi; esclude Lifetime) e dettaglio degli addebiti del mese successivo.
 
 ### Carte
 
@@ -45,7 +49,7 @@ Schermata separata per ciò che va controllato subito:
 
 ### Impostazioni
 
-Antelazione e ora predefinite degli avvisi, avvisi carte, circuiti disponibili, valuta, avvio con Windows, esecuzione in background alla chiusura e cartella dei dati.
+Antelazione e ora predefinite degli avvisi, avvisi carte, circuiti disponibili, **aspetto** (tema di sistema chiaro/scuro, Midnight Blue, Smeraldo, Blu/Arancio elettrico, Ametista o temi personalizzati), valuta, avvio con Windows, esecuzione in background alla chiusura e cartella dei dati.
 
 **Esporta / importa:** in Dati puoi salvare un backup **ZIP** (dati + immagini) o **JSON** (solo dati, stesso formato di `data.json`). L’importazione **sostituisce** abbonamenti, carte, avvisi e impostazioni attuali.
 

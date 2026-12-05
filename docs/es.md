@@ -1,6 +1,6 @@
 # Suscripciones — Guía de uso (Español)
 
-Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.4**.
+Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.5**.
 
 ## Idea general
 
@@ -16,7 +16,7 @@ La fecha que ves en la lista **no siempre es una caducidad**:
 
 ### Suscripciones
 
-Lista principal con resumen (gasto mensual estimado, vigentes, próximo pago), búsqueda y filtros.
+Lista principal con resumen (gasto del **próximo mes** separado por periodicidad, vigentes, próximo pago), búsqueda y filtros.
 
 Cada fila muestra imagen o inicial, plan, periodicidad, renovación, tarjeta, cuenta, promociones/beneficios, precio del periodo actual y cuántos días faltan.
 
@@ -25,6 +25,10 @@ Acciones rápidas:
 - Abrir sitio(s) web configurados
 - Pausar / reactivar la renovación automática
 - Editar o eliminar
+
+### Estadísticas
+
+Gastos del año (realizados / a futuro), gastos de ciclo mensual por separado, promedio mensual pasado (incluye canceladas vigentes; excluye Lifetime) y detalle de cobros del mes siguiente.
 
 ### Tarjetas
 
@@ -45,7 +49,7 @@ Pantalla aparte con lo que conviene mirar ya:
 
 ### Configuración
 
-Antelación y hora por defecto de los avisos, avisos de tarjetas, marcas disponibles, moneda, inicio con Windows, segundo plano al cerrar, y acceso a la carpeta de datos.
+Antelación y hora por defecto de los avisos, avisos de tarjetas, marcas disponibles, **apariencia** (tema del sistema claro/oscuro, Midnight Blue, Esmeralda, Azul eléctrico, Naranja eléctrico, Amatista, o temas personalizados), moneda, inicio con Windows, segundo plano al cerrar, y acceso a la carpeta de datos.
 
 **Exportar / importar:** en Datos puedes guardar un respaldo **ZIP** (datos + imágenes) o **JSON** (solo datos, mismo formato que `data.json`). Al importar se **reemplazan** suscripciones, tarjetas, avisos y ajustes actuales.
 

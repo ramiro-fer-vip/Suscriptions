@@ -86,7 +86,10 @@ public sealed class TrayService : IDisposable
             if (info is not null)
             {
                 using var stream = info.Stream;
-                return new Icon(stream, SystemInformation.SmallIconSize);
+                using var full = new Icon(stream);
+                // Usa el tamaño de bandeja del sistema, eligiendo el frame del ICO multi-resolución.
+                var side = Math.Max(SystemInformation.SmallIconSize.Width, 16);
+                return new Icon(full, new Size(side, side));
             }
         }
         catch (Exception ex) when (ex is IOException or ArgumentException)

@@ -612,20 +612,34 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Summary_SumsMonthlyEquivalents_OnlyForAutomaticRenewals()
+    public void Summary_NextMonth_SeparatesCycles_IgnoresStoppedAndDoesNotAverageAnnual()
     {
         var vm = Create();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var nextMonthDue = new DateOnly(today.Year, today.Month, 1).AddMonths(1).AddDays(4);
+
         var monthly = Sub("A", 10);
         monthly.Price = 10;
+        monthly.AnchorDate = nextMonthDue;
+        monthly.NextDueDate = nextMonthDue;
+
         var annual = Sub("B", 10);
         annual.Price = 120;
         annual.Cycle = BillingCycle.Annual;
+        annual.AnchorDate = nextMonthDue;
+        annual.NextDueDate = nextMonthDue;
+
         var stopped = Sub("C", 10, RenewalMode.Stopped);
         stopped.Price = 999;
+        stopped.AnchorDate = nextMonthDue;
+        stopped.NextDueDate = nextMonthDue;
+
         vm.Data.Subscriptions.AddRange(new[] { monthly, annual, stopped });
         vm.Refresh();
 
-        Assert.Contains("20", vm.MonthlyTotalText);
+        // 10 + 120 (sin /12); la detenida no cuenta en el próximo mes
+        Assert.Contains("130", vm.MonthlyTotalText);
+        Assert.Contains("120", vm.MonthlyBreakdownText);
         Assert.Equal("3", vm.ActiveCountText);
     }
 

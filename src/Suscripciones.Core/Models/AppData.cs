@@ -16,6 +16,15 @@ public sealed class AppSettings
     /// <summary>"auto" (idioma de Windows) o un código: es, en, it, de, fr.</summary>
     public string Language { get; set; } = "auto";
 
+    /// <summary>
+    /// Tema visual: <see cref="ThemeIds.System"/>, Light, Dark, un preset de color
+    /// (Midnight Blue, Emerald, …) o el <see cref="ColorTheme.Id"/> de un tema personalizado.
+    /// </summary>
+    public string ThemeId { get; set; } = ThemeIds.System;
+
+    /// <summary>Temas de color definidos por el usuario.</summary>
+    public List<ColorTheme> CustomThemes { get; set; } = new();
+
     public bool StartWithWindows { get; set; } = true;
 
     /// <summary>Al cerrar la ventana, la app sigue ejecutándose en segundo plano (bandeja del sistema).</summary>

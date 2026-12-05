@@ -1,6 +1,6 @@
 # Abonnements — Guide d’utilisation (Français)
 
-Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.4**.
+Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.5**.
 
 ## Présentation
 
@@ -16,7 +16,7 @@ La date affichée dans la liste **n’est pas toujours une fin d’abonnement** 
 
 ### Abonnements
 
-Liste principale avec résumé (dépense mensuelle estimée, actifs, prochain paiement), recherche et filtres.
+Liste principale avec résumé (dépense du **mois suivant** séparée par périodicité, actifs, prochain paiement), recherche et filtres.
 
 Chaque ligne affiche image ou initiale, forfait, périodicité, renouvellement, carte, compte, promotions/avantages, prix de la période en cours et jours restants.
 
@@ -25,6 +25,10 @@ Actions rapides :
 - Ouvrir le(s) site(s) configuré(s)
 - Mettre en pause / reprendre le renouvellement automatique
 - Modifier ou supprimer
+
+### Statistiques
+
+Dépenses de l’année (passées / à venir), dépenses mensuelles séparément, moyenne mensuelle passée (inclut les abonnements arrêtés encore actifs ; exclut Lifetime) et détail des prélèvements du mois suivant.
 
 ### Cartes
 
@@ -45,7 +49,7 @@ Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajout
 
 ### Paramètres
 
-Préavis et heure par défaut des alertes, alertes cartes, réseaux disponibles, devise, démarrage avec Windows, arrière-plan à la fermeture et dossier des données.
+Préavis et heure par défaut des alertes, alertes cartes, réseaux disponibles, **apparence** (thème système clair/sombre, Midnight Blue, Émeraude, Bleu/Orange électrique, Améthyste ou thèmes perso), devise, démarrage avec Windows, arrière-plan à la fermeture et dossier des données.
 
 **Exporter / importer :** dans Données, vous pouvez enregistrer une sauvegarde **ZIP** (données + images) ou **JSON** (données seules, même format que `data.json`). L’importation **remplace** abonnements, cartes, alertes et paramètres actuels.
 

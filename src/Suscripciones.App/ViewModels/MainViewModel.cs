@@ -52,7 +52,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SubscriptionsView.SortDescriptions.Add(new SortDescription(nameof(SubscriptionItemViewModel.DueDate), ListSortDirection.Ascending));
         SubscriptionsView.Filter = FilterSubscription;
 
-        Settings = new SettingsViewModel(Data.Settings, OnSettingsSaved);
+        Settings = new SettingsViewModel(Data.Settings, OnSettingsSaved, PreviewTheme);
 
         AddSubscriptionCommand = new RelayCommand(AddSubscription);
         EditSubscriptionCommand = new RelayCommand(p => EditSubscription(p as SubscriptionItemViewModel));
@@ -195,6 +195,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Raise(nameof(IsCardsPage));
             Raise(nameof(IsAlertsPage));
             Raise(nameof(IsAttentionPage));
+            Raise(nameof(IsStatsPage));
             Raise(nameof(IsSettingsPage));
         }
     }
@@ -202,7 +203,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool IsCardsPage { get => PageIndex == 1; set { if (value) PageIndex = 1; } }
     public bool IsAlertsPage { get => PageIndex == 2; set { if (value) PageIndex = 2; } }
     public bool IsAttentionPage { get => PageIndex == 3; set { if (value) PageIndex = 3; } }
-    public bool IsSettingsPage { get => PageIndex == 4; set { if (value) PageIndex = 4; } }
+    public bool IsStatsPage { get => PageIndex == 4; set { if (value) PageIndex = 4; } }
+    public bool IsSettingsPage { get => PageIndex == 5; set { if (value) PageIndex = 5; } }
 
     // --- Filtros -----------------------------------------------------------------------------------
     public string SearchText
@@ -219,6 +221,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     // --- Resumen -----------------------------------------------------------------------------------
     public string MonthlyTotalText { get; private set; } = "—";
+    public string MonthlyBreakdownText { get; private set; } = "";
     public string ActiveCountText { get; private set; } = "0";
     public string NextDueText { get; private set; } = "—";
     public string NextDueDetail { get; private set; } = "";
@@ -230,6 +233,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool HasLog => AlertLog.Count > 0;
     public bool HasAttention => Attention.Count > 0;
     public bool NoAttention => Attention.Count == 0;
+
+    // --- Estadísticas ------------------------------------------------------------------------------
+    public string StatsYearPastText { get; private set; } = "—";
+    public string StatsYearFutureText { get; private set; } = "—";
+    public string StatsMonthlyPastText { get; private set; } = "—";
+    public string StatsMonthlyFutureText { get; private set; } = "—";
+    public string StatsAveragePastText { get; private set; } = "—";
+    public string StatsNextMonthTitle { get; private set; } = "";
+    public string StatsNextMonthBreakdownText { get; private set; } = "—";
+    public string StatsNextMonthTotalText { get; private set; } = "—";
+    public ObservableCollection<StatsLineItem> StatsNextMonthLines { get; } = new();
 
     // --- Comandos ----------------------------------------------------------------------------------
     public ICommand AddSubscriptionCommand { get; }
@@ -358,6 +372,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     // --- Ajustes -----------------------------------------------------------------------------------
+    private void PreviewTheme() => SettingsApplied?.Invoke();
+
     private void OnSettingsSaved()
     {
         SaveData();
@@ -432,6 +448,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         s.CloseToTray = i.CloseToTray;
         s.StartMinimized = i.StartMinimized;
         s.CardBrands = i.CardBrands.ToList();
+        s.ThemeId = string.IsNullOrWhiteSpace(i.ThemeId) ? ThemeIds.System : i.ThemeId;
+        s.CustomThemes = i.CustomThemes.Select(CloneTheme).ToList();
 
         Data.Cards.Clear();
         Data.Cards.AddRange(imported.Cards);
@@ -442,6 +460,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         RollForwardAll();
     }
+
+    private static ColorTheme CloneTheme(ColorTheme t) => new()
+    {
+        Id = t.Id,
+        Name = t.Name,
+        AccentHex = t.AccentHex,
+        IsDark = t.IsDark,
+        WindowBackgroundHex = t.WindowBackgroundHex,
+        CardBackgroundHex = t.CardBackgroundHex,
+        LayerBackgroundHex = t.LayerBackgroundHex
+    };
 
     // --- Persistencia y refresco -------------------------------------------------------------------
     private void AfterDataChanged()
@@ -482,6 +511,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         BuildUpcoming(today);
         BuildAttention(today);
         BuildSummary(today);
+        BuildStats(today);
         SubscriptionsView.Refresh();
 
         Raise(nameof(HasSubscriptions));
@@ -493,9 +523,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(HasAttention));
         Raise(nameof(NoAttention));
         Raise(nameof(MonthlyTotalText));
+        Raise(nameof(MonthlyBreakdownText));
         Raise(nameof(ActiveCountText));
         Raise(nameof(NextDueText));
         Raise(nameof(NextDueDetail));
+        Raise(nameof(StatsYearPastText));
+        Raise(nameof(StatsYearFutureText));
+        Raise(nameof(StatsMonthlyPastText));
+        Raise(nameof(StatsMonthlyFutureText));
+        Raise(nameof(StatsAveragePastText));
+        Raise(nameof(StatsNextMonthTitle));
+        Raise(nameof(StatsNextMonthBreakdownText));
+        Raise(nameof(StatsNextMonthTotalText));
 
         StatusUpdated?.Invoke(BuildTrayStatus());
     }
@@ -580,14 +619,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var live = Data.Subscriptions.Where(s => s.GetState(today) != SubscriptionState.Expired).ToList();
         ActiveCountText = live.Count.ToString();
 
-        var totals = live
-            .Where(s => s.IsRenewalSchedule && s.Kind == SubscriptionKind.Paid)
-            .Select(s => (s, PriceSchedule.ForDue(s, s.NextDueDate)))
-            .Where(x => x.Item2.Amount > 0 && !x.Item2.Skipped)
-            .GroupBy(x => x.s.Currency)
-            .Select(g => Format.Money(g.Sum(x => BillingCalendar.ToMonthly(x.Item2.Amount, BillingCalendar.GetInterval(x.s))), g.Key))
-            .ToList();
-        MonthlyTotalText = totals.Count == 0 ? "—" : string.Join(" + ", totals);
+        // Próximo mes calendario: cobros reales separados por periodicidad (sin promediar anuales).
+        var nextStart = new DateOnly(today.Year, today.Month, 1).AddMonths(1);
+        var forecast = SpendingAnalytics.ForecastMonth(Data, nextStart.Year, nextStart.Month);
+        MonthlyBreakdownText = forecast.ByCycle.Count == 0
+            ? ""
+            : SpendingAnalytics.FormatCycleBreakdown(forecast.ByCycle, Format.Money);
+        MonthlyTotalText = forecast.Totals.Count == 0
+            ? "—"
+            : SpendingAnalytics.FormatTotals(forecast.Totals, Format.Money);
 
         var next = live.Where(s => s.HasSchedule && s.Kind != SubscriptionKind.Lifetime).OrderBy(s => s.NextDueDate).FirstOrDefault();
         if (next is null)
@@ -600,6 +640,37 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var days = next.NextDueDate.DayNumber - today.DayNumber;
             NextDueText = next.ServiceName;
             NextDueDetail = $"{DaysText(days)} · {Format.Date(next.NextDueDate)}";
+        }
+    }
+
+    private void BuildStats(DateOnly today)
+    {
+        var stats = SpendingAnalytics.Build(Data, today);
+        static string OrDash(IReadOnlyList<CurrencyTotal> totals) =>
+            totals.Count == 0 ? "—" : SpendingAnalytics.FormatTotals(totals, Format.Money);
+
+        StatsYearPastText = OrDash(stats.YearPast);
+        StatsYearFutureText = OrDash(stats.YearFuture);
+        StatsMonthlyPastText = OrDash(stats.MonthlyCycleYearPast);
+        StatsMonthlyFutureText = OrDash(stats.MonthlyCycleYearFuture);
+        StatsAveragePastText = OrDash(stats.AveragePastMonth);
+
+        var nm = stats.NextMonth;
+        StatsNextMonthTitle = Loc.T("Stats_NextMonthTitle",
+            new DateOnly(nm.Year, nm.Month, 1).ToString("MMMM yyyy", Loc.Culture));
+        StatsNextMonthBreakdownText = nm.ByCycle.Count == 0
+            ? Loc.T("Stats_NoCharges")
+            : SpendingAnalytics.FormatCycleBreakdown(nm.ByCycle, Format.Money);
+        StatsNextMonthTotalText = OrDash(nm.Totals);
+
+        StatsNextMonthLines.Clear();
+        foreach (var c in nm.Charges.OrderBy(x => x.Date).ThenBy(x => x.ServiceName))
+        {
+            StatsNextMonthLines.Add(new StatsLineItem(
+                Format.Date(c.Date),
+                c.ServiceName,
+                c.CycleLabel,
+                Format.Money(c.Amount, c.Currency)));
         }
     }
 

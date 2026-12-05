@@ -1,6 +1,6 @@
 # Abonnements — Bedienungsanleitung (Deutsch)
 
-Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.4**.
+Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.5**.
 
 ## Überblick
 
@@ -16,7 +16,7 @@ Das Datum in der Liste ist **nicht immer ein Enddatum**:
 
 ### Abonnements
 
-Hauptliste mit Übersicht (geschätzte Monatskosten, aktive Einträge, nächste Zahlung), Suche und Filtern.
+Hauptliste mit Übersicht (Kosten des **nächsten Monats** nach Abrechnungszeitraum getrennt, aktive Einträge, nächste Zahlung), Suche und Filtern.
 
 Jede Zeile zeigt Bild oder Initial, Tarif, Abrechnungszeitraum, Verlängerung, Karte, Konto, Aktionen/Leistungen, Preis der aktuellen Periode und verbleibende Tage.
 
@@ -25,6 +25,10 @@ Schnellaktionen:
 - Hinterlegte Website(s) öffnen
 - Automatische Verlängerung pausieren / fortsetzen
 - Bearbeiten oder löschen
+
+### Statistiken
+
+Jahresausgaben (bereits erfolgt / künftig), monatliche Zyklen getrennt, durchschnittliche Monatsausgaben in der Vergangenheit (inkl. gekündigter noch aktiver; ohne Lifetime) und Aufschlüsselung der Zahlungen im Folgemonat.
 
 ### Karten
 
@@ -45,7 +49,7 @@ Eigener Bildschirm für das, was jetzt wichtig ist:
 
 ### Einstellungen
 
-Standard-Vorlauf und Uhrzeit der Hinweise, Kartenwarnungen, verfügbare Marken, Währung, Start mit Windows, Hintergrundbetrieb beim Schließen und Datenordner.
+Standard-Vorlauf und Uhrzeit der Hinweise, Kartenwarnungen, verfügbare Marken, **Darstellung** (System hell/dunkel, Midnight Blue, Smaragd, elektrisches Blau/Orange, Amethyst oder eigene Designs), Währung, Start mit Windows, Hintergrundbetrieb beim Schließen und Datenordner.
 
 **Exportieren / importieren:** unter Daten können Sie eine **ZIP**-Sicherung (Daten + Bilder) oder **JSON** (nur Daten, gleiches Format wie `data.json`) speichern. Der Import **ersetzt** aktuelle Abonnements, Karten, Hinweise und Einstellungen.
 

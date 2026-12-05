@@ -68,7 +68,8 @@ public partial class App : System.Windows.Application
 
         _viewModel.StatusUpdated += _tray.SetStatus;
         _viewModel.NoticesRaised += OnNoticesRaised;
-        _viewModel.SettingsApplied += () => StartupManager.Apply(_viewModel.Data.Settings.StartWithWindows);
+        _viewModel.SettingsApplied += OnSettingsApplied;
+        ThemeService.Apply(this, _viewModel.Data.Settings);
         _viewModel.Refresh(); // fija el texto inicial del icono de la bandeja
 
         StartupManager.Apply(_viewModel.Data.Settings.StartWithWindows);
@@ -101,6 +102,13 @@ public partial class App : System.Windows.Application
         var lang = XmlLanguage.GetLanguage(culture.IetfLanguageTag);
         foreach (Window w in Windows) w.Language = lang;
         _tray?.UpdateTexts();
+    }
+
+    private void OnSettingsApplied()
+    {
+        if (_viewModel is null) return;
+        StartupManager.Apply(_viewModel.Data.Settings.StartWithWindows);
+        ThemeService.Apply(this, _viewModel.Data.Settings);
     }
 
     private void ShowMainWindow() => _window?.ShowAndActivate();

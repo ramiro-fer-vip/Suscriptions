@@ -258,6 +258,20 @@ public sealed class DataStore
             data.Settings.CardBrands = new List<string>(AppSettings.DefaultCardBrands);
         if (data.Settings.DefaultAlertDays < 0) data.Settings.DefaultAlertDays = 7;
         if (data.Settings.CardAlertDays < 0) data.Settings.CardAlertDays = 30;
+        data.Settings.CustomThemes ??= new();
+        if (string.IsNullOrWhiteSpace(data.Settings.ThemeId))
+            data.Settings.ThemeId = ThemeIds.System;
+        foreach (var t in data.Settings.CustomThemes)
+        {
+            if (string.IsNullOrWhiteSpace(t.Id)) t.Id = Guid.NewGuid().ToString("N");
+            t.AccentHex = ColorHex.Normalize(t.AccentHex);
+            if (!string.IsNullOrWhiteSpace(t.WindowBackgroundHex))
+                t.WindowBackgroundHex = ColorHex.Normalize(t.WindowBackgroundHex);
+            if (!string.IsNullOrWhiteSpace(t.CardBackgroundHex))
+                t.CardBackgroundHex = ColorHex.Normalize(t.CardBackgroundHex);
+            if (!string.IsNullOrWhiteSpace(t.LayerBackgroundHex))
+                t.LayerBackgroundHex = ColorHex.Normalize(t.LayerBackgroundHex);
+        }
 
         foreach (var s in data.Subscriptions)
         {

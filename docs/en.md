@@ -1,6 +1,6 @@
 # Subscriptions — User guide (English)
 
-Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.4**.
+Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.5**.
 
 ## Overview
 
@@ -16,7 +16,7 @@ The date you see in the list is **not always an end date**:
 
 ### Subscriptions
 
-Main list with summary (estimated monthly spend, active items, next payment), search, and filters.
+Main list with summary (**next month** spend split by billing cycle, active items, next payment), search, and filters.
 
 Each row shows image or initial, plan, billing cycle, renewal, card, account, promotions/benefits, current-period price, and days left.
 
@@ -25,6 +25,10 @@ Quick actions:
 - Open configured website(s)
 - Pause / resume automatic renewal
 - Edit or delete
+
+### Statistics
+
+Year spend (past / upcoming), monthly-cycle spend separately, past monthly average (includes stopped but still-active; excludes Lifetime), and next-month charge breakdown.
 
 ### Cards
 
@@ -45,7 +49,7 @@ Separate screen for what needs a look now:
 
 ### Settings
 
-Default alert lead time and hour, card alerts, available brands, currency, start with Windows, stay in background when closing, and open the data folder.
+Default alert lead time and hour, card alerts, available brands, **appearance** (system light/dark, Midnight Blue, Emerald, Electric Blue, Electric Orange, Amethyst, or custom themes), currency, start with Windows, stay in background when closing, and open the data folder.
 
 **Export / import:** under Data you can save a **ZIP** backup (data + images) or **JSON** (data only, same format as `data.json`). Importing **replaces** current subscriptions, cards, alerts, and settings.
 
