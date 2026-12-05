@@ -65,7 +65,7 @@ Le changement est immédiat et enregistré. Il met aussi à jour la zone de noti
 - **Abonné à** : nom du service (obligatoire).
 - **Souscrit via** : App Store, site, etc.
 - **Identifiant ou e-mail** : compte utilisé sur le service.
-- **Image** : facultative ; affichée dans une petite case de la liste.
+- **Image** : facultative ; en la choisissant (ou **Ajuster la zone**) vous pouvez glisser et zoomer pour recadrer la zone visible (réduire le zoom montre plus de bords).
 - **Sites web** : une ou plusieurs URL (avec libellé). Ouvrez-les depuis la liste via l’icône de lien.
 
 ### Forfait

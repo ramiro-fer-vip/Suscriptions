@@ -65,7 +65,7 @@ The change is instant and saved. It also updates the tray, notifications, dialog
 - **Subscribed to**: service name (required).
 - **Subscribed through**: App Store, website, etc.
 - **Username or email**: account used on the service.
-- **Image**: optional; shown in a small box in the list.
+- **Image**: optional; when choosing it (or **Adjust region**) you can drag and zoom to crop the visible area (zoom out shows more around the edges).
 - **Websites**: one or more URLs (with a label). Open them from the main list with the link icon.
 
 ### Plan

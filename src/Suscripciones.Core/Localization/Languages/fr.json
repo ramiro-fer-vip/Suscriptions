@@ -349,5 +349,14 @@
   "Err_PromoAfterPlan": "Indiquez le forfait après la promotion.",
   "Err_PromoPayFrom": "La date de début de paiement doit être postérieure au début de la promotion.",
   "Notice_PromoEndTitle": "Fin de promotion",
-  "Notice_PromoEndMsg": "{0} : la promotion se termine {1}. {2}"
+  "Notice_PromoEndMsg": "{0} : la promotion se termine {1}. {2}",
+  "Ed_AdjustImage": "Ajuster la zone…",
+  "Crop_Title": "Recadrer l’image",
+  "Crop_Hint": "Faites glisser pour choisir la zone. Utilisez le zoom ou la molette pour agrandir ou réduire (réduire montre plus de bords).",
+  "Crop_Zoom": "Zoom",
+  "Crop_ZoomValue": "{0} %",
+  "Crop_ZoomHint": "Moins de zoom = plus de zone autour (ex. de 120×120 à 160×160). Plus de zoom = détail plus proche.",
+  "Crop_RegionHint": "Zone : {0}×{1} px (origine {2}, {3})",
+  "Crop_Reset": "Réinitialiser",
+  "Crop_Apply": "Utiliser la zone"
 }

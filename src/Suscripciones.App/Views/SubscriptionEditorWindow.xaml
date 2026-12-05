@@ -42,6 +42,9 @@
                                 </Grid>
                                 <Button Content="{loc:T Ed_PickImage}" Margin="0,10,0,0" HorizontalAlignment="Stretch"
                                         Command="{Binding PickImageCommand}" />
+                                <Button Content="{loc:T Ed_AdjustImage}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding AdjustImageCommand}"
+                                        Visibility="{Binding HasImage, Converter={StaticResource Vis}}" />
                                 <Button Content="{loc:T Ed_RemoveImage}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
                                         Command="{Binding RemoveImageCommand}" />
                             </StackPanel>

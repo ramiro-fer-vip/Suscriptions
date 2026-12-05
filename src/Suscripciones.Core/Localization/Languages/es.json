@@ -349,5 +349,14 @@
   "Err_PromoAfterPlan": "Indica el plan al terminar la promoción.",
   "Err_PromoPayFrom": "La fecha de inicio de pago debe ser posterior al inicio de la promoción.",
   "Notice_PromoEndTitle": "Fin de promoción",
-  "Notice_PromoEndMsg": "{0}: la promoción termina {1}. {2}"
+  "Notice_PromoEndMsg": "{0}: la promoción termina {1}. {2}",
+  "Ed_AdjustImage": "Ajustar región…",
+  "Crop_Title": "Recortar imagen",
+  "Crop_Hint": "Arrastra para elegir la región. Usa el zoom o la rueda del ratón para acercar o alejar (al alejar se ven más bordes alrededor).",
+  "Crop_Zoom": "Zoom",
+  "Crop_ZoomValue": "{0} %",
+  "Crop_ZoomHint": "Menos zoom = más área alrededor (p. ej. pasar de 120×120 a 160×160). Más zoom = detalle más cercano.",
+  "Crop_RegionHint": "Región: {0}×{1} px (origen {2}, {3})",
+  "Crop_Reset": "Restablecer",
+  "Crop_Apply": "Usar región"
 }

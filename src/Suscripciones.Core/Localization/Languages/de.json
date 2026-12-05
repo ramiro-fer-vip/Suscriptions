@@ -349,5 +349,14 @@
   "Err_PromoAfterPlan": "Geben Sie den Tarif nach der Aktion an.",
   "Err_PromoPayFrom": "Das Zahlungsbeginn-Datum muss nach dem Aktionsstart liegen.",
   "Notice_PromoEndTitle": "Aktion endet",
-  "Notice_PromoEndMsg": "{0}: die Aktion endet {1}. {2}"
+  "Notice_PromoEndMsg": "{0}: die Aktion endet {1}. {2}",
+  "Ed_AdjustImage": "Bereich anpassen…",
+  "Crop_Title": "Bild zuschneiden",
+  "Crop_Hint": "Ziehen Sie, um den Bereich zu wählen. Zoom oder Mausrad zum Vergrößern/Verkleinern (Herauszoomen zeigt mehr Rand).",
+  "Crop_Zoom": "Zoom",
+  "Crop_ZoomValue": "{0} %",
+  "Crop_ZoomHint": "Weniger Zoom = mehr Bereich drumherum (z. B. von 120×120 auf 160×160). Mehr Zoom = näherer Ausschnitt.",
+  "Crop_RegionHint": "Bereich: {0}×{1} px (Ursprung {2}, {3})",
+  "Crop_Reset": "Zurücksetzen",
+  "Crop_Apply": "Bereich verwenden"
 }

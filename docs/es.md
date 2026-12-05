@@ -65,7 +65,7 @@ El cambio es inmediato y se guarda. También afecta a la bandeja, los avisos, lo
 - **Suscrito a**: nombre del servicio (obligatorio).
 - **Contratado a través de**: App Store, web, etc.
 - **Usuario o correo**: cuenta con la que entras en el servicio.
-- **Imagen**: opcional; se ve en una cajita en la lista.
+- **Imagen**: opcional; al elegirla (o con **Ajustar región**) puedes arrastrar y hacer zoom para recortar el área visible (alejar muestra más bordes alrededor).
 - **Sitios web**: una o varias URL (con etiqueta). Desde la lista principal las abres con el icono de enlace.
 
 ### Plan

@@ -349,5 +349,14 @@
   "Err_PromoAfterPlan": "Enter the plan after the promotion.",
   "Err_PromoPayFrom": "The pay-from date must be after the promotion start.",
   "Notice_PromoEndTitle": "Promotion ending",
-  "Notice_PromoEndMsg": "{0}: the promotion ends {1}. {2}"
+  "Notice_PromoEndMsg": "{0}: the promotion ends {1}. {2}",
+  "Ed_AdjustImage": "Adjust region…",
+  "Crop_Title": "Crop image",
+  "Crop_Hint": "Drag to choose the region. Use zoom or the mouse wheel to zoom in or out (zooming out shows more around the edges).",
+  "Crop_Zoom": "Zoom",
+  "Crop_ZoomValue": "{0}%",
+  "Crop_ZoomHint": "Less zoom = more area around (e.g. from 120×120 to 160×160). More zoom = closer detail.",
+  "Crop_RegionHint": "Region: {0}×{1} px (origin {2}, {3})",
+  "Crop_Reset": "Reset",
+  "Crop_Apply": "Use region"
 }

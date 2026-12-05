@@ -15,8 +15,14 @@ public interface IDialogService
     void ShowError(string title, string message);
     void ShowInfo(string title, string message);
 
-    /// <summary>Selector de imagen. Devuelve la ruta o null.</summary>
+    /// <summary>Selector de archivo de imagen. Devuelve la ruta o null.</summary>
     string? PickImage();
+
+    /// <summary>
+    /// Editor de región/zoom sobre <paramref name="sourcePath"/>.
+    /// Devuelve la ruta de un PNG temporal recortado, o null si se cancela.
+    /// </summary>
+    string? CropImage(string sourcePath);
 
     /// <summary>Diálogo para guardar un respaldo (.json o .zip). Devuelve la ruta o null.</summary>
     string? PickExportPath();

@@ -291,6 +291,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         Plans = PlanList.Contains(_planName) || string.IsNullOrWhiteSpace(_planName) ? PlanList : PlanList.Append(_planName).ToArray();
 
         PickImageCommand = new RelayCommand(PickImage);
+        AdjustImageCommand = new RelayCommand(AdjustImage, () => _imageFile is not null);
         RemoveImageCommand = new RelayCommand(RemoveImage, () => _imageFile is not null);
         AddBenefitCommand = new RelayCommand(() => Benefits.Add(new BenefitEditorItem
         {
@@ -524,6 +525,7 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
 
     // --- Comandos ----------------------------------------------------------------------------------
     public ICommand PickImageCommand { get; }
+    public ICommand AdjustImageCommand { get; }
     public ICommand RemoveImageCommand { get; }
     public ICommand AddBenefitCommand { get; }
     public ICommand RemoveBenefitCommand { get; }
@@ -538,10 +540,24 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
     {
         var path = _dialogs.PickImage();
         if (path is null) return;
+        ApplyCroppedImage(path);
+    }
+
+    private void AdjustImage()
+    {
+        var path = _store.GetImagePath(_imageFile);
+        if (path is null) return;
+        ApplyCroppedImage(path);
+    }
+
+    private void ApplyCroppedImage(string sourcePath)
+    {
+        var cropped = _dialogs.CropImage(sourcePath);
+        if (cropped is null) return;
 
         try
         {
-            var imported = _store.ImportImage(path);
+            var imported = _store.ImportImage(cropped);
             DiscardPendingImage();
             _imageFile = imported;
             ImagePreview = ImageLoader.Load(_store.GetImagePath(imported), 200);
@@ -560,6 +576,13 @@ public sealed class SubscriptionEditorViewModel : ObservableObject
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
             Error = ex is InvalidOperationException ? ex.Message : Loc.T("Err_ImageCopy", ex.Message);
+        }
+        finally
+        {
+            if (!string.Equals(cropped, sourcePath, StringComparison.OrdinalIgnoreCase))
+            {
+                try { System.IO.File.Delete(cropped); } catch (System.IO.IOException) { }
+            }
         }
         Raise(nameof(HasImage));
     }

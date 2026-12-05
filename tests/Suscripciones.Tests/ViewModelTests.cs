@@ -19,6 +19,8 @@ internal sealed class FakeDialogs : IDialogService
     public void ShowError(string title, string message) => Errors.Add(message);
     public void ShowInfo(string title, string message) { }
     public string? PickImage() => ImageToPick;
+    /// <summary>En pruebas se omite el editor visual y se usa el archivo tal cual.</summary>
+    public string? CropImage(string sourcePath) => sourcePath;
     public string? ExportPath { get; set; }
     public string? ImportPath { get; set; }
     public string? PickExportPath() => ExportPath;

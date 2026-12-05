@@ -114,6 +114,31 @@ public sealed class DialogService : IDialogService
         return ok == true ? dialog.FileName : null;
     }
 
+    public string? CropImage(string sourcePath)
+    {
+        var source = ImagePng.LoadFull(sourcePath);
+        if (source is null) return null;
+
+        var vm = new ImageCropViewModel(source);
+        var window = new ImageCropWindow(vm);
+        Place(window);
+        if (window.ShowDialog() != true) return null;
+
+        var temp = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(),
+            "susc-crop-" + System.Guid.NewGuid().ToString("N") + ".png");
+        try
+        {
+            ImagePng.Save(vm.RenderResult(), temp);
+            return temp;
+        }
+        catch
+        {
+            try { if (System.IO.File.Exists(temp)) System.IO.File.Delete(temp); } catch (System.IO.IOException) { }
+            return null;
+        }
+    }
+
     public string? PickExportPath()
     {
         var dialog = new SaveFileDialog

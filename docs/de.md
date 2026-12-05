@@ -65,7 +65,7 @@ Der Wechsel ist sofort wirksam und wird gespeichert. Er betrifft auch Infobereic
 - **Abonniert bei**: Dienstname (pflichtig).
 - **Abgeschlossen über**: App Store, Website usw.
 - **Benutzername oder E-Mail**: Konto beim Dienst.
-- **Bild**: optional; erscheint in einem kleinen Kasten in der Liste.
+- **Bild**: optional; beim Auswählen (oder **Bereich anpassen**) können Sie ziehen und zoomen, um den sichtbaren Ausschnitt festzulegen (Herauszoomen zeigt mehr Rand).
 - **Websites**: eine oder mehrere URLs (mit Bezeichnung). Aus der Hauptliste per Link-Symbol öffnen.
 
 ### Tarif

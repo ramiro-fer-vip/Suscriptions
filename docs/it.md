@@ -65,7 +65,7 @@ Il cambio è immediato e viene salvato. Aggiorna anche icona di sistema, notific
 - **Abbonato a**: nome del servizio (obbligatorio).
 - **Sottoscritto tramite**: App Store, sito, ecc.
 - **Utente o email**: account usato sul servizio.
-- **Immagine**: facoltativa; compare in una casella nell’elenco.
+- **Immagine**: facoltativa; scegliendola (o con **Regola regione**) puoi trascinare e zoomare per ritagliare l’area visibile (allontanando si vedono più bordi).
 - **Siti web**: una o più URL (con etichetta). Dall’elenco principale le apri con l’icona del collegamento.
 
 ### Piano
