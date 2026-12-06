@@ -144,6 +144,13 @@ public sealed class ThemeTests
     }
 
     [Fact]
+    public void IsDarkMode_FollowsThemeModeLightAndDark()
+    {
+        Assert.False(ThemeService.IsDarkMode(System.Windows.ThemeMode.Light));
+        Assert.True(ThemeService.IsDarkMode(System.Windows.ThemeMode.Dark));
+    }
+
+    [Fact]
     public void Resolve_CustomTheme_UsesRenewalChipHex()
     {
         var custom = new ColorTheme

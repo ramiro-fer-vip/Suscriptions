@@ -106,6 +106,8 @@
     <!-- Por defecto (temas Sistema/Claro/Oscuro); los presets lo sobrescriben. -->
     <SolidColorBrush x:Key="SuscripcionesRenewalChipTextBrush" Color="#0F172A" />
     <SolidColorBrush x:Key="SuscripcionesRenewalStoppedChipTextBrush" Color="#0F172A" />
+    <!-- Borde de la muestra de color: negro en tema claro, blanco en oscuro. -->
+    <SolidColorBrush x:Key="SuscripcionesThemeSwatchBorderBrush" Color="#CC000000" />
 
     <!-- Chip informativo -->
     <Style x:Key="Chip" TargetType="Border">

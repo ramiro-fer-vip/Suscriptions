@@ -732,7 +732,9 @@
                                                     <RowDefinition Height="*" />
                                                     <RowDefinition Height="Auto" />
                                                 </Grid.RowDefinitions>
-                                                <Border Margin="8,8,8,4" CornerRadius="6" Background="{Binding AccentBrush}" />
+                                                <Border Margin="8,8,8,4" CornerRadius="6" Background="{Binding AccentBrush}"
+                                                        BorderThickness="1.5"
+                                                        BorderBrush="{DynamicResource SuscripcionesThemeSwatchBorderBrush}" />
                                                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="8,0,8,6">
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="11" TextTrimming="CharacterEllipsis"
                                                                Foreground="{DynamicResource TextFillColorPrimaryBrush}" MaxWidth="86" />

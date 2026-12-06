@@ -129,6 +129,7 @@ public static class ThemeService
             window.ThemeMode = ThemeMode.None;
 
         ForceThemeMode(app, resolved.Mode);
+        ApplySwatchBorder(app, IsDarkMode(resolved.Mode));
 
         if (!resolved.IsCustomPalette)
             return;
@@ -136,6 +137,35 @@ public static class ThemeService
         var overlay = new ResourceDictionary { [OverlayMarker] = true };
         ApplyFullPalette(overlay, resolved);
         app.Resources.MergedDictionaries.Add(overlay);
+    }
+
+    /// <summary>true si el tema activo es oscuro (Fluent Dark o System en modo oscuro).</summary>
+    public static bool IsDarkMode(ThemeMode mode)
+    {
+        if (mode == ThemeMode.Dark) return true;
+        if (mode == ThemeMode.Light) return false;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            var value = key?.GetValue("AppsUseLightTheme");
+            return value is int i && i == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static void ApplySwatchBorder(Application app, bool darkTheme)
+    {
+        // Tema claro → borde negro; tema oscuro → borde blanco (contraste de la muestra).
+        var color = darkTheme
+            ? Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF)
+            : Color.FromArgb(0xCC, 0x00, 0x00, 0x00);
+        var brush = new SolidColorBrush(color);
+        if (brush.CanFreeze) brush.Freeze();
+        app.Resources["SuscripcionesThemeSwatchBorderBrush"] = brush;
     }
 
     private static ResolvedTheme SystemTheme(string id, ThemeMode mode) =>
@@ -281,6 +311,9 @@ public static class ThemeService
         SetBrush(overlay, "SystemFillColorCautionBackgroundBrush", renewalStopped);
         SetBrush(overlay, "SuscripcionesRenewalChipTextBrush", renewalText);
         SetBrush(overlay, "SuscripcionesRenewalStoppedChipTextBrush", renewalStoppedText);
+        // Misma regla que ApplySwatchBorder (claro→negro, oscuro→blanco).
+        SetBrush(overlay, "SuscripcionesThemeSwatchBorderBrush",
+            darkChrome ? Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0xCC, 0x00, 0x00, 0x00));
     }
 
     private static void SetBrush(ResourceDictionary dict, string key, Color color, double opacity = 1.0)
