@@ -212,8 +212,8 @@ public sealed class DataStore
     }
 
     private static IEnumerable<string> ReferencedImages(AppData data) =>
-        data.Subscriptions
-            .Select(s => s.ImageFile)
+        data.Subscriptions.Select(s => s.ImageFile)
+            .Concat(data.Cards.Select(c => c.ImageFile))
             .Where(f => !string.IsNullOrWhiteSpace(f))
             .Select(f => Path.GetFileName(f)!)
             .Distinct(StringComparer.OrdinalIgnoreCase);

@@ -231,7 +231,7 @@
   "Dlg_DeleteCardUsed": "Elle est utilisée par {0} abonnement(s) ; ils n'auront plus de carte assignée.",
   "Dlg_OpenFolderFail": "Impossible d'ouvrir le dossier",
   "Dlg_SaveFail": "Impossible d'enregistrer les données",
-  "Dlg_PickImage": "Choisir l'image de l'abonnement",
+  "Dlg_PickImage": "Choisir une image",
   "Dlg_ImageFilter": "Images",
   "Dlg_AllFiles": "Tous les fichiers",
   "Err_Unexpected": "Une erreur inattendue s'est produite :\n\n{0}\n\nL'application continuera de fonctionner.",

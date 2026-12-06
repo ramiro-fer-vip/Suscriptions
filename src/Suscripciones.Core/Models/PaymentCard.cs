@@ -29,6 +29,9 @@ public sealed class PaymentCard
     /// <summary>Claves de avisos ya emitidos (evita duplicados).</summary>
     public List<string> FiredAlerts { get; set; } = new();
 
+    /// <summary>Nombre del archivo de imagen en la carpeta de la app (opcional).</summary>
+    public string? ImageFile { get; set; }
+
     /// <summary>Una tarjeta caduca el último día del mes indicado.</summary>
     public DateOnly ExpiryDate
     {

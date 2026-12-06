@@ -231,7 +231,7 @@
   "Dlg_DeleteCardUsed": "La usan {0} suscripción(es); quedarán sin tarjeta asignada.",
   "Dlg_OpenFolderFail": "No se pudo abrir la carpeta",
   "Dlg_SaveFail": "No se pudieron guardar los datos",
-  "Dlg_PickImage": "Elegir imagen de la suscripción",
+  "Dlg_PickImage": "Elegir imagen",
   "Dlg_ImageFilter": "Imágenes",
   "Dlg_AllFiles": "Todos los archivos",
   "Err_Unexpected": "Ocurrió un error inesperado:\n\n{0}\n\nLa aplicación seguirá ejecutándose.",

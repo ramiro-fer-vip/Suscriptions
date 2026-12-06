@@ -17,31 +17,64 @@
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{loc:T Card_Section}" Style="{StaticResource SectionTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="{loc:T Card_Brand}" Style="{StaticResource FieldLabel}" />
-                        <ComboBox IsEditable="True" ItemsSource="{Binding Brands}" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}"
-                                  Margin="0,0,0,12" />
+                            <StackPanel Width="124" Margin="0,0,20,0">
+                                <Grid HorizontalAlignment="Center">
+                                    <Border Style="{StaticResource ImageBox}" Width="96" Height="64" CornerRadius="10">
+                                        <TextBlock Text="{Binding Initial}" FontSize="28" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Visibility="{Binding HasImage, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                                    </Border>
+                                    <Border Style="{StaticResource ImageBox}" Width="96" Height="64" CornerRadius="10"
+                                            Visibility="{Binding HasImage, Converter={StaticResource Vis}}">
+                                        <Border.Background>
+                                            <ImageBrush ImageSource="{Binding ImagePreview}" Stretch="UniformToFill" />
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                                <Button Content="{loc:T Ed_PickImage}" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding PickImageCommand}" />
+                                <Button Content="{loc:T Ed_AdjustImage}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding AdjustImageCommand}"
+                                        Visibility="{Binding HasImage, Converter={StaticResource Vis}}" />
+                                <Button Content="{loc:T Ed_RemoveImage}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding RemoveImageCommand}"
+                                        Visibility="{Binding HasImage, Converter={StaticResource Vis}}" />
+                            </StackPanel>
 
-                        <TextBlock Text="{loc:T Card_Last4}" Style="{StaticResource FieldLabel}" />
-                        <TextBox Text="{Binding Last4, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" Width="120"
-                                 HorizontalAlignment="Left" Margin="0,0,0,12" PreviewTextInput="Digits_PreviewTextInput" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{loc:T Card_Brand}" Style="{StaticResource FieldLabel}" />
+                                <ComboBox IsEditable="True" ItemsSource="{Binding Brands}" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}"
+                                          Margin="0,0,0,12" />
 
-                        <TextBlock Text="{loc:T Card_Bank}" Style="{StaticResource FieldLabel}" />
-                        <TextBox Text="{Binding Bank}" Margin="0,0,0,12" />
+                                <TextBlock Text="{loc:T Card_Last4}" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Last4, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" Width="120"
+                                         HorizontalAlignment="Left" Margin="0,0,0,12" PreviewTextInput="Digits_PreviewTextInput" />
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <RadioButton GroupName="Kind" Content="{loc:T Kind_Credit}" IsChecked="{Binding IsCredit}" MinWidth="110" />
-                            <RadioButton GroupName="Kind" Content="{loc:T Kind_Debit}" IsChecked="{Binding IsDebit}" />
-                        </StackPanel>
+                                <TextBlock Text="{loc:T Card_Bank}" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Bank}" Margin="0,0,0,12" />
 
-                        <TextBlock Text="{loc:T Card_Expiry}" Style="{StaticResource FieldLabel}" />
-                        <StackPanel Orientation="Horizontal">
-                            <ComboBox Width="90" ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" />
-                            <TextBlock Text="/" VerticalAlignment="Center" Margin="10,0" />
-                            <ComboBox Width="110" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource TertiaryText}" Margin="0,6,0,0"
-                                   Text="{loc:T Card_ExpiryHint}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <RadioButton GroupName="Kind" Content="{loc:T Kind_Credit}" IsChecked="{Binding IsCredit}" MinWidth="110" />
+                                    <RadioButton GroupName="Kind" Content="{loc:T Kind_Debit}" IsChecked="{Binding IsDebit}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Card_Expiry}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox Width="90" ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" />
+                                    <TextBlock Text="/" VerticalAlignment="Center" Margin="10,0" />
+                                    <ComboBox Width="110" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource TertiaryText}" Margin="0,6,0,0"
+                                           Text="{loc:T Card_ExpiryHint}" />
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

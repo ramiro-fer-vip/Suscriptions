@@ -1,6 +1,6 @@
 # Abonnements — Guide d’utilisation (Français)
 
-Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.5**.
+Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.6**.
 
 ## Présentation
 
@@ -32,7 +32,7 @@ En haut : dépenses mensuelles (mois précédent nommé, mois suivant et moyenne
 
 ### Cartes
 
-Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajoutés). Associez-les aux abonnements et recevez des alertes avant expiration.
+Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajoutés), avec image optionnelle (recadrable comme pour les abonnements). Associez-les aux abonnements et recevez des alertes avant expiration.
 
 ### Alertes
 
@@ -116,7 +116,7 @@ Ensuite, le **tarif/forfait normal** revient. Liste, info-bulles, **Alertes** et
 
 ## Cartes
 
-Création/modification : réseau, 4 derniers chiffres, banque, crédit/débit, mois/année d’expiration et jours de préavis.
+Création/modification : image optionnelle, réseau, 4 derniers chiffres, banque, crédit/débit, mois/année d’expiration et jours de préavis.
 
 ## Arrière-plan
 

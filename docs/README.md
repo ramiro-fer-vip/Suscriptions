@@ -1,6 +1,6 @@
 # Manuales de uso
 
-Guías del funcionamiento de **Suscripciones** (v1.0.5), una por idioma de la aplicación:
+Guías del funcionamiento de **Suscripciones** (v1.0.6), una por idioma de la aplicación:
 
 | Idioma | Archivo |
 | --- | --- |

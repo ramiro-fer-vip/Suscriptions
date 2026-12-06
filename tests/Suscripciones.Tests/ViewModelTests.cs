@@ -424,9 +424,21 @@ public sealed class SubscriptionEditorTests : IDisposable
     }
 }
 
-public sealed class CardEditorTests
+public sealed class CardEditorTests : IDisposable
 {
-    private static CardEditorViewModel New(PaymentCard? existing = null) => new(existing, new AppSettings());
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "susc-card-" + Guid.NewGuid().ToString("N"));
+    private readonly DataStore _store;
+    private readonly FakeDialogs _dialogs = new();
+
+    public CardEditorTests() => _store = new DataStore(_dir);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    private CardEditorViewModel New(PaymentCard? existing = null) =>
+        new(existing, new AppSettings(), _store, _dialogs);
 
     [Theory]
     [InlineData("123", false)]
@@ -472,6 +484,46 @@ public sealed class CardEditorTests
         vm.Year = 2030;
         vm.SaveCommand.Execute(null);
         Assert.Empty(vm.Result!.FiredAlerts);
+    }
+
+    [Fact]
+    public void PickImage_ImportsAndSavesOnCard()
+    {
+        var png = WriteTinyPng();
+        _dialogs.ImageToPick = png;
+
+        var vm = New();
+        vm.Last4 = "4242";
+        vm.PickImageCommand.Execute(null);
+        Assert.True(vm.HasImage);
+        vm.SaveCommand.Execute(null);
+
+        Assert.False(string.IsNullOrWhiteSpace(vm.Result!.ImageFile));
+        Assert.True(File.Exists(_store.GetImagePath(vm.Result.ImageFile)));
+    }
+
+    [Fact]
+    public void CancelAfterPick_DiscardsPendingImage()
+    {
+        var png = WriteTinyPng();
+        _dialogs.ImageToPick = png;
+
+        var vm = New();
+        vm.Last4 = "4242";
+        vm.PickImageCommand.Execute(null);
+        var pending = Directory.GetFiles(_store.ImagesDirectory).Single();
+        vm.CancelCommand.Execute(null);
+        vm.OnWindowClosed();
+
+        Assert.False(File.Exists(pending));
+    }
+
+    private string WriteTinyPng()
+    {
+        var bytes = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var path = Path.Combine(_dir, Guid.NewGuid().ToString("N") + ".png");
+        File.WriteAllBytes(path, bytes);
+        return path;
     }
 }
 

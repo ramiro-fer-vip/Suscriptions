@@ -231,7 +231,7 @@
   "Dlg_DeleteCardUsed": "La usano {0} abbonamento/i; resteranno senza carta assegnata.",
   "Dlg_OpenFolderFail": "Impossibile aprire la cartella",
   "Dlg_SaveFail": "Impossibile salvare i dati",
-  "Dlg_PickImage": "Scegli l'immagine dell'abbonamento",
+  "Dlg_PickImage": "Scegli immagine",
   "Dlg_ImageFilter": "Immagini",
   "Dlg_AllFiles": "Tutti i file",
   "Err_Unexpected": "Si è verificato un errore imprevisto:\n\n{0}\n\nL'applicazione continuerà a funzionare.",

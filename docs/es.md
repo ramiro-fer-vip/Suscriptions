@@ -1,6 +1,6 @@
 # Suscripciones — Guía de uso (Español)
 
-Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.5**.
+Aplicación de escritorio para Windows 11 que te ayuda a controlar suscripciones, fechas de pago o renovación, caducidad de tarjetas y avisos. Versión **1.0.6**.
 
 ## Idea general
 
@@ -32,7 +32,7 @@ Arriba: gastos mensuales (mes anterior con nombre, próximo mes y promedio). Aba
 
 ### Tarjetas
 
-Registro de medios de pago (Visa, Mastercard, Diners, American Express u otras marcas que añadas). Puedes asociarlas a suscripciones y recibir avisos antes de que caduquen.
+Registro de medios de pago (Visa, Mastercard, Diners, American Express u otras marcas que añadas), con imagen opcional (recortable como en suscripciones). Puedes asociarlas a suscripciones y recibir avisos antes de que caduquen.
 
 ### Alertas
 
@@ -116,7 +116,7 @@ Al terminar vuelve la **tarifa/plan normales**. Lista, tooltips, **Avisos** y **
 
 ## Tarjetas
 
-Alta/edición: marca, últimos 4 dígitos, banco, crédito/débito, mes/año de caducidad y días de antelación del aviso.
+Alta/edición: imagen opcional, marca, últimos 4 dígitos, banco, crédito/débito, mes/año de caducidad y días de antelación del aviso.
 
 ## Segundo plano
 

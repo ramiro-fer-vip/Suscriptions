@@ -1,6 +1,6 @@
 # Abbonamenti — Guida all’uso (Italiano)
 
-Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.5**.
+Applicazione desktop per Windows 11 per gestire abbonamenti, date di pagamento o rinnovo, scadenza delle carte e avvisi. Versione **1.0.6**.
 
 ## Panoramica
 
@@ -32,7 +32,7 @@ In alto: spese mensili (mese precedente con nome, mese successivo e media). In b
 
 ### Carte
 
-Metodi di pagamento (Visa, Mastercard, Diners, American Express o altri circuiti che aggiungi). Puoi collegarle agli abbonamenti e ricevere avvisi prima della scadenza.
+Metodi di pagamento (Visa, Mastercard, Diners, American Express o altri circuiti che aggiungi), con immagine opzionale (ritagliabile come negli abbonamenti). Puoi collegarle agli abbonamenti e ricevere avvisi prima della scadenza.
 
 ### Avvisi
 
@@ -116,7 +116,7 @@ Al termine torna la **tariffa/piano normali**. Elenco, tooltip, **Avvisi** e **A
 
 ## Carte
 
-Creazione/modifica: circuito, ultime 4 cifre, banca, credito/debito, mese/anno di scadenza e giorni di preavviso.
+Creazione/modifica: immagine opzionale, circuito, ultime 4 cifre, banca, credito/debito, mese/anno di scadenza e giorni di preavviso.
 
 ## In background
 

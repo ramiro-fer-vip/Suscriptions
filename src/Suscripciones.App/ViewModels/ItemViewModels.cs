@@ -250,7 +250,7 @@ public sealed class SubscriptionItemViewModel : ObservableObject
 /// <summary>Presentación de una tarjeta.</summary>
 public sealed class CardItemViewModel : ObservableObject
 {
-    public CardItemViewModel(PaymentCard model, AppData data)
+    public CardItemViewModel(PaymentCard model, AppData data, DataStore store)
     {
         Model = model;
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -276,11 +276,15 @@ public sealed class CardItemViewModel : ObservableObject
         AlertText = !model.AlertEnabled
             ? Loc.T("Card_AlertOff")
             : Loc.T("Card_AlertDaysFmt", alertDays);
+
+        Image = ImageLoader.Load(store.GetImagePath(model.ImageFile));
     }
 
     public PaymentCard Model { get; }
     public string Title { get; }
     public string Initial { get; }
+    public BitmapSource? Image { get; }
+    public bool HasImage => Image is not null;
     public string Subtitle { get; }
     public string ExpiryText { get; }
     public string StatusText { get; }

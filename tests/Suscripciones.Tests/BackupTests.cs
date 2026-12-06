@@ -69,9 +69,11 @@ public sealed class BackupTests : IDisposable
     public void ExportImport_Zip_IncludesImages()
     {
         var store = new DataStore(_dir);
-        var image = store.ImportImage(TinyPng(_dir));
+        var subImage = store.ImportImage(TinyPng(_dir));
+        var cardImage = store.ImportImage(TinyPng(_dir));
         var data = new AppData();
-        data.Subscriptions.Add(new Subscription { ServiceName = "Spotify", ImageFile = image });
+        data.Subscriptions.Add(new Subscription { ServiceName = "Spotify", ImageFile = subImage });
+        data.Cards.Add(new PaymentCard { Brand = "Visa", Last4 = "1111", ImageFile = cardImage });
         store.Save(data);
 
         var zip = Path.Combine(_dir, "backup.zip");
@@ -85,6 +87,9 @@ public sealed class BackupTests : IDisposable
             var sub = Assert.Single(imported.Subscriptions);
             Assert.Equal("Spotify", sub.ServiceName);
             Assert.NotNull(store2.GetImagePath(sub.ImageFile));
+            var card = Assert.Single(imported.Cards);
+            Assert.Equal(cardImage, card.ImageFile);
+            Assert.NotNull(store2.GetImagePath(card.ImageFile));
         }
         finally
         {

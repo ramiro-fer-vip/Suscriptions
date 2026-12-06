@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using Suscripciones.App.Services;
 using Suscripciones.Core.Localization;
 using Suscripciones.Core.Models;
 using Suscripciones.Core.Services;
@@ -14,6 +16,9 @@ public sealed class CardEditorViewModel : ObservableObject
     private readonly PaymentCard _original;
     private readonly bool _isNew;
     private readonly AppSettings _settings;
+    private readonly DataStore _store;
+    private readonly IDialogService _dialogs;
+    private readonly string? _originalImage;
 
     private string _brand;
     private string _last4;
@@ -23,13 +28,18 @@ public sealed class CardEditorViewModel : ObservableObject
     private int _year;
     private bool _alertEnabled;
     private string _alertDaysText;
+    private string? _imageFile;
+    private BitmapSource? _imagePreview;
     private string _error = "";
 
-    public CardEditorViewModel(PaymentCard? existing, AppSettings settings)
+    public CardEditorViewModel(PaymentCard? existing, AppSettings settings, DataStore store, IDialogService dialogs)
     {
         _isNew = existing is null;
         _original = existing is null ? new PaymentCard() : DataStore.Clone(existing);
         _settings = settings;
+        _store = store;
+        _dialogs = dialogs;
+        _originalImage = _original.ImageFile;
 
         _brand = string.IsNullOrWhiteSpace(_original.Brand) ? settings.CardBrands.FirstOrDefault() ?? "Visa" : _original.Brand;
         _last4 = _original.Last4;
@@ -39,6 +49,8 @@ public sealed class CardEditorViewModel : ObservableObject
         _year = _original.ExpiryYear;
         _alertEnabled = _original.AlertEnabled;
         _alertDaysText = _original.AlertDaysBefore?.ToString(CultureInfo.InvariantCulture) ?? "";
+        _imageFile = _original.ImageFile;
+        _imagePreview = ImageLoader.Load(_store.GetImagePath(_imageFile), 200);
 
         Brands = settings.CardBrands.Contains(_brand, StringComparer.OrdinalIgnoreCase)
             ? settings.CardBrands.ToList()
@@ -47,8 +59,11 @@ public sealed class CardEditorViewModel : ObservableObject
         var first = Math.Min(DateTime.Today.Year - 1, _year);
         Years = Enumerable.Range(first, Math.Max(DateTime.Today.Year + 15, _year) - first + 1).ToList();
 
+        PickImageCommand = new RelayCommand(PickImage);
+        AdjustImageCommand = new RelayCommand(AdjustImage, () => HasImage);
+        RemoveImageCommand = new RelayCommand(RemoveImage, () => HasImage);
         SaveCommand = new RelayCommand(Save);
-        CancelCommand = new RelayCommand(() => CloseRequested?.Invoke(false));
+        CancelCommand = new RelayCommand(Cancel);
     }
 
     public PaymentCard? Result { get; private set; }
@@ -59,7 +74,8 @@ public sealed class CardEditorViewModel : ObservableObject
     public IReadOnlyList<int> Months { get; }
     public IReadOnlyList<int> Years { get; }
 
-    public string Brand { get => _brand; set => Set(ref _brand, value); }
+    public string Brand { get => _brand; set { if (Set(ref _brand, value)) Raise(nameof(Initial)); } }
+    public string Initial => string.IsNullOrWhiteSpace(Brand) ? "?" : Brand.Trim()[..1].ToUpperInvariant();
     public string Last4 { get => _last4; set => Set(ref _last4, value); }
     public string Bank { get => _bank; set => Set(ref _bank, value); }
     // Solo IsChecked=true: el GroupName de WPF escribe false al desmarcar y no debe invertir el tipo.
@@ -87,11 +103,97 @@ public sealed class CardEditorViewModel : ObservableObject
     public string AlertDaysText { get => _alertDaysText; set => Set(ref _alertDaysText, value); }
     public string AlertHint => Loc.T("Card_AlertHint", _settings.CardAlertDays);
 
+    public BitmapSource? ImagePreview
+    {
+        get => _imagePreview;
+        private set { if (Set(ref _imagePreview, value)) Raise(nameof(HasImage)); }
+    }
+    public bool HasImage => _imagePreview is not null;
+
     public string Error { get => _error; private set { if (Set(ref _error, value)) Raise(nameof(HasError)); } }
     public bool HasError => !string.IsNullOrEmpty(_error);
 
+    public ICommand PickImageCommand { get; }
+    public ICommand AdjustImageCommand { get; }
+    public ICommand RemoveImageCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
+
+    private void PickImage()
+    {
+        var path = _dialogs.PickImage();
+        if (path is null) return;
+        ApplyCroppedImage(path);
+    }
+
+    private void AdjustImage()
+    {
+        var path = _store.GetImagePath(_imageFile);
+        if (path is null) return;
+        ApplyCroppedImage(path);
+    }
+
+    private void ApplyCroppedImage(string sourcePath)
+    {
+        var cropped = _dialogs.CropImage(sourcePath);
+        if (cropped is null) return;
+
+        try
+        {
+            var imported = _store.ImportImage(cropped);
+            DiscardPendingImage();
+            _imageFile = imported;
+            ImagePreview = ImageLoader.Load(_store.GetImagePath(imported), 200);
+            if (ImagePreview is null)
+            {
+                _store.DeleteImage(imported);
+                _imageFile = _originalImage;
+                ImagePreview = ImageLoader.Load(_store.GetImagePath(_imageFile), 200);
+                Error = Loc.T("Err_ImageRead");
+            }
+            else
+            {
+                Error = "";
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            Error = ex is InvalidOperationException ? ex.Message : Loc.T("Err_ImageCopy", ex.Message);
+        }
+        finally
+        {
+            if (!string.Equals(cropped, sourcePath, StringComparison.OrdinalIgnoreCase))
+            {
+                try { System.IO.File.Delete(cropped); } catch (System.IO.IOException) { }
+            }
+        }
+        Raise(nameof(HasImage));
+    }
+
+    private void RemoveImage()
+    {
+        DiscardPendingImage();
+        _imageFile = null;
+        ImagePreview = null;
+    }
+
+    private void DiscardPendingImage()
+    {
+        if (_imageFile is not null && _imageFile != _originalImage)
+            _store.DeleteImage(_imageFile);
+    }
+
+    private void Cancel()
+    {
+        DiscardPendingImage();
+        CloseRequested?.Invoke(false);
+    }
+
+    /// <summary>Se llama si la ventana se cierra sin pulsar Guardar.</summary>
+    public void OnWindowClosed()
+    {
+        if (Result is null) DiscardPendingImage();
+    }
 
     private void Save()
     {
@@ -121,7 +223,11 @@ public sealed class CardEditorViewModel : ObservableObject
         card.ExpiryYear = Year;
         card.AlertEnabled = AlertEnabled;
         card.AlertDaysBefore = alertDays;
+        card.ImageFile = _imageFile;
         if (expiryChanged) card.FiredAlerts.Clear();
+
+        if (_originalImage is not null && _originalImage != _imageFile)
+            _store.DeleteImage(_originalImage);
 
         Result = card;
         CloseRequested?.Invoke(true);

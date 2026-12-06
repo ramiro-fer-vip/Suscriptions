@@ -21,11 +21,15 @@ public partial class SubscriptionEditorWindow : Window
 
 public partial class CardEditorWindow : Window
 {
+    private readonly CardEditorViewModel _viewModel;
+
     public CardEditorWindow(CardEditorViewModel viewModel)
     {
+        _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
         viewModel.CloseRequested += ok => DialogResult = ok;
+        Closed += (_, _) => _viewModel.OnWindowClosed();
     }
 
     private void Digits_PreviewTextInput(object sender, TextCompositionEventArgs e) =>

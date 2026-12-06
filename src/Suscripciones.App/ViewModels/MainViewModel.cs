@@ -362,6 +362,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         foreach (var s in Data.Subscriptions.Where(s => s.CardId == item.Model.Id)) s.CardId = null;
         Data.Cards.RemoveAll(c => c.Id == item.Model.Id);
+        _store.DeleteImage(item.Model.ImageFile);
         AfterDataChanged();
     }
 
@@ -513,7 +514,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var s in Data.Subscriptions) Subscriptions.Add(new SubscriptionItemViewModel(s, Data, _store));
 
         Cards.Clear();
-        foreach (var c in Data.Cards.OrderBy(c => c.ExpiryDate)) Cards.Add(new CardItemViewModel(c, Data));
+        foreach (var c in Data.Cards.OrderBy(c => c.ExpiryDate)) Cards.Add(new CardItemViewModel(c, Data, _store));
 
         AlertLog.Clear();
         foreach (var e in Data.AlertLog.Take(50)) AlertLog.Add(new AlertLogItem(e));

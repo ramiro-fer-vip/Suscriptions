@@ -177,11 +177,20 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Style="{StaticResource ImageBox}" Width="56" Height="40" CornerRadius="6">
-                        <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                    </Border>
+                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                        <Border Style="{StaticResource ImageBox}" Width="56" Height="40" CornerRadius="6">
+                            <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                       Visibility="{Binding HasImage, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                        </Border>
+                        <Border Style="{StaticResource ImageBox}" Width="56" Height="40" CornerRadius="6"
+                                Visibility="{Binding HasImage, Converter={StaticResource Vis}}">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Image}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
 
                     <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"

@@ -231,7 +231,7 @@
   "Dlg_DeleteCardUsed": "It is used by {0} subscription(s); they will be left without an assigned card.",
   "Dlg_OpenFolderFail": "The folder could not be opened",
   "Dlg_SaveFail": "The data could not be saved",
-  "Dlg_PickImage": "Choose the subscription image",
+  "Dlg_PickImage": "Choose image",
   "Dlg_ImageFilter": "Images",
   "Dlg_AllFiles": "All files",
   "Err_Unexpected": "An unexpected error occurred:\n\n{0}\n\nThe application will keep running.",

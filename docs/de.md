@@ -1,6 +1,6 @@
 # Abonnements — Bedienungsanleitung (Deutsch)
 
-Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.5**.
+Desktop-App für Windows 11 zur Verwaltung von Abonnements, Zahlungs- bzw. Verlängerungsdaten, Kartenablauf und Benachrichtigungen. Version **1.0.6**.
 
 ## Überblick
 
@@ -32,7 +32,7 @@ Oben: monatliche Ausgaben (Vormonat mit Name, Folgemonat und Durchschnitt). Unte
 
 ### Karten
 
-Zahlungsmittel (Visa, Mastercard, Diners, American Express oder selbst hinzugefügte Marken). Mit Abonnements verknüpfen und vor dem Ablauf benachrichtigen lassen.
+Zahlungsmittel (Visa, Mastercard, Diners, American Express oder selbst hinzugefügte Marken), optional mit Bild (zuschneidbar wie bei Abonnements). Mit Abonnements verknüpfen und vor dem Ablauf benachrichtigen lassen.
 
 ### Benachrichtigungen
 
@@ -116,7 +116,7 @@ Danach gilt wieder der **normale Preis/Tarif**. Liste, Tooltips, **Hinweise** un
 
 ## Karten
 
-Anlegen/Bearbeiten: Marke, letzte 4 Ziffern, Bank, Kredit/Debit, Ablaufmonat/-jahr und Vorlauf der Warnung.
+Anlegen/Bearbeiten: optionales Bild, Marke, letzte 4 Ziffern, Bank, Kredit/Debit, Ablaufmonat/-jahr und Vorlauf der Warnung.
 
 ## Hintergrund
 

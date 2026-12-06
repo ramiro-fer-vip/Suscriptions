@@ -1,6 +1,6 @@
 # Subscriptions — User guide (English)
 
-Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.5**.
+Desktop app for Windows 11 to track subscriptions, payment or renewal dates, card expiry, and alerts. Version **1.0.6**.
 
 ## Overview
 
@@ -32,7 +32,7 @@ Top: monthly spend (previous month by name, next month, and average). Bottom: pa
 
 ### Cards
 
-Payment methods (Visa, Mastercard, Diners, American Express, or brands you add). Link them to subscriptions and get alerts before they expire.
+Payment methods (Visa, Mastercard, Diners, American Express, or brands you add), with an optional image (croppable like subscriptions). Link them to subscriptions and get alerts before they expire.
 
 ### Alerts
 
@@ -116,7 +116,7 @@ When it ends, the **normal rate/plan** returns. List, tooltips, **Alerts**, and 
 
 ## Cards
 
-Create/edit: brand, last 4 digits, bank, credit/debit, expiry month/year, and alert lead days.
+Create/edit: optional image, brand, last 4 digits, bank, credit/debit, expiry month/year, and alert lead days.
 
 ## Background
 

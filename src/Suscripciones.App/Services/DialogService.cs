@@ -56,7 +56,7 @@ public sealed class DialogService : IDialogService
     public PaymentCard? EditCard(PaymentCard? existing)
     {
         var data = _data ?? throw new InvalidOperationException("DialogService no está enlazado a los datos.");
-        var vm = new CardEditorViewModel(existing, data.Settings);
+        var vm = new CardEditorViewModel(existing, data.Settings, _store, this);
         var window = new CardEditorWindow(vm);
         Place(window);
         return window.ShowDialog() == true ? vm.Result : null;
