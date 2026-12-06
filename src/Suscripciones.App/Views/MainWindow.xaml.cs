@@ -1,9 +1,13 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
+using Suscripciones.App.Services;
 using Suscripciones.App.ViewModels;
 using Suscripciones.Core.Localization;
+using Suscripciones.Core.Models;
 
 namespace Suscripciones.App.Views;
 
@@ -17,6 +21,33 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         InitializeComponent();
     }
+
+    /// <summary>
+    /// Aplica el tema conservando el scroll de Configuración (Fluent al recargar recursos lo resetea).
+    /// </summary>
+    public void ApplyThemePreservingSettingsScroll(AppSettings settings)
+    {
+        var offset = SettingsScroll.VerticalOffset;
+        ThemeService.Apply(Application.Current, settings);
+        RestoreSettingsScroll(offset);
+    }
+
+    private void RestoreSettingsScroll(double offset)
+    {
+        void Restore()
+        {
+            if (!IsLoaded) return;
+            SettingsScroll.ScrollToVerticalOffset(offset);
+        }
+
+        // Tras ThemeMode Fluent puede relayoutar varias veces; restaurar en dos momentos.
+        Dispatcher.BeginInvoke(Restore, DispatcherPriority.Loaded);
+        Dispatcher.BeginInvoke(Restore, DispatcherPriority.ContextIdle);
+    }
+
+    /// <summary>Evita que al enfocar un swatch el ScrollViewer salte a otra posición.</summary>
+    private void ThemeSwatch_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e) =>
+        e.Handled = true;
 
     private void OpenLinks_Click(object sender, RoutedEventArgs e)
     {

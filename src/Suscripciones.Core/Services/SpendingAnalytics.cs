@@ -28,25 +28,40 @@ public sealed class MonthSpendForecast
     public required IReadOnlyList<SpendCharge> Charges { get; init; }
 }
 
-/// <summary>Resumen estadístico de gastos.</summary>
+/// <summary>Pagos anuales previstos en un mes concreto.</summary>
+public sealed class AnnualMonthBucket
+{
+    public required int Year { get; init; }
+    public required int Month { get; init; }
+    public required IReadOnlyList<CurrencyTotal> Totals { get; init; }
+    public required IReadOnlyList<SpendCharge> Charges { get; init; }
+}
+
+/// <summary>Resumen estadístico de gastos (mensual / anual separados).</summary>
 public sealed class SpendStats
 {
-    /// <summary>Cobros del año calendario ya realizados (antes de hoy).</summary>
-    public required IReadOnlyList<CurrencyTotal> YearPast { get; init; }
+    public required int PreviousYear { get; init; }
+    public required int PreviousMonth { get; init; }
 
-    /// <summary>Cobros del año calendario futuros (desde hoy inclusive).</summary>
-    public required IReadOnlyList<CurrencyTotal> YearFuture { get; init; }
+    /// <summary>Cobros de ciclo mensual en el mes calendario anterior.</summary>
+    public required IReadOnlyList<CurrencyTotal> PreviousMonthMonthly { get; init; }
 
-    /// <summary>Solo ciclados mensuales: realizados este año.</summary>
-    public required IReadOnlyList<CurrencyTotal> MonthlyCycleYearPast { get; init; }
+    /// <summary>Cobros anuales en el mes calendario anterior (si los hubo).</summary>
+    public required IReadOnlyList<CurrencyTotal> PreviousMonthAnnual { get; init; }
 
-    /// <summary>Solo ciclados mensuales: futuros este año.</summary>
-    public required IReadOnlyList<CurrencyTotal> MonthlyCycleYearFuture { get; init; }
+    /// <summary>Cobros anuales ya realizados en el año calendario actual.</summary>
+    public required IReadOnlyList<CurrencyTotal> YearPastAnnual { get; init; }
 
     /// <summary>Promedio de gasto mensual realizado (meses con cobros), sin Lifetime.</summary>
     public required IReadOnlyList<CurrencyTotal> AveragePastMonth { get; init; }
 
-    /// <summary>Pronóstico del mes siguiente (calendario), sin promediar.</summary>
+    /// <summary>Cobros de ciclo mensual del próximo mes calendario.</summary>
+    public required IReadOnlyList<CurrencyTotal> NextMonthMonthly { get; init; }
+
+    /// <summary>Pagos anuales futuros (12 meses), agrupados por mes de vencimiento.</summary>
+    public required IReadOnlyList<AnnualMonthBucket> UpcomingAnnualByMonth { get; init; }
+
+    /// <summary>Pronóstico mixto del mes siguiente (resumen de la lista principal).</summary>
     public required MonthSpendForecast NextMonth { get; init; }
 }
 
@@ -58,23 +73,44 @@ public static class SpendingAnalytics
 {
     public static SpendStats Build(AppData data, DateOnly today)
     {
+        var thisMonthStart = new DateOnly(today.Year, today.Month, 1);
+        var prevMonthStart = thisMonthStart.AddMonths(-1);
         var yearStart = new DateOnly(today.Year, 1, 1);
-        var yearEnd = new DateOnly(today.Year + 1, 1, 1);
-        var nextMonthStart = new DateOnly(today.Year, today.Month, 1).AddMonths(1);
-        var nextMonthEnd = nextMonthStart.AddMonths(1);
+        var nextMonthStart = thisMonthStart.AddMonths(1);
+        var upcomingEnd = today.AddYears(1);
 
+        var prevMonthCharges = AllCharges(data, prevMonthStart, thisMonthStart).ToList();
         var yearPastCharges = AllCharges(data, yearStart, today).ToList();
-        var yearFutureCharges = AllCharges(data, today, yearEnd, futureOnlyAutomatic: true).ToList();
         var allPast = AllCharges(data, DateOnly.MinValue, today).ToList();
+        var nextMonthForecast = ForecastMonth(data, nextMonthStart.Year, nextMonthStart.Month);
+        var upcomingAnnual = AllCharges(data, today, upcomingEnd, futureOnlyAutomatic: true)
+            .Where(IsAnnualCycle)
+            .ToList();
+
+        var annualBuckets = upcomingAnnual
+            .GroupBy(c => (c.Date.Year, c.Date.Month))
+            .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+            .Select(g => new AnnualMonthBucket
+            {
+                Year = g.Key.Year,
+                Month = g.Key.Month,
+                Totals = SumByCurrency(g),
+                Charges = g.OrderBy(c => c.Date).ThenBy(c => c.ServiceName).ToList()
+            })
+            .ToList();
 
         return new SpendStats
         {
-            YearPast = SumByCurrency(yearPastCharges),
-            YearFuture = SumByCurrency(yearFutureCharges),
-            MonthlyCycleYearPast = SumByCurrency(yearPastCharges.Where(IsMonthlyCycle)),
-            MonthlyCycleYearFuture = SumByCurrency(yearFutureCharges.Where(IsMonthlyCycle)),
-            AveragePastMonth = AverageByMonth(allPast),
-            NextMonth = ForecastMonth(data, nextMonthStart.Year, nextMonthStart.Month)
+            PreviousYear = prevMonthStart.Year,
+            PreviousMonth = prevMonthStart.Month,
+            PreviousMonthMonthly = SumByCurrency(prevMonthCharges.Where(IsMonthlyCycle)),
+            PreviousMonthAnnual = SumByCurrency(prevMonthCharges.Where(IsAnnualCycle)),
+            YearPastAnnual = SumByCurrency(yearPastCharges.Where(IsAnnualCycle)),
+            // Promedio mensual: solo ciclos mensuales (un cobro anual no debe parecer un mes típico).
+            AveragePastMonth = AverageByMonth(allPast.Where(IsMonthlyCycle).ToList()),
+            NextMonthMonthly = SumByCurrency(nextMonthForecast.Charges.Where(IsMonthlyCycle)),
+            UpcomingAnnualByMonth = annualBuckets,
+            NextMonth = nextMonthForecast
         };
     }
 
@@ -82,7 +118,6 @@ public static class SpendingAnalytics
     {
         var from = new DateOnly(year, month, 1);
         var to = from.AddMonths(1);
-        // Mes futuro / próximo: solo renovaciones automáticas (pagos que realmente se harán).
         var charges = AllCharges(data, from, to, futureOnlyAutomatic: true).ToList();
         var byCycle = charges
             .GroupBy(c => (c.CycleLabel, c.Currency))
@@ -132,7 +167,6 @@ public static class SpendingAnalytics
             if (due >= toExclusive) break;
             if (due < from) continue;
 
-            // Renovación detenida: no hay cobro en ni después de la fecha de fin.
             if (s.Renewal == RenewalMode.Stopped && due >= s.NextDueDate) continue;
 
             var price = PriceSchedule.ForDue(s, due);
@@ -143,8 +177,8 @@ public static class SpendingAnalytics
         }
     }
 
-    private static bool IsMonthlyCycle(SpendCharge c) =>
-        c.Cycle is BillingCycle.Monthly;
+    private static bool IsMonthlyCycle(SpendCharge c) => c.Cycle is BillingCycle.Monthly;
+    private static bool IsAnnualCycle(SpendCharge c) => c.Cycle is BillingCycle.Annual;
 
     private static IReadOnlyList<CurrencyTotal> SumByCurrency(IEnumerable<SpendCharge> charges) =>
         charges
@@ -153,7 +187,6 @@ public static class SpendingAnalytics
             .OrderBy(t => t.Currency, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    /// <summary>Promedio del total de cada mes calendario que tuvo al menos un cobro.</summary>
     private static IReadOnlyList<CurrencyTotal> AverageByMonth(IReadOnlyList<SpendCharge> pastCharges)
     {
         if (pastCharges.Count == 0) return Array.Empty<CurrencyTotal>();
@@ -175,7 +208,6 @@ public static class SpendingAnalytics
 
     private static int CycleSortKey(string label)
     {
-        // Orden aproximado por frecuencia; el resto al final.
         if (label.Contains("week", StringComparison.OrdinalIgnoreCase) ||
             label.Contains("semana", StringComparison.OrdinalIgnoreCase) ||
             label.Contains("settiman", StringComparison.OrdinalIgnoreCase) ||

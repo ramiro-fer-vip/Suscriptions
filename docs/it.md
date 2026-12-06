@@ -28,7 +28,7 @@ Azioni rapide:
 
 ### Statistiche
 
-Spese annuali (già effettuate / future), spese a ciclo mensile separate, media mensile passata (include abbonamenti interrotti ancora attivi; esclude Lifetime) e dettaglio degli addebiti del mese successivo.
+In alto: spese mensili (mese precedente con nome, mese successivo e media). In basso: spese annuali passate. A destra: pagamenti annuali da effettuare raggruppati per mese di addebito.
 
 ### Carte
 
@@ -69,7 +69,7 @@ Il cambio è immediato e viene salvato. Aggiorna anche icona di sistema, notific
 - **Abbonato a**: nome del servizio (obbligatorio).
 - **Sottoscritto tramite**: App Store, sito, ecc.
 - **Utente o email**: account usato sul servizio.
-- **Immagine**: facoltativa; scegliendola (o con **Regola regione**) puoi trascinare e zoomare per ritagliare l’area visibile (allontanando si vedono più bordi).
+- **Immagine**: facoltativa; scegliendola (o con **Regola regione**) trascina per scegliere la zona nel riquadro e usa lo zoom **50 %–250 %** (allontanare riduce il soggetto; avvicinare mostra più dettaglio).
 - **Siti web**: una o più URL (con etichetta). Dall’elenco principale le apri con l’icona del collegamento.
 
 ### Piano

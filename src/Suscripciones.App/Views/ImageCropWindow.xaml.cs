@@ -22,6 +22,7 @@ public partial class ImageCropWindow : Window
         _dragStart = e.GetPosition(Stage);
         _vm.BeginPanGesture();
         Stage.CaptureMouse();
+        Stage.Focus();
         e.Handled = true;
     }
 
@@ -29,6 +30,7 @@ public partial class ImageCropWindow : Window
     {
         if (_dragStart is null || e.LeftButton != MouseButtonState.Pressed) return;
         var pos = e.GetPosition(Stage);
+        // Delta positivo = arrastrar hacia la derecha/abajo → la imagen se mueve con el cursor.
         _vm.SetPanFromGesture(pos.X - _dragStart.Value.X, pos.Y - _dragStart.Value.Y);
         e.Handled = true;
     }
@@ -46,5 +48,32 @@ public partial class ImageCropWindow : Window
         var pos = e.GetPosition(Stage);
         _vm.ZoomAt(pos.X, pos.Y, e.Delta > 0 ? 1.1 : 1 / 1.1);
         e.Handled = true;
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)
+            ? ImageCropViewModel.NudgeStep * 4
+            : ImageCropViewModel.NudgeStep;
+
+        switch (e.Key)
+        {
+            case Key.Left:
+                _vm.Nudge(-step, 0);
+                e.Handled = true;
+                break;
+            case Key.Right:
+                _vm.Nudge(step, 0);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                _vm.Nudge(0, -step);
+                e.Handled = true;
+                break;
+            case Key.Down:
+                _vm.Nudge(0, step);
+                e.Handled = true;
+                break;
+        }
     }
 }

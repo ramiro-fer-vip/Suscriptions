@@ -108,7 +108,10 @@ public partial class App : System.Windows.Application
     {
         if (_viewModel is null) return;
         StartupManager.Apply(_viewModel.Data.Settings.StartWithWindows);
-        ThemeService.Apply(this, _viewModel.Data.Settings);
+        if (_window is not null)
+            _window.ApplyThemePreservingSettingsScroll(_viewModel.Data.Settings);
+        else
+            ThemeService.Apply(this, _viewModel.Data.Settings);
     }
 
     private void ShowMainWindow() => _window?.ShowAndActivate();

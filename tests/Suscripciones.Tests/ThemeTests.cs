@@ -43,24 +43,51 @@ public sealed class ThemeTests
     }
 
     [Fact]
-    public void Resolve_SystemLightDark_HaveNoAccentOverlay()
+    public void Resolve_SystemLightDark_HaveNoCustomPalette()
     {
         foreach (var id in new[] { ThemeIds.System, ThemeIds.Light, ThemeIds.Dark })
         {
             var resolved = ThemeService.Resolve(new AppSettings { ThemeId = id });
             Assert.Equal(id, resolved.Id);
-            Assert.Null(resolved.Accent);
+            Assert.False(resolved.IsCustomPalette);
         }
     }
 
     [Fact]
-    public void Resolve_Preset_UsesDarkModeAndAccent()
+    public void Resolve_Preset_UsesDarkModeAndFullPalette()
     {
         var resolved = ThemeService.Resolve(new AppSettings { ThemeId = ThemeIds.Emerald });
         Assert.Equal(ThemeIds.Emerald, resolved.Id);
         Assert.Equal(System.Windows.ThemeMode.Dark, resolved.Mode);
-        Assert.NotNull(resolved.Accent);
-        Assert.NotNull(resolved.WindowBackground);
+        Assert.True(resolved.IsCustomPalette);
+        Assert.Equal(0x10, resolved.Accent.R);
+        Assert.NotEqual(default, resolved.WindowBackground);
+        Assert.NotEqual(default, resolved.CardBackground);
+    }
+
+    [Fact]
+    public void Resolve_ElectricBlue_IsLightExteriorWithBlueCards()
+    {
+        var resolved = ThemeService.Resolve(new AppSettings { ThemeId = ThemeIds.ElectricBlue });
+        Assert.Equal(System.Windows.ThemeMode.Light, resolved.Mode);
+        Assert.True(resolved.IsCustomPalette);
+        // Exterior claro…
+        Assert.True(ThemeService.RelativeLuminance(resolved.WindowBackground) > 0.7);
+        // …y centro azul eléctrico (no blanco).
+        Assert.True(resolved.CardBackground.B > resolved.CardBackground.R);
+        Assert.True(resolved.CardBackground.B > 150);
+        Assert.False(resolved.CardBackground.R > 240 && resolved.CardBackground.G > 240 && resolved.CardBackground.B > 240);
+        // Títulos oscuros sobre el azul (el secundario blanco se deriva al aplicar la paleta).
+        Assert.True(ThemeService.RelativeLuminance(resolved.TextPrimary) < 0.2);
+        Assert.True(ThemeService.RelativeLuminance(resolved.WindowBackground) - ThemeService.RelativeLuminance(resolved.CardBackground) > 0.2);
+    }
+
+    [Fact]
+    public void Resolve_MidnightBlue_IsDarkTheme()
+    {
+        var resolved = ThemeService.Resolve(new AppSettings { ThemeId = ThemeIds.MidnightBlue });
+        Assert.Equal(System.Windows.ThemeMode.Dark, resolved.Mode);
+        Assert.True(resolved.WindowBackground.R < 40);
     }
 
     [Fact]
@@ -80,8 +107,8 @@ public sealed class ThemeTests
         });
         Assert.Equal("abc123", resolved.Id);
         Assert.Equal(System.Windows.ThemeMode.Light, resolved.Mode);
-        Assert.NotNull(resolved.Accent);
-        Assert.Equal(0x11, resolved.Accent!.Value.R);
+        Assert.True(resolved.IsCustomPalette);
+        Assert.Equal(0x11, resolved.Accent.R);
     }
 
     [Fact]
@@ -90,5 +117,50 @@ public sealed class ThemeTests
         var resolved = ThemeService.Resolve(new AppSettings { ThemeId = "no-such-theme" });
         Assert.Equal(ThemeIds.System, resolved.Id);
         Assert.Equal(System.Windows.ThemeMode.System, resolved.Mode);
+        Assert.False(resolved.IsCustomPalette);
+    }
+
+    [Fact]
+    public void Resolve_ElectricOrange_IsLightExteriorWithVividOrangeCards()
+    {
+        var resolved = ThemeService.Resolve(new AppSettings { ThemeId = ThemeIds.ElectricOrange });
+        Assert.True(resolved.IsCustomPalette);
+        Assert.Equal(System.Windows.ThemeMode.Light, resolved.Mode);
+        Assert.True(ThemeService.RelativeLuminance(resolved.WindowBackground) > 0.7);
+        Assert.True(resolved.CardBackground.R > 200);
+        Assert.True(resolved.CardBackground.R > resolved.CardBackground.G);
+        Assert.True(resolved.CardBackground.R > resolved.CardBackground.B);
+        Assert.True(ThemeService.RelativeLuminance(resolved.TextPrimary) < 0.2);
+        Assert.NotEqual(default, resolved.RenewalChip);
+        Assert.True(ThemeService.IsDarkSurface(resolved.RenewalChip));
+    }
+
+    [Fact]
+    public void Resolve_ElectricBlue_HasDarkRenewalChip()
+    {
+        var resolved = ThemeService.Resolve(new AppSettings { ThemeId = ThemeIds.ElectricBlue });
+        Assert.NotEqual(default, resolved.RenewalChip);
+        Assert.True(ThemeService.IsDarkSurface(resolved.RenewalChip));
+    }
+
+    [Fact]
+    public void Resolve_CustomTheme_UsesRenewalChipHex()
+    {
+        var custom = new ColorTheme
+        {
+            Id = "renewal-test",
+            Name = "R",
+            AccentHex = "#112233",
+            IsDark = false,
+            RenewalChipHex = "#9A3412"
+        };
+        var resolved = ThemeService.Resolve(new AppSettings
+        {
+            ThemeId = custom.Id,
+            CustomThemes = [custom]
+        });
+        Assert.Equal(0x9A, resolved.RenewalChip.R);
+        Assert.Equal(0x34, resolved.RenewalChip.G);
+        Assert.Equal(0x12, resolved.RenewalChip.B);
     }
 }

@@ -10,7 +10,6 @@ public class SpendingAnalyticsTests
     [Fact]
     public void NextMonth_SeparatesAnnualFromMonthly_WithoutAveraging()
     {
-        var today = Day(2026, 3, 15);
         var nextMonthDue = Day(2026, 4, 10);
         var data = new AppData();
         data.Subscriptions.Add(new Subscription
@@ -56,13 +55,11 @@ public class SpendingAnalyticsTests
     {
         var today = Day(2026, 4, 15);
         var data = new AppData();
-        // Cancelada vigente: renovación detenida, fin en el futuro; cobros pasados en ene–mar
         data.Subscriptions.Add(new Subscription
         {
             ServiceName = "Stopped", Price = 30, Currency = "USD", Cycle = BillingCycle.Monthly,
             AnchorDate = Day(2026, 1, 1), NextDueDate = Day(2026, 5, 1), Renewal = RenewalMode.Stopped
         });
-        // Caducada: fin en febrero
         data.Subscriptions.Add(new Subscription
         {
             ServiceName = "Expired", Price = 10, Currency = "USD", Cycle = BillingCycle.Monthly,
@@ -70,29 +67,94 @@ public class SpendingAnalyticsTests
         });
 
         var stats = SpendingAnalytics.Build(data, today);
-        // Stopped: ene–abr (due < 1 may) = 4×30; Expired: ene (due < 1 feb) = 10
-        // Meses: ene=40, feb=30, mar=30, abr=30 → media = 130/4
         var avg = Assert.Single(stats.AveragePastMonth);
         Assert.Equal(32.5m, avg.Amount);
     }
 
     [Fact]
-    public void YearSplit_SeparatesPastAndFuture()
+    public void AveragePastMonth_ExcludesAnnualCharges_EvenInOtherCurrency()
+    {
+        var today = Day(2026, 12, 5);
+        var data = new AppData();
+        data.Subscriptions.Add(new Subscription
+        {
+            ServiceName = "Netflix", Price = 5, Currency = "USD", Cycle = BillingCycle.Monthly,
+            AnchorDate = Day(2026, 1, 1), NextDueDate = Day(2027, 1, 1), Renewal = RenewalMode.Automatic
+        });
+        // Anual en EUR: no debe aparecer como “promedio mensual” de 49.90 EUR.
+        data.Subscriptions.Add(new Subscription
+        {
+            ServiceName = "Amazon", Price = 49.90m, Currency = "EUR", Cycle = BillingCycle.Annual,
+            AnchorDate = Day(2026, 3, 18), NextDueDate = Day(2027, 3, 18), Renewal = RenewalMode.Automatic
+        });
+
+        var stats = SpendingAnalytics.Build(data, today);
+        var avg = Assert.Single(stats.AveragePastMonth);
+        Assert.Equal("USD", avg.Currency);
+        Assert.Equal(5m, avg.Amount);
+        Assert.DoesNotContain(stats.AveragePastMonth, t => t.Currency == "EUR");
+        Assert.Equal(49.90m, Assert.Single(stats.YearPastAnnual).Amount);
+    }
+
+    [Fact]
+    public void Build_SeparatesMonthlyAndAnnual_PreviousMonthAndUpcoming()
+    {
+        var today = Day(2026, 12, 5);
+        var data = new AppData();
+        // Mensual: cobro el 1 de cada mes
+        data.Subscriptions.Add(new Subscription
+        {
+            ServiceName = "Netflix", Price = 20, Currency = "USD", Cycle = BillingCycle.Monthly,
+            AnchorDate = Day(2026, 1, 1), NextDueDate = Day(2027, 1, 1), Renewal = RenewalMode.Automatic
+        });
+        // Anual cobrado en noviembre
+        data.Subscriptions.Add(new Subscription
+        {
+            ServiceName = "Adobe", Price = 120, Currency = "USD", Cycle = BillingCycle.Annual,
+            AnchorDate = Day(2025, 11, 10), NextDueDate = Day(2026, 11, 10), Renewal = RenewalMode.Automatic
+        });
+        // Anual futuro en marzo 2027 (sin cobro pasado este año)
+        data.Subscriptions.Add(new Subscription
+        {
+            ServiceName = "JetBrains", Price = 200, Currency = "USD", Cycle = BillingCycle.Annual,
+            AnchorDate = Day(2027, 3, 1), NextDueDate = Day(2027, 3, 1), Renewal = RenewalMode.Automatic
+        });
+
+        var stats = SpendingAnalytics.Build(data, today);
+
+        Assert.Equal(2026, stats.PreviousYear);
+        Assert.Equal(11, stats.PreviousMonth);
+        Assert.Equal(20m, Assert.Single(stats.PreviousMonthMonthly).Amount);
+        Assert.Equal(120m, Assert.Single(stats.PreviousMonthAnnual).Amount);
+        Assert.Equal(120m, Assert.Single(stats.YearPastAnnual).Amount);
+        // Próximo mes = enero 2027: solo el mensual de 20
+        Assert.Equal(20m, Assert.Single(stats.NextMonthMonthly).Amount);
+        // Adobe próximo cobro nov 2026 ya pasó (hoy 5 dic); JetBrains mar 2027 entra en los 12 meses
+        Assert.Contains(stats.UpcomingAnnualByMonth, b => b.Month == 3 && b.Year == 2027);
+        Assert.DoesNotContain(stats.UpcomingAnnualByMonth, b => b.Charges.Any(c => c.ServiceName == "Netflix"));
+    }
+
+    [Fact]
+    public void UpcomingAnnual_DoesNotDuplicateIntoMonthlyBuckets()
     {
         var today = Day(2026, 6, 15);
         var data = new AppData();
         data.Subscriptions.Add(new Subscription
         {
-            ServiceName = "M", Price = 10, Currency = "USD", Cycle = BillingCycle.Monthly,
+            ServiceName = "M", Price = 5, Currency = "USD", Cycle = BillingCycle.Monthly,
             AnchorDate = Day(2026, 1, 1), NextDueDate = Day(2026, 7, 1), Renewal = RenewalMode.Automatic
+        });
+        data.Subscriptions.Add(new Subscription
+        {
+            ServiceName = "Y", Price = 99, Currency = "USD", Cycle = BillingCycle.Annual,
+            AnchorDate = Day(2026, 8, 1), NextDueDate = Day(2026, 8, 1), Renewal = RenewalMode.Automatic
         });
 
         var stats = SpendingAnalytics.Build(data, today);
-        // Past: Jan–May (1,2,3,4,5) if from Jan 1 exclusive today → dues on 1st of each month: Jan..Jun 1?
-        // due Jan1,Feb1,Mar1,Apr1,May1,Jun1 — Jun1 < Jun15 so past includes Jun1 → 6×10=60
-        Assert.Equal(60m, Assert.Single(stats.YearPast).Amount);
-        // Future in 2026: Jul1..Dec1 = 6×10
-        Assert.Equal(60m, Assert.Single(stats.YearFuture).Amount);
-        Assert.Equal(60m, Assert.Single(stats.MonthlyCycleYearPast).Amount);
+        Assert.Empty(stats.PreviousMonthAnnual);
+        Assert.Equal(5m, Assert.Single(stats.NextMonthMonthly).Amount);
+        var aug = Assert.Single(stats.UpcomingAnnualByMonth);
+        Assert.Equal(8, aug.Month);
+        Assert.Equal(99m, Assert.Single(aug.Totals).Amount);
     }
 }

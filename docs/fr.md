@@ -28,7 +28,7 @@ Actions rapides :
 
 ### Statistiques
 
-Dépenses de l’année (passées / à venir), dépenses mensuelles séparément, moyenne mensuelle passée (inclut les abonnements arrêtés encore actifs ; exclut Lifetime) et détail des prélèvements du mois suivant.
+En haut : dépenses mensuelles (mois précédent nommé, mois suivant et moyenne). En bas : dépenses annuelles passées. À droite : paiements annuels à venir groupés par mois de prélèvement.
 
 ### Cartes
 
@@ -69,7 +69,7 @@ Le changement est immédiat et enregistré. Il met aussi à jour la zone de noti
 - **Abonné à** : nom du service (obligatoire).
 - **Souscrit via** : App Store, site, etc.
 - **Identifiant ou e-mail** : compte utilisé sur le service.
-- **Image** : facultative ; en la choisissant (ou **Ajuster la zone**) vous pouvez glisser et zoomer pour recadrer la zone visible (réduire le zoom montre plus de bords).
+- **Image** : facultative ; en la choisissant (ou **Ajuster la zone**) faites glisser pour choisir la zone du cadre et zoomez **50 %–250 %** (réduire diminue le sujet ; agrandir montre plus de détail).
 - **Sites web** : une ou plusieurs URL (avec libellé). Ouvrez-les depuis la liste via l’icône de lien.
 
 ### Forfait

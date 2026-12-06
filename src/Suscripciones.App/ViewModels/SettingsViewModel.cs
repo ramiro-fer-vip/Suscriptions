@@ -14,13 +14,13 @@ public sealed class ThemeOptionItem : ObservableObject
 {
     private bool _isSelected;
 
-    public ThemeOptionItem(string id, string nameKey, string accentHex, bool isCustom = false, string? customName = null)
+    public ThemeOptionItem(string id, string nameKey, string swatchHex, bool isCustom = false, string? customName = null)
     {
         Id = id;
         NameKey = nameKey;
         IsCustom = isCustom;
         CustomName = customName;
-        AccentBrush = BrushFrom(accentHex);
+        AccentBrush = BrushFrom(swatchHex);
     }
 
     public string Id { get; }
@@ -74,6 +74,11 @@ public sealed class SettingsViewModel : ObservableObject
     private ThemeOptionItem? _selectedThemeOption;
     private string _customName = "";
     private string _customAccentHex = "#0078D4";
+    private string _customWindowHex = "#202020";
+    private string _customLayerHex = "#2A2A2A";
+    private string _customCardHex = "#333333";
+    private string _customTextHex = "#F8FAFC";
+    private string _customRenewalHex = "#0F766E";
     private bool _customIsDark = true;
 
     public SettingsViewModel(AppSettings settings, Action onSaved, Action? onThemePreview = null)
@@ -103,8 +108,15 @@ public sealed class SettingsViewModel : ObservableObject
         });
         SelectThemeCommand = new RelayCommand(p => SelectTheme(p as ThemeOptionItem));
         AddCustomThemeCommand = new RelayCommand(AddCustomTheme);
+        CopyThemeCommand = new RelayCommand(CopySelectedTheme, () => SelectedThemeOption is not null);
+        SaveCustomThemeCommand = new RelayCommand(SaveCustomTheme, () => IsEditingCustom);
         DeleteCustomThemeCommand = new RelayCommand(DeleteCustomTheme, () => IsEditingCustom);
-        PickAccentCommand = new RelayCommand(PickAccent);
+        PickAccentCommand = new RelayCommand(() => PickColor(() => CustomAccentHex, v => CustomAccentHex = v));
+        PickWindowCommand = new RelayCommand(() => PickColor(() => CustomWindowHex, v => CustomWindowHex = v));
+        PickLayerCommand = new RelayCommand(() => PickColor(() => CustomLayerHex, v => CustomLayerHex = v));
+        PickCardCommand = new RelayCommand(() => PickColor(() => CustomCardHex, v => CustomCardHex = v));
+        PickTextCommand = new RelayCommand(() => PickColor(() => CustomTextHex, v => CustomTextHex = v));
+        PickRenewalCommand = new RelayCommand(() => PickColor(() => CustomRenewalHex, v => CustomRenewalHex = v));
         SaveCommand = new RelayCommand(Save);
     }
 
@@ -161,26 +173,44 @@ public sealed class SettingsViewModel : ObservableObject
     public string CustomAccentHex
     {
         get => _customAccentHex;
-        set
-        {
-            var normalized = ColorHex.Normalize(value, _customAccentHex);
-            if (!Set(ref _customAccentHex, normalized)) return;
-            Raise(nameof(CustomAccentBrush));
-            SyncCustomToSettings();
-            RebuildThemeOptions(keepSelection: true);
-            PreviewTheme();
-        }
+        set => SetCustomHex(ref _customAccentHex, value, nameof(CustomAccentHex), nameof(CustomAccentBrush), rebuildSwatch: true);
     }
+    public Brush CustomAccentBrush => BrushOf(CustomAccentHex);
 
-    public Brush CustomAccentBrush
+    public string CustomWindowHex
     {
-        get
-        {
-            if (!ColorHex.TryParse(CustomAccentHex, out var a, out var r, out var g, out var b))
-                return Brushes.DodgerBlue;
-            return new SolidColorBrush(Color.FromArgb(a, r, g, b));
-        }
+        get => _customWindowHex;
+        set => SetCustomHex(ref _customWindowHex, value, nameof(CustomWindowHex), nameof(CustomWindowBrush));
     }
+    public Brush CustomWindowBrush => BrushOf(CustomWindowHex);
+
+    public string CustomLayerHex
+    {
+        get => _customLayerHex;
+        set => SetCustomHex(ref _customLayerHex, value, nameof(CustomLayerHex), nameof(CustomLayerBrush));
+    }
+    public Brush CustomLayerBrush => BrushOf(CustomLayerHex);
+
+    public string CustomCardHex
+    {
+        get => _customCardHex;
+        set => SetCustomHex(ref _customCardHex, value, nameof(CustomCardHex), nameof(CustomCardBrush), rebuildSwatch: true);
+    }
+    public Brush CustomCardBrush => BrushOf(CustomCardHex);
+
+    public string CustomTextHex
+    {
+        get => _customTextHex;
+        set => SetCustomHex(ref _customTextHex, value, nameof(CustomTextHex), nameof(CustomTextBrush));
+    }
+    public Brush CustomTextBrush => BrushOf(CustomTextHex);
+
+    public string CustomRenewalHex
+    {
+        get => _customRenewalHex;
+        set => SetCustomHex(ref _customRenewalHex, value, nameof(CustomRenewalHex), nameof(CustomRenewalBrush));
+    }
+    public Brush CustomRenewalBrush => BrushOf(CustomRenewalHex);
 
     public bool CustomIsDark
     {
@@ -195,21 +225,18 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
-    /// <summary>Radio oscuro: solo reacciona a true (GroupName desmarca el otro).</summary>
     public bool CustomIsDarkRadio
     {
         get => CustomIsDark;
         set { if (value) CustomIsDark = true; }
     }
 
-    /// <summary>Radio claro: solo reacciona a true (GroupName desmarca el otro).</summary>
     public bool CustomIsLightRadio
     {
         get => !CustomIsDark;
         set { if (value) CustomIsDark = false; }
     }
 
-    /// <summary>Vuelve a calcular los textos dependientes del idioma.</summary>
     public void RefreshTexts()
     {
         Raise(nameof(DefaultAlertDaysText));
@@ -218,7 +245,6 @@ public sealed class SettingsViewModel : ObservableObject
         Status = "";
     }
 
-    /// <summary>Recarga los controles desde <see cref="AppSettings"/> (p. ej. tras importar un respaldo).</summary>
     public void Reload()
     {
         DefaultAlertDays = _settings.DefaultAlertDays;
@@ -257,9 +283,38 @@ public sealed class SettingsViewModel : ObservableObject
     public ICommand RestoreBrandsCommand { get; }
     public ICommand SelectThemeCommand { get; }
     public ICommand AddCustomThemeCommand { get; }
+    public ICommand CopyThemeCommand { get; }
+    public ICommand SaveCustomThemeCommand { get; }
     public ICommand DeleteCustomThemeCommand { get; }
     public ICommand PickAccentCommand { get; }
+    public ICommand PickWindowCommand { get; }
+    public ICommand PickLayerCommand { get; }
+    public ICommand PickCardCommand { get; }
+    public ICommand PickTextCommand { get; }
+    public ICommand PickRenewalCommand { get; }
     public ICommand SaveCommand { get; }
+
+    private void SetCustomHex(ref string field, string value, string hexProp, string brushProp, bool rebuildSwatch = false)
+    {
+        var normalized = ColorHex.Normalize(value, field);
+        if (!Set(ref field, normalized, hexProp)) return;
+        Raise(brushProp);
+        SyncCustomToSettings();
+        if (rebuildSwatch) RebuildThemeOptions(keepSelection: true);
+        PreviewTheme();
+    }
+
+    private static Brush BrushOf(string hex)
+    {
+        if (!ColorHex.TryParse(hex, out var a, out var r, out var g, out var b))
+            return Brushes.Gray;
+        return new SolidColorBrush(Color.FromArgb(a, r, g, b));
+    }
+
+    private static string SwatchOf(ColorTheme? preset) =>
+        !string.IsNullOrWhiteSpace(preset?.CardBackgroundHex)
+            ? preset!.CardBackgroundHex!
+            : preset?.AccentHex ?? "#808080";
 
     private void RebuildThemeOptions(bool keepSelection = false)
     {
@@ -271,19 +326,20 @@ public sealed class SettingsViewModel : ObservableObject
         ThemeOptions.Add(new ThemeOptionItem(ThemeIds.Dark, "Theme_Dark", "#202020"));
 
         ThemeOptions.Add(new ThemeOptionItem(ThemeIds.MidnightBlue, "Theme_MidnightBlue",
-            ThemeService.FindPreset(ThemeIds.MidnightBlue)!.AccentHex));
+            SwatchOf(ThemeService.FindPreset(ThemeIds.MidnightBlue))));
         ThemeOptions.Add(new ThemeOptionItem(ThemeIds.Emerald, "Theme_Emerald",
-            ThemeService.FindPreset(ThemeIds.Emerald)!.AccentHex));
+            SwatchOf(ThemeService.FindPreset(ThemeIds.Emerald))));
         ThemeOptions.Add(new ThemeOptionItem(ThemeIds.ElectricBlue, "Theme_ElectricBlue",
-            ThemeService.FindPreset(ThemeIds.ElectricBlue)!.AccentHex));
+            SwatchOf(ThemeService.FindPreset(ThemeIds.ElectricBlue))));
         ThemeOptions.Add(new ThemeOptionItem(ThemeIds.ElectricOrange, "Theme_ElectricOrange",
-            ThemeService.FindPreset(ThemeIds.ElectricOrange)!.AccentHex));
+            SwatchOf(ThemeService.FindPreset(ThemeIds.ElectricOrange))));
         ThemeOptions.Add(new ThemeOptionItem(ThemeIds.Amethyst, "Theme_Amethyst",
-            ThemeService.FindPreset(ThemeIds.Amethyst)!.AccentHex));
+            SwatchOf(ThemeService.FindPreset(ThemeIds.Amethyst))));
 
         foreach (var c in _settings.CustomThemes)
         {
-            ThemeOptions.Add(new ThemeOptionItem(c.Id, "Theme_Custom", c.AccentHex, isCustom: true, customName: c.Name));
+            var swatch = string.IsNullOrWhiteSpace(c.CardBackgroundHex) ? c.AccentHex : c.CardBackgroundHex!;
+            ThemeOptions.Add(new ThemeOptionItem(c.Id, "Theme_Custom", swatch, isCustom: true, customName: c.Name));
         }
 
         var match = ThemeOptions.FirstOrDefault(t => t.Id.Equals(selected, StringComparison.OrdinalIgnoreCase))
@@ -318,9 +374,24 @@ public sealed class SettingsViewModel : ObservableObject
         _customName = theme.Name;
         _customAccentHex = ColorHex.Normalize(theme.AccentHex);
         _customIsDark = theme.IsDark;
+        _customWindowHex = ColorHex.Normalize(theme.WindowBackgroundHex, theme.IsDark ? "#202020" : "#F3F3F3");
+        _customLayerHex = ColorHex.Normalize(theme.LayerBackgroundHex, theme.IsDark ? "#2A2A2A" : "#F7F7F7");
+        _customCardHex = ColorHex.Normalize(theme.CardBackgroundHex, theme.IsDark ? "#333333" : "#FFFFFF");
+        _customTextHex = ColorHex.Normalize(theme.TextPrimaryHex, theme.IsDark ? "#F8FAFC" : "#0F172A");
+        _customRenewalHex = ColorHex.Normalize(theme.RenewalChipHex, theme.IsDark ? "#059669" : "#0F766E");
         Raise(nameof(CustomName));
         Raise(nameof(CustomAccentHex));
         Raise(nameof(CustomAccentBrush));
+        Raise(nameof(CustomWindowHex));
+        Raise(nameof(CustomWindowBrush));
+        Raise(nameof(CustomLayerHex));
+        Raise(nameof(CustomLayerBrush));
+        Raise(nameof(CustomCardHex));
+        Raise(nameof(CustomCardBrush));
+        Raise(nameof(CustomTextHex));
+        Raise(nameof(CustomTextBrush));
+        Raise(nameof(CustomRenewalHex));
+        Raise(nameof(CustomRenewalBrush));
         Raise(nameof(CustomIsDark));
         Raise(nameof(CustomIsDarkRadio));
         Raise(nameof(CustomIsLightRadio));
@@ -336,6 +407,11 @@ public sealed class SettingsViewModel : ObservableObject
         theme.Name = CustomName.Trim();
         theme.AccentHex = ColorHex.Normalize(CustomAccentHex);
         theme.IsDark = CustomIsDark;
+        theme.WindowBackgroundHex = ColorHex.Normalize(CustomWindowHex);
+        theme.LayerBackgroundHex = ColorHex.Normalize(CustomLayerHex);
+        theme.CardBackgroundHex = ColorHex.Normalize(CustomCardHex);
+        theme.TextPrimaryHex = ColorHex.Normalize(CustomTextHex);
+        theme.RenewalChipHex = ColorHex.Normalize(CustomRenewalHex);
     }
 
     private void AddCustomTheme()
@@ -344,12 +420,101 @@ public sealed class SettingsViewModel : ObservableObject
         {
             Name = Loc.T("Theme_CustomDefaultName", _settings.CustomThemes.Count + 1),
             AccentHex = "#0078D4",
-            IsDark = true
+            IsDark = true,
+            WindowBackgroundHex = "#1E1E1E",
+            LayerBackgroundHex = "#252526",
+            CardBackgroundHex = "#2D2D30",
+            TextPrimaryHex = "#F3F3F3",
+            RenewalChipHex = "#059669"
         };
         _settings.CustomThemes.Add(theme);
         SelectedThemeId = theme.Id;
         RebuildThemeOptions();
         PreviewTheme();
+    }
+
+    private void CopySelectedTheme()
+    {
+        var source = CaptureSelectedDefinition();
+        if (source is null) return;
+
+        var copy = new ColorTheme
+        {
+            Name = Loc.T("Theme_CopyName", SelectedThemeOption!.DisplayName),
+            AccentHex = ColorHex.Normalize(source.AccentHex),
+            IsDark = source.IsDark,
+            WindowBackgroundHex = ColorHex.Normalize(source.WindowBackgroundHex, source.IsDark ? "#202020" : "#F3F3F3"),
+            LayerBackgroundHex = ColorHex.Normalize(source.LayerBackgroundHex, source.IsDark ? "#2A2A2A" : "#F7F7F7"),
+            CardBackgroundHex = ColorHex.Normalize(source.CardBackgroundHex, source.IsDark ? "#333333" : "#FFFFFF"),
+            TextPrimaryHex = ColorHex.Normalize(source.TextPrimaryHex, source.IsDark ? "#F8FAFC" : "#0F172A"),
+            RenewalChipHex = ColorHex.Normalize(source.RenewalChipHex, source.IsDark ? "#059669" : "#0F766E")
+        };
+        _settings.CustomThemes.Add(copy);
+        SelectedThemeId = copy.Id;
+        RebuildThemeOptions();
+        PreviewTheme();
+        StatusIsError = false;
+        Status = Loc.T("Theme_Copied");
+    }
+
+    private ColorTheme? CaptureSelectedDefinition()
+    {
+        if (SelectedThemeOption is null) return null;
+        if (SelectedThemeOption.IsCustom)
+        {
+            SyncCustomToSettings();
+            return _settings.CustomThemes.FirstOrDefault(t => t.Id == SelectedThemeOption.Id);
+        }
+
+        var preset = ThemeService.FindPreset(SelectedThemeOption.Id);
+        if (preset is not null) return preset;
+
+        // Sistema / Claro / Oscuro: plantilla razonable para empezar a editar.
+        return SelectedThemeOption.Id switch
+        {
+            ThemeIds.Light => new ColorTheme
+            {
+                Name = Loc.T("Theme_Light"),
+                IsDark = false,
+                AccentHex = "#0078D4",
+                WindowBackgroundHex = "#F3F3F3",
+                LayerBackgroundHex = "#F9F9F9",
+                CardBackgroundHex = "#FFFFFF",
+                TextPrimaryHex = "#0F172A",
+                RenewalChipHex = "#0F766E"
+            },
+            ThemeIds.Dark => new ColorTheme
+            {
+                Name = Loc.T("Theme_Dark"),
+                IsDark = true,
+                AccentHex = "#60CDFF",
+                WindowBackgroundHex = "#202020",
+                LayerBackgroundHex = "#2C2C2C",
+                CardBackgroundHex = "#2D2D30",
+                TextPrimaryHex = "#F3F3F3",
+                RenewalChipHex = "#059669"
+            },
+            _ => new ColorTheme
+            {
+                Name = Loc.T("Theme_System"),
+                IsDark = true,
+                AccentHex = "#0078D4",
+                WindowBackgroundHex = "#202020",
+                LayerBackgroundHex = "#2A2A2A",
+                CardBackgroundHex = "#333333",
+                TextPrimaryHex = "#F3F3F3",
+                RenewalChipHex = "#059669"
+            }
+        };
+    }
+
+    private void SaveCustomTheme()
+    {
+        if (!IsEditingCustom) return;
+        SyncCustomToSettings();
+        PreviewTheme();
+        StatusIsError = false;
+        Status = Loc.T("Theme_CustomSaved");
     }
 
     private void DeleteCustomTheme()
@@ -361,18 +526,18 @@ public sealed class SettingsViewModel : ObservableObject
         PreviewTheme();
     }
 
-    private void PickAccent()
+    private void PickColor(Func<string> get, Action<string> set)
     {
         using var dlg = new System.Windows.Forms.ColorDialog
         {
             FullOpen = true,
             AnyColor = true
         };
-        if (ColorHex.TryParse(CustomAccentHex, out _, out var r, out var g, out var b))
+        if (ColorHex.TryParse(get(), out byte _, out var r, out var g, out var b))
             dlg.Color = System.Drawing.Color.FromArgb(r, g, b);
 
         if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
-        CustomAccentHex = ColorHex.ToHex(dlg.Color.R, dlg.Color.G, dlg.Color.B);
+        set(ColorHex.ToHex(dlg.Color.R, dlg.Color.G, dlg.Color.B));
     }
 
     private void PreviewTheme()

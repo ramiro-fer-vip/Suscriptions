@@ -658,4 +658,51 @@ public sealed class MainViewModelTests : IDisposable
         vm.SearchText = "alp";
         Assert.Equal("Alpha", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
     }
+
+    [Fact]
+    public void SelectTheme_PersistsThemeIdWithoutSavingOtherSettingsForm()
+    {
+        var vm = Create();
+        var emerald = vm.Settings.ThemeOptions.First(t => t.Id == ThemeIds.Emerald);
+
+        vm.Settings.SelectThemeCommand.Execute(emerald);
+
+        Assert.Equal(ThemeIds.Emerald, vm.Data.Settings.ThemeId);
+        var reloaded = Create();
+        Assert.Equal(ThemeIds.Emerald, reloaded.Data.Settings.ThemeId);
+        Assert.Equal(ThemeIds.Emerald, reloaded.Settings.SelectedThemeId);
+    }
+
+    [Fact]
+    public void CopyTheme_CreatesEditableCustomFromPreset()
+    {
+        var vm = Create();
+        var electric = vm.Settings.ThemeOptions.First(t => t.Id == ThemeIds.ElectricBlue);
+        vm.Settings.SelectThemeCommand.Execute(electric);
+
+        Assert.Empty(vm.Data.Settings.CustomThemes);
+        vm.Settings.CopyThemeCommand.Execute(null);
+
+        var copy = Assert.Single(vm.Data.Settings.CustomThemes);
+        Assert.Equal(copy.Id, vm.Data.Settings.ThemeId);
+        Assert.True(vm.Settings.IsEditingCustom);
+        Assert.Equal("#0EA5E9", copy.CardBackgroundHex);
+        Assert.Equal("#0F766E", copy.RenewalChipHex);
+        Assert.False(copy.IsDark);
+    }
+
+    [Fact]
+    public void SaveCustomTheme_PersistsRenewalColor()
+    {
+        var vm = Create();
+        vm.Settings.AddCustomThemeCommand.Execute(null);
+        vm.Settings.CustomRenewalHex = "#9A3412";
+        vm.Settings.SaveCustomThemeCommand.Execute(null);
+
+        var saved = Assert.Single(vm.Data.Settings.CustomThemes);
+        Assert.Equal("#9A3412", saved.RenewalChipHex);
+
+        var reloaded = Create();
+        Assert.Equal("#9A3412", Assert.Single(reloaded.Data.Settings.CustomThemes).RenewalChipHex);
+    }
 }

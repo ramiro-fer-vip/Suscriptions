@@ -271,6 +271,10 @@ public sealed class DataStore
                 t.CardBackgroundHex = ColorHex.Normalize(t.CardBackgroundHex);
             if (!string.IsNullOrWhiteSpace(t.LayerBackgroundHex))
                 t.LayerBackgroundHex = ColorHex.Normalize(t.LayerBackgroundHex);
+            if (!string.IsNullOrWhiteSpace(t.TextPrimaryHex))
+                t.TextPrimaryHex = ColorHex.Normalize(t.TextPrimaryHex);
+            if (!string.IsNullOrWhiteSpace(t.RenewalChipHex))
+                t.RenewalChipHex = ColorHex.Normalize(t.RenewalChipHex);
         }
 
         foreach (var s in data.Subscriptions)

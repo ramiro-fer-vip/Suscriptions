@@ -235,15 +235,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool NoAttention => Attention.Count == 0;
 
     // --- Estadísticas ------------------------------------------------------------------------------
-    public string StatsYearPastText { get; private set; } = "—";
-    public string StatsYearFutureText { get; private set; } = "—";
-    public string StatsMonthlyPastText { get; private set; } = "—";
-    public string StatsMonthlyFutureText { get; private set; } = "—";
+    public string StatsPrevMonthMonthlyTitle { get; private set; } = "";
+    public string StatsPrevMonthMonthlyText { get; private set; } = "—";
+    public string StatsNextMonthMonthlyTitle { get; private set; } = "";
+    public string StatsNextMonthMonthlyText { get; private set; } = "—";
     public string StatsAveragePastText { get; private set; } = "—";
-    public string StatsNextMonthTitle { get; private set; } = "";
-    public string StatsNextMonthBreakdownText { get; private set; } = "—";
-    public string StatsNextMonthTotalText { get; private set; } = "—";
-    public ObservableCollection<StatsLineItem> StatsNextMonthLines { get; } = new();
+    public string StatsPrevMonthAnnualTitle { get; private set; } = "";
+    public string StatsPrevMonthAnnualText { get; private set; } = "—";
+    public bool StatsHasPrevMonthAnnual { get; private set; }
+    public string StatsYearPastAnnualText { get; private set; } = "—";
+    public bool StatsHasUpcomingAnnual { get; private set; }
+    public bool StatsNoUpcomingAnnual { get; private set; } = true;
+    public ObservableCollection<StatsMonthGroupItem> StatsUpcomingAnnualGroups { get; } = new();
 
     // --- Comandos ----------------------------------------------------------------------------------
     public ICommand AddSubscriptionCommand { get; }
@@ -372,7 +375,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     // --- Ajustes -----------------------------------------------------------------------------------
-    private void PreviewTheme() => SettingsApplied?.Invoke();
+    private void PreviewTheme()
+    {
+        // ThemeId / temas personalizados ya están en Data.Settings; persistir como el idioma.
+        SettingsApplied?.Invoke();
+        SaveData();
+    }
 
     private void OnSettingsSaved()
     {
@@ -469,7 +477,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         IsDark = t.IsDark,
         WindowBackgroundHex = t.WindowBackgroundHex,
         CardBackgroundHex = t.CardBackgroundHex,
-        LayerBackgroundHex = t.LayerBackgroundHex
+        LayerBackgroundHex = t.LayerBackgroundHex,
+        TextPrimaryHex = t.TextPrimaryHex,
+        RenewalChipHex = t.RenewalChipHex
     };
 
     // --- Persistencia y refresco -------------------------------------------------------------------
@@ -527,14 +537,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(ActiveCountText));
         Raise(nameof(NextDueText));
         Raise(nameof(NextDueDetail));
-        Raise(nameof(StatsYearPastText));
-        Raise(nameof(StatsYearFutureText));
-        Raise(nameof(StatsMonthlyPastText));
-        Raise(nameof(StatsMonthlyFutureText));
+        Raise(nameof(StatsPrevMonthMonthlyTitle));
+        Raise(nameof(StatsPrevMonthMonthlyText));
+        Raise(nameof(StatsNextMonthMonthlyTitle));
+        Raise(nameof(StatsNextMonthMonthlyText));
         Raise(nameof(StatsAveragePastText));
-        Raise(nameof(StatsNextMonthTitle));
-        Raise(nameof(StatsNextMonthBreakdownText));
-        Raise(nameof(StatsNextMonthTotalText));
+        Raise(nameof(StatsPrevMonthAnnualTitle));
+        Raise(nameof(StatsPrevMonthAnnualText));
+        Raise(nameof(StatsHasPrevMonthAnnual));
+        Raise(nameof(StatsYearPastAnnualText));
+        Raise(nameof(StatsHasUpcomingAnnual));
+        Raise(nameof(StatsNoUpcomingAnnual));
 
         StatusUpdated?.Invoke(BuildTrayStatus());
     }
@@ -649,29 +662,41 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         static string OrDash(IReadOnlyList<CurrencyTotal> totals) =>
             totals.Count == 0 ? "—" : SpendingAnalytics.FormatTotals(totals, Format.Money);
 
-        StatsYearPastText = OrDash(stats.YearPast);
-        StatsYearFutureText = OrDash(stats.YearFuture);
-        StatsMonthlyPastText = OrDash(stats.MonthlyCycleYearPast);
-        StatsMonthlyFutureText = OrDash(stats.MonthlyCycleYearFuture);
+        var prevName = new DateOnly(stats.PreviousYear, stats.PreviousMonth, 1)
+            .ToString("MMMM", Loc.Culture);
+        var nextName = new DateOnly(stats.NextMonth.Year, stats.NextMonth.Month, 1)
+            .ToString("MMMM yyyy", Loc.Culture);
+
+        StatsPrevMonthMonthlyTitle = Loc.T("Stats_MonthlyPrevTitle", prevName);
+        StatsPrevMonthMonthlyText = OrDash(stats.PreviousMonthMonthly);
+        StatsNextMonthMonthlyTitle = Loc.T("Stats_MonthlyNextTitle", nextName);
+        StatsNextMonthMonthlyText = OrDash(stats.NextMonthMonthly);
         StatsAveragePastText = OrDash(stats.AveragePastMonth);
 
-        var nm = stats.NextMonth;
-        StatsNextMonthTitle = Loc.T("Stats_NextMonthTitle",
-            new DateOnly(nm.Year, nm.Month, 1).ToString("MMMM yyyy", Loc.Culture));
-        StatsNextMonthBreakdownText = nm.ByCycle.Count == 0
-            ? Loc.T("Stats_NoCharges")
-            : SpendingAnalytics.FormatCycleBreakdown(nm.ByCycle, Format.Money);
-        StatsNextMonthTotalText = OrDash(nm.Totals);
+        StatsPrevMonthAnnualTitle = Loc.T("Stats_AnnualPrevTitle", prevName);
+        StatsPrevMonthAnnualText = OrDash(stats.PreviousMonthAnnual);
+        StatsHasPrevMonthAnnual = stats.PreviousMonthAnnual.Count > 0;
+        StatsYearPastAnnualText = OrDash(stats.YearPastAnnual);
 
-        StatsNextMonthLines.Clear();
-        foreach (var c in nm.Charges.OrderBy(x => x.Date).ThenBy(x => x.ServiceName))
+        StatsUpcomingAnnualGroups.Clear();
+        foreach (var bucket in stats.UpcomingAnnualByMonth)
         {
-            StatsNextMonthLines.Add(new StatsLineItem(
-                Format.Date(c.Date),
-                c.ServiceName,
-                c.CycleLabel,
-                Format.Money(c.Amount, c.Currency)));
+            var monthTitle = new DateOnly(bucket.Year, bucket.Month, 1)
+                .ToString("MMMM yyyy", Loc.Culture);
+            var lines = bucket.Charges
+                .Select(c => new StatsLineItem(
+                    Format.Date(c.Date),
+                    c.ServiceName,
+                    c.CycleLabel,
+                    Format.Money(c.Amount, c.Currency)))
+                .ToList();
+            StatsUpcomingAnnualGroups.Add(new StatsMonthGroupItem(
+                monthTitle,
+                OrDash(bucket.Totals),
+                lines));
         }
+        StatsHasUpcomingAnnual = StatsUpcomingAnnualGroups.Count > 0;
+        StatsNoUpcomingAnnual = !StatsHasUpcomingAnnual;
     }
 
     private void OpenLink(SubscriptionLink? link)

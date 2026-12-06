@@ -320,12 +320,18 @@ public sealed record AttentionItem(
     Guid? SubscriptionId,
     Guid? CardId);
 
-/// <summary>Línea de detalle en Estadísticas (cobro del próximo mes).</summary>
+/// <summary>Línea de detalle en Estadísticas.</summary>
 public sealed record StatsLineItem(
     string DateText,
     string ServiceName,
     string CycleText,
     string AmountText);
+
+/// <summary>Grupo de pagos anuales previstos en un mes.</summary>
+public sealed record StatsMonthGroupItem(
+    string MonthTitle,
+    string TotalsText,
+    IReadOnlyList<StatsLineItem> Lines);
 
 /// <summary>Opción del filtro de la lista; el texto cambia con el idioma sin cambiar de instancia.</summary>
 public sealed class FilterOption : ObservableObject

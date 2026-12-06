@@ -56,11 +56,10 @@
                         <WrapPanel>
                             <Border Style="{StaticResource RenewalChip}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,5,0"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <TextBlock Style="{StaticResource RenewalChipGlyph}">
                                         <TextBlock.Text>&#xE895;</TextBlock.Text>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding RenewalText}" Style="{StaticResource ChipText}" />
+                                    <TextBlock Text="{Binding RenewalText}" Style="{StaticResource RenewalChipText}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Chip}" Visibility="{Binding HasCard, Converter={StaticResource Vis}}">
@@ -300,7 +299,7 @@
                              IsChecked="{Binding IsSettingsPage, Mode=TwoWay}" />
             </StackPanel>
 
-            <TextBlock Grid.Row="2" Style="{StaticResource TertiaryText}" Margin="10,0,6,0"
+            <TextBlock Grid.Row="2" Style="{StaticResource PageSubtitle}" Margin="10,0,6,0"
                        Text="{loc:T Nav_BackgroundHint}" />
         </Grid>
 
@@ -393,14 +392,14 @@
 
                         <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
                                     Visibility="{Binding NoSubscriptions, Converter={StaticResource Vis}}">
-                            <TextBlock Style="{StaticResource Glyph}" FontSize="48"
-                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48" Opacity="0.45"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
                                 <TextBlock.Text>&#xE8F1;</TextBlock.Text>
                             </TextBlock>
                             <TextBlock Text="{loc:T Empty_SubsTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
                                        HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <TextBlock Text="{loc:T Empty_SubsText}"
-                                       Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" />
+                                       Style="{StaticResource PageSubtitle}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -415,7 +414,7 @@
                 <Grid Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="{loc:T Nav_Cards}" Style="{StaticResource PageTitle}" />
-                        <TextBlock Style="{StaticResource SecondaryText}" Margin="0,4,0,0"
+                        <TextBlock Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"
                                    Text="{loc:T Cards_Subtitle}" />
                     </StackPanel>
                     <Button HorizontalAlignment="Right" VerticalAlignment="Top" Padding="16,8" Command="{Binding AddCardCommand}" AutomationProperties.Name="{loc:T Cards_Add}"
@@ -433,14 +432,14 @@
                         <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource CardTemplate}" />
                         <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
                                     Visibility="{Binding NoCards, Converter={StaticResource Vis}}">
-                            <TextBlock Style="{StaticResource Glyph}" FontSize="48"
-                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48" Opacity="0.45"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
                                 <TextBlock.Text>&#xE8C7;</TextBlock.Text>
                             </TextBlock>
                             <TextBlock Text="{loc:T Empty_CardsTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
                                        HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <TextBlock Text="{loc:T Empty_CardsText}"
-                                       Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" />
+                                       Style="{StaticResource PageSubtitle}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -478,7 +477,7 @@
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding Upcoming}" ItemTemplate="{StaticResource UpcomingTemplate}" />
-                                <TextBlock Text="{loc:T Alerts_NoUpcoming}" Style="{StaticResource SecondaryText}"
+                                <TextBlock Text="{loc:T Alerts_NoUpcoming}" Style="{StaticResource PageSubtitle}"
                                            Visibility="{Binding HasUpcoming, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                             </StackPanel>
                         </ScrollViewer>
@@ -497,7 +496,7 @@
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding AlertLog}" ItemTemplate="{StaticResource LogTemplate}" />
-                                <TextBlock Text="{loc:T Alerts_NoHistory}" Style="{StaticResource SecondaryText}"
+                                <TextBlock Text="{loc:T Alerts_NoHistory}" Style="{StaticResource PageSubtitle}"
                                            Visibility="{Binding HasLog, Converter={StaticResource Vis}, ConverterParameter=invert}" />
                             </StackPanel>
                         </ScrollViewer>
@@ -513,20 +512,20 @@
                 </Grid.RowDefinitions>
                 <StackPanel Margin="0,0,0,16">
                     <TextBlock Text="{loc:T Nav_Attention}" Style="{StaticResource PageTitle}" />
-                    <TextBlock Text="{loc:T Att_Subtitle}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                    <TextBlock Text="{loc:T Att_Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0" />
                 </StackPanel>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding Attention}" ItemTemplate="{StaticResource UpcomingTemplate}" />
                         <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
                                     Visibility="{Binding NoAttention, Converter={StaticResource Vis}}">
-                            <TextBlock Style="{StaticResource Glyph}" FontSize="48"
-                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48" Opacity="0.45"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
                                 <TextBlock.Text>&#xE7BA;</TextBlock.Text>
                             </TextBlock>
                             <TextBlock Text="{loc:T Att_EmptyTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
                                        HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <TextBlock Text="{loc:T Att_EmptyText}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Center" />
+                            <TextBlock Text="{loc:T Att_EmptyText}" Style="{StaticResource PageSubtitle}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -534,104 +533,108 @@
             <!-- ===== Estadísticas ===== -->
             <ScrollViewer Grid.Row="1" Margin="8,4,0,16" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0"
                           Visibility="{Binding IsStatsPage, Converter={StaticResource Vis}}">
-                <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                <StackPanel MaxWidth="1100" HorizontalAlignment="Left">
                     <TextBlock Text="{loc:T Nav_Stats}" Style="{StaticResource PageTitle}" Margin="0,0,0,4" />
-                    <TextBlock Text="{loc:T Stats_Subtitle}" Style="{StaticResource SecondaryText}" Margin="0,0,0,16" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:T Stats_Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,0,0,16" />
 
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                        <StackPanel>
-                            <TextBlock Text="{loc:T Stats_YearTitle}" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{loc:T Stats_YearHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,10" TextWrapping="Wrap" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Margin="0,0,8,0">
-                                    <TextBlock Text="{loc:T Stats_Past}" Style="{StaticResource SecondaryText}" />
-                                    <TextBlock Text="{Binding StatsYearPastText}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="320" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" MinWidth="280" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Izquierda: mensuales arriba, anuales pasados abajo -->
+                        <StackPanel Grid.Column="0">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:T Stats_MonthlySection}" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="{loc:T Stats_MonthlySectionHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,12" TextWrapping="Wrap" />
+
+                                    <TextBlock Text="{Binding StatsPrevMonthMonthlyTitle}" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{Binding StatsPrevMonthMonthlyText}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,12"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+
+                                    <TextBlock Text="{Binding StatsNextMonthMonthlyTitle}" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{Binding StatsNextMonthMonthlyText}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,12"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+
+                                    <TextBlock Text="{loc:T Stats_AverageTitle}" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{loc:T Stats_AverageHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding StatsAveragePastText}" FontSize="20" FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                    <TextBlock Text="{loc:T Stats_Future}" Style="{StaticResource SecondaryText}" />
-                                    <TextBlock Text="{Binding StatsYearFutureText}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:T Stats_AnnualPastSection}" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="{loc:T Stats_AnnualPastHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,12" TextWrapping="Wrap" />
+
+                                    <StackPanel Visibility="{Binding StatsHasPrevMonthAnnual, Converter={StaticResource Vis}}" Margin="0,0,0,12">
+                                        <TextBlock Text="{Binding StatsPrevMonthAnnualTitle}" Style="{StaticResource FieldLabel}" />
+                                        <TextBlock Text="{Binding StatsPrevMonthAnnualText}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="{loc:T Stats_AnnualYearPastTitle}" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{Binding StatsYearPastAnnualText}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0"
                                                Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
                                 </StackPanel>
-                            </Grid>
+                            </Border>
                         </StackPanel>
-                    </Border>
 
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                        <StackPanel>
-                            <TextBlock Text="{loc:T Stats_MonthlyTitle}" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{loc:T Stats_MonthlyHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,10" TextWrapping="Wrap" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Margin="0,0,8,0">
-                                    <TextBlock Text="{loc:T Stats_Past}" Style="{StaticResource SecondaryText}" />
-                                    <TextBlock Text="{Binding StatsMonthlyPastText}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"
-                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                    <TextBlock Text="{loc:T Stats_Future}" Style="{StaticResource SecondaryText}" />
-                                    <TextBlock Text="{Binding StatsMonthlyFutureText}" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"
-                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                        <!-- Derecha: pagos anuales a realizar por mes -->
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Margin="0,0,0,12" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{loc:T Stats_AnnualUpcomingTitle}" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{loc:T Stats_AnnualUpcomingHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,12" TextWrapping="Wrap" />
 
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                        <StackPanel>
-                            <TextBlock Text="{loc:T Stats_AverageTitle}" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{loc:T Stats_AverageHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,8" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding StatsAveragePastText}" FontSize="22" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
+                                <TextBlock Text="{loc:T Stats_NoCharges}" Style="{StaticResource SecondaryText}"
+                                           Visibility="{Binding StatsNoUpcomingAnnual, Converter={StaticResource Vis}}" />
 
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,24">
-                        <StackPanel>
-                            <TextBlock Text="{Binding StatsNextMonthTitle}" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{loc:T Stats_NextMonthHint}" Style="{StaticResource TertiaryText}" Margin="0,0,0,8" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding StatsNextMonthBreakdownText}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <TextBlock Text="{loc:T Stats_Total}" FontWeight="SemiBold" Margin="0,0,8,0"
-                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                <TextBlock Text="{Binding StatsNextMonthTotalText}" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <ItemsControl ItemsSource="{Binding StatsUpcomingAnnualGroups}"
+                                              Visibility="{Binding StatsHasUpcomingAnnual, Converter={StaticResource Vis}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,14">
+                                                <Grid Margin="0,0,0,6">
+                                                    <TextBlock Text="{Binding MonthTitle}" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding TotalsText}" HorizontalAlignment="Right" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                </Grid>
+                                                <ItemsControl ItemsSource="{Binding Lines}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,0,0,4">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="88" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" MinWidth="80" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Text="{Binding DateText}" Style="{StaticResource SecondaryText}" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding ServiceName}" TextTrimming="CharacterEllipsis"
+                                                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="8,0" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding AmountText}" FontWeight="SemiBold"
+                                                                           HorizontalAlignment="Right"
+                                                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                            <ItemsControl ItemsSource="{Binding StatsNextMonthLines}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="100" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" MinWidth="90" />
-                                                <ColumnDefinition Width="Auto" MinWidth="100" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding DateText}" Style="{StaticResource SecondaryText}" />
-                                            <TextBlock Grid.Column="1" Text="{Binding ServiceName}" TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="8,0" />
-                                            <TextBlock Grid.Column="2" Text="{Binding CycleText}" Style="{StaticResource TertiaryText}" Margin="8,0" />
-                                            <TextBlock Grid.Column="3" Text="{Binding AmountText}" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Right"
-                                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+                    </Grid>
                 </StackPanel>
             </ScrollViewer>
 
             <!-- ===== Configuración ===== -->
-            <ScrollViewer Grid.Row="1" Margin="8,4,0,16" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0"
+            <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" Margin="8,4,0,16" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0"
                           Visibility="{Binding IsSettingsPage, Converter={StaticResource Vis}}">
                 <StackPanel DataContext="{Binding Settings}" MaxWidth="760" HorizontalAlignment="Left">
                     <TextBlock Text="{loc:T Settings_Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
@@ -713,7 +716,8 @@
                                         <Button Style="{StaticResource ThemeSwatch}"
                                                 Command="{Binding DataContext.SelectThemeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
-                                                ToolTip="{Binding DisplayName}">
+                                                ToolTip="{Binding DisplayName}"
+                                                RequestBringIntoView="ThemeSwatch_RequestBringIntoView">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
@@ -737,6 +741,11 @@
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <Button Content="{loc:T Theme_AddCustom}" Padding="12,6" Margin="0,0,8,0"
                                         Command="{Binding AddCustomThemeCommand}" />
+                                <Button Content="{loc:T Theme_Copy}" Padding="12,6" Margin="0,0,8,0"
+                                        Command="{Binding CopyThemeCommand}" />
+                                <Button Content="{loc:T Theme_SaveCustom}" Padding="12,6" Margin="0,0,8,0"
+                                        Command="{Binding SaveCustomThemeCommand}"
+                                        Visibility="{Binding ShowCustomEditor, Converter={StaticResource Vis}}" />
                                 <Button Content="{loc:T Theme_DeleteCustom}" Padding="12,6"
                                         Command="{Binding DeleteCustomThemeCommand}"
                                         Visibility="{Binding ShowCustomEditor, Converter={StaticResource Vis}}" />
@@ -746,8 +755,54 @@
                                 <TextBlock Text="{loc:T Theme_Name}" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
                                 <TextBox Width="280" HorizontalAlignment="Left"
                                          Text="{Binding CustomName, UpdateSourceTrigger=PropertyChanged}" />
-                                <TextBlock Text="{loc:T Theme_Accent}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0" />
-                                <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:T Theme_PaletteHint}" Style="{StaticResource TertiaryText}" Margin="0,8,0,4" TextWrapping="Wrap" />
+
+                                <TextBlock Text="{loc:T Theme_Window}" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomWindowBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomWindowHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickWindowCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_Layer}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomLayerBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomLayerHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickLayerCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_Card}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomCardBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomCardHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickCardCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_Text}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomTextBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomTextHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickTextCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_Accent}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
                                             Background="{Binding CustomAccentBrush}"
                                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
@@ -756,7 +811,19 @@
                                     <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
                                             Command="{Binding PickAccentCommand}" />
                                 </StackPanel>
-                                <TextBlock Text="{loc:T Theme_Base}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4" />
+
+                                <TextBlock Text="{loc:T Theme_Renewal}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomRenewalBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomRenewalHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickRenewalCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_Base}" Style="{StaticResource FieldLabel}" Margin="0,6,0,4" />
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Content="{loc:T Theme_BaseDark}" GroupName="ThemeBase" Margin="0,0,16,0"
                                                  IsChecked="{Binding CustomIsDarkRadio, Mode=TwoWay}" />

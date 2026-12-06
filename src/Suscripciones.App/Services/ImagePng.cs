@@ -1,4 +1,7 @@
+using System;
 using System.IO;
+using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace Suscripciones.App.Services;
@@ -43,8 +46,44 @@ public static class ImagePng
         y = System.Math.Clamp(y, 0, source.PixelHeight - side);
 
         var cropped = new CroppedBitmap(source, new System.Windows.Int32Rect(x, y, side, side));
-        var scaled = new TransformedBitmap(cropped, new System.Windows.Media.ScaleTransform(
+        var scaled = new TransformedBitmap(cropped, new ScaleTransform(
             (double)outputSize / side, (double)outputSize / side));
+        scaled.Freeze();
+        return scaled;
+    }
+
+    /// <summary>
+    /// Compone el viewport (imagen posicionada/escalada + fondo transparente) y lo reescala
+    /// a <paramref name="outputSize"/>. Así el zoom &lt; 100 % reduce el tamaño aparente del sujeto.
+    /// </summary>
+    public static BitmapSource RenderViewport(
+        BitmapSource source,
+        double imageLeft,
+        double imageTop,
+        double displayWidth,
+        double displayHeight,
+        double viewport,
+        int outputSize = 256)
+    {
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, viewport, viewport));
+            dc.PushClip(new RectangleGeometry(new Rect(0, 0, viewport, viewport)));
+            dc.DrawImage(source, new Rect(imageLeft, imageTop, displayWidth, displayHeight));
+            dc.Pop();
+        }
+
+        var dpi = 96.0;
+        var pixel = Math.Max(1, (int)Math.Round(viewport));
+        var rtb = new RenderTargetBitmap(pixel, pixel, dpi, dpi, PixelFormats.Pbgra32);
+        rtb.Render(visual);
+        rtb.Freeze();
+
+        if (pixel == outputSize) return rtb;
+
+        var scaled = new TransformedBitmap(rtb, new ScaleTransform(
+            (double)outputSize / pixel, (double)outputSize / pixel));
         scaled.Freeze();
         return scaled;
     }

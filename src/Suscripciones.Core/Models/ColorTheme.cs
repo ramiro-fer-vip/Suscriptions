@@ -37,14 +37,20 @@ public sealed class ColorTheme
     /// <summary>true = base Fluent oscura; false = clara.</summary>
     public bool IsDark { get; set; } = true;
 
-    /// <summary>Fondo de ventana opcional (#RRGGBB).</summary>
+    /// <summary>Fondo exterior / ventana (#RRGGBB).</summary>
     public string? WindowBackgroundHex { get; set; }
 
-    /// <summary>Fondo de tarjeta / capa opcional (#RRGGBB).</summary>
+    /// <summary>Capa / navegación (#RRGGBB).</summary>
+    public string? LayerBackgroundHex { get; set; }
+
+    /// <summary>Fondo de tarjetas / centro (#RRGGBB).</summary>
     public string? CardBackgroundHex { get; set; }
 
-    /// <summary>Capa intermedia opcional (#RRGGBB).</summary>
-    public string? LayerBackgroundHex { get; set; }
+    /// <summary>Texto principal (#RRGGBB). Si falta, se elige por contraste con la tarjeta.</summary>
+    public string? TextPrimaryHex { get; set; }
+
+    /// <summary>Fondo de la etiqueta «Renovación automática» (#RRGGBB).</summary>
+    public string? RenewalChipHex { get; set; }
 }
 
 /// <summary>Utilidades para parsear colores hexadecimales sin depender de WPF.</summary>

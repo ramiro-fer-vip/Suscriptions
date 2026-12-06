@@ -28,7 +28,7 @@ Quick actions:
 
 ### Statistics
 
-Year spend (past / upcoming), monthly-cycle spend separately, past monthly average (includes stopped but still-active; excludes Lifetime), and next-month charge breakdown.
+Top: monthly spend (previous month by name, next month, and average). Bottom: past annual spend (previous month if any, plus year total). Right: upcoming annual payments grouped by charge month.
 
 ### Cards
 
@@ -69,7 +69,7 @@ The change is instant and saved. It also updates the tray, notifications, dialog
 - **Subscribed to**: service name (required).
 - **Subscribed through**: App Store, website, etc.
 - **Username or email**: account used on the service.
-- **Image**: optional; when choosing it (or **Adjust region**) you can drag and zoom to crop the visible area (zoom out shows more around the edges).
+- **Image**: optional; when choosing it (or **Adjust region**) drag to pick the frame region and zoom **50%–250%** (zoom out shrinks the subject; zoom in shows more detail).
 - **Websites**: one or more URLs (with a label). Open them from the main list with the link icon.
 
 ### Plan

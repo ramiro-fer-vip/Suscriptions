@@ -28,7 +28,7 @@ Schnellaktionen:
 
 ### Statistiken
 
-Jahresausgaben (bereits erfolgt / künftig), monatliche Zyklen getrennt, durchschnittliche Monatsausgaben in der Vergangenheit (inkl. gekündigter noch aktiver; ohne Lifetime) und Aufschlüsselung der Zahlungen im Folgemonat.
+Oben: monatliche Ausgaben (Vormonat mit Name, Folgemonat und Durchschnitt). Unten: vergangene Jahresausgaben. Rechts: anstehende Jahreszahlungen nach Abbuchungsmonat.
 
 ### Karten
 
@@ -69,7 +69,7 @@ Der Wechsel ist sofort wirksam und wird gespeichert. Er betrifft auch Infobereic
 - **Abonniert bei**: Dienstname (pflichtig).
 - **Abgeschlossen über**: App Store, Website usw.
 - **Benutzername oder E-Mail**: Konto beim Dienst.
-- **Bild**: optional; beim Auswählen (oder **Bereich anpassen**) können Sie ziehen und zoomen, um den sichtbaren Ausschnitt festzulegen (Herauszoomen zeigt mehr Rand).
+- **Bild**: optional; beim Auswählen (oder **Bereich anpassen**) ziehen Sie, um den Ausschnitt zu wählen, und zoomen **50 %–250 %** (Herauszoomen verkleinert das Motiv; Hereinzoomen zeigt mehr Detail).
 - **Websites**: eine oder mehrere URLs (mit Bezeichnung). Aus der Hauptliste per Link-Symbol öffnen.
 
 ### Tarif

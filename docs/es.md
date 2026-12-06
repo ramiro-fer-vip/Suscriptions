@@ -28,7 +28,7 @@ Acciones rápidas:
 
 ### Estadísticas
 
-Gastos del año (realizados / a futuro), gastos de ciclo mensual por separado, promedio mensual pasado (incluye canceladas vigentes; excluye Lifetime) y detalle de cobros del mes siguiente.
+Arriba: gastos mensuales (mes anterior con nombre, próximo mes y promedio). Abajo: gastos anuales pasados (mes anterior si hubo y total del año). A la derecha: pagos anuales a realizar agrupados por mes de cobro.
 
 ### Tarjetas
 
@@ -69,7 +69,7 @@ El cambio es inmediato y se guarda. También afecta a la bandeja, los avisos, lo
 - **Suscrito a**: nombre del servicio (obligatorio).
 - **Contratado a través de**: App Store, web, etc.
 - **Usuario o correo**: cuenta con la que entras en el servicio.
-- **Imagen**: opcional; al elegirla (o con **Ajustar región**) puedes arrastrar y hacer zoom para recortar el área visible (alejar muestra más bordes alrededor).
+- **Imagen**: opcional; al elegirla (o con **Ajustar región**) arrastras para elegir la zona del marco y usas zoom **50 %–250 %** (alejar reduce el tamaño del sujeto; acercar muestra más detalle).
 - **Sitios web**: una o varias URL (con etiqueta). Desde la lista principal las abres con el icono de enlace.
 
 ### Plan

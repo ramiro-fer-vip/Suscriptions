@@ -49,8 +49,16 @@
 
     <Style x:Key="FieldLabel" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <!-- Sobre fondo claro (ajustes); Secondary puede ser blanco en temas de superficie partida. -->
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Opacity" Value="0.72" />
         <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <Style x:Key="PageSubtitle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="Glyph" TargetType="TextBlock">
@@ -95,6 +103,10 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Por defecto (temas Sistema/Claro/Oscuro); los presets lo sobrescriben. -->
+    <SolidColorBrush x:Key="SuscripcionesRenewalChipTextBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="SuscripcionesRenewalStoppedChipTextBrush" Color="#0F172A" />
+
     <!-- Chip informativo -->
     <Style x:Key="Chip" TargetType="Border">
         <Setter Property="CornerRadius" Value="10" />
@@ -120,6 +132,26 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="RenewalChipText" TargetType="TextBlock" BasedOn="{StaticResource ChipText}">
+        <Setter Property="Foreground" Value="{DynamicResource SuscripcionesRenewalChipTextBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsAutomatic}" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource SuscripcionesRenewalStoppedChipTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="RenewalChipGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="Foreground" Value="{DynamicResource SuscripcionesRenewalChipTextBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsAutomatic}" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource SuscripcionesRenewalStoppedChipTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Botón de icono, discreto -->
