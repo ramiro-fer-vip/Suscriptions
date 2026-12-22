@@ -288,12 +288,13 @@ public sealed class SubscriptionEditorTests : IDisposable
     [Fact]
     public void Stopped_AndCard_AreSaved()
     {
-        var card = new PaymentCard { Brand = "Visa", Last4 = "1111" };
+        var card = new PaymentCard { Brand = "Visa", Last4 = "1111", Bank = "Banco X" };
         _data.Cards.Add(card);
 
         var vm = New();
         vm.ServiceName = "X";
         vm.IsStopped = true;
+        Assert.Equal("Visa •••• 1111 · Banco X", vm.CardOptions.First(c => c.Value == card.Id).Label);
         vm.Card = vm.CardOptions.First(c => c.Value == card.Id);
         vm.SaveCommand.Execute(null);
 
@@ -793,7 +794,7 @@ public sealed class MainViewModelTests : IDisposable
     public void Filter_ByCard()
     {
         var vm = Create();
-        var visa = new PaymentCard { Brand = "Visa", Last4 = "1111" };
+        var visa = new PaymentCard { Brand = "Visa", Last4 = "1111", Bank = "Banco X" };
         var master = new PaymentCard { Brand = "Mastercard", Last4 = "2222" };
         vm.Data.Cards.Add(visa);
         vm.Data.Cards.Add(master);
@@ -807,6 +808,7 @@ public sealed class MainViewModelTests : IDisposable
         vm.Data.Subscriptions.Add(c);
         vm.Refresh();
 
+        Assert.Equal("Visa •••• 1111 · Banco X", vm.CardFilterOptions.First(o => o.CardId == visa.Id).Label);
         vm.CardFilter = vm.CardFilterOptions.First(o => o.CardId == visa.Id);
         Assert.Equal("Alpha", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
 

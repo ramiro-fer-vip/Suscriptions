@@ -877,7 +877,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             var option = new CardFilterOption(CardFilterKind.Card, card.Id)
             {
-                Label = $"{card.Brand} •••• {card.Last4}"
+                Label = card.DisplayName
             };
             CardFilterOptions.Add(option);
             if (selectedKind == CardFilterKind.Card && selectedId == card.Id)
