@@ -1,6 +1,6 @@
 # Abonnements — Guide d’utilisation (Français)
 
-Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.6**.
+Application de bureau pour Windows 11 afin de suivre abonnements, dates de paiement ou de renouvellement, expiration des cartes et alertes. Version **1.0.7**.
 
 ## Présentation
 
