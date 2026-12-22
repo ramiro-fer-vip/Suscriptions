@@ -31,6 +31,7 @@ Requisitos: SDK de .NET 10 (o superior) en Windows 10/11.
 
 ```powershell
 dotnet run --project src/Suscripciones.App      # ejecutar
+dotnet build -c Release                         # compilar la app en Release (sin el proyecto ni las librerías de test)
 dotnet test                                     # pruebas (lógica de fechas, avisos, persistencia y ViewModels)
 
 # Publicar (requiere el runtime de escritorio de .NET 10 en el equipo destino)

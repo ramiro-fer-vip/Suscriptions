@@ -4,6 +4,9 @@
     <Project Path="src/Suscripciones.App/Suscripciones.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Suscripciones.Tests/Suscripciones.Tests.csproj" />
+    <Project Path="tests/Suscripciones.Tests/Suscripciones.Tests.csproj">
+      <!-- Release compila solo la app; las pruebas se ejecutan con dotnet test. -->
+      <Build Solution="Release|*" Project="false" />
+    </Project>
   </Folder>
 </Solution>
