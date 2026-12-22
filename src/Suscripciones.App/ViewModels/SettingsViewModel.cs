@@ -61,6 +61,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     private int _defaultAlertDays;
     private int _cardAlertDays;
+    private int _certificateAlertDays;
     private string _timeText;
     private string _currency;
     private bool _startWithWindows;
@@ -89,6 +90,7 @@ public sealed class SettingsViewModel : ObservableObject
 
         _defaultAlertDays = settings.DefaultAlertDays;
         _cardAlertDays = settings.CardAlertDays;
+        _certificateAlertDays = settings.CertificateAlertDays;
         _timeText = settings.DefaultAlertTime.ToString("HH:mm", CultureInfo.InvariantCulture);
         _currency = settings.DefaultCurrency;
         _startWithWindows = settings.StartWithWindows;
@@ -135,6 +137,12 @@ public sealed class SettingsViewModel : ObservableObject
     }
     public string DefaultAlertDaysText => Loc.T("Settings_DaysBeforeFmt", DefaultAlertDays);
     public string CardAlertDaysText => Loc.T("Settings_DaysBeforeFmt", CardAlertDays);
+    public int CertificateAlertDays
+    {
+        get => _certificateAlertDays;
+        set { if (Set(ref _certificateAlertDays, Math.Clamp(value, 0, 365))) Raise(nameof(CertificateAlertDaysText)); }
+    }
+    public string CertificateAlertDaysText => Loc.T("Settings_DaysBeforeFmt", CertificateAlertDays);
 
     public string SelectedThemeId
     {
@@ -241,6 +249,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         Raise(nameof(DefaultAlertDaysText));
         Raise(nameof(CardAlertDaysText));
+        Raise(nameof(CertificateAlertDaysText));
         foreach (var t in ThemeOptions) t.RefreshName();
         Status = "";
     }
@@ -249,6 +258,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         DefaultAlertDays = _settings.DefaultAlertDays;
         CardAlertDays = _settings.CardAlertDays;
+        CertificateAlertDays = _settings.CertificateAlertDays;
         TimeText = _settings.DefaultAlertTime.ToString("HH:mm", CultureInfo.InvariantCulture);
         Currency = _settings.DefaultCurrency;
         StartWithWindows = _settings.StartWithWindows;
@@ -574,6 +584,7 @@ public sealed class SettingsViewModel : ObservableObject
 
         _settings.DefaultAlertDays = DefaultAlertDays;
         _settings.CardAlertDays = CardAlertDays;
+        _settings.CertificateAlertDays = CertificateAlertDays;
         _settings.DefaultAlertTime = time;
         _settings.DefaultCurrency = string.IsNullOrWhiteSpace(Currency) ? "USD" : Currency.Trim().ToUpperInvariant();
         _settings.StartWithWindows = StartWithWindows;

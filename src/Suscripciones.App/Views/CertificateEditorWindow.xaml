@@ -1,0 +1,106 @@
+<Window x:Class="Suscripciones.App.Views.CertificateEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:Suscripciones.App.Localization"
+        Title="{Binding WindowTitle}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="560" Height="680" MinWidth="500" MinHeight="540"
+        ShowInTaskbar="False">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,12">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Cert_Section}" Style="{StaticResource SectionTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Width="124" Margin="0,0,20,0">
+                                <Grid HorizontalAlignment="Center">
+                                    <Border Style="{StaticResource ImageBox}" Width="96" Height="64" CornerRadius="10">
+                                        <TextBlock Text="{Binding Initial}" FontSize="28" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Visibility="{Binding HasImage, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                                    </Border>
+                                    <Border Style="{StaticResource ImageBox}" Width="96" Height="64" CornerRadius="10"
+                                            Visibility="{Binding HasImage, Converter={StaticResource Vis}}">
+                                        <Border.Background>
+                                            <ImageBrush ImageSource="{Binding ImagePreview}" Stretch="UniformToFill" />
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                                <Button Content="{loc:T Ed_PickImage}" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding PickImageCommand}" />
+                                <Button Content="{loc:T Ed_AdjustImage}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding AdjustImageCommand}"
+                                        Visibility="{Binding HasImage, Converter={StaticResource Vis}}" />
+                                <Button Content="{loc:T Ed_RemoveImage}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                        Command="{Binding RemoveImageCommand}"
+                                        Visibility="{Binding HasImage, Converter={StaticResource Vis}}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{loc:T Cert_Name}" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                                <TextBlock Text="{loc:T Cert_Issuer}" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Issuer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                                <TextBlock Text="{loc:T Cert_Expiry}" Style="{StaticResource FieldLabel}" />
+                                <DatePicker SelectedDate="{Binding ExpiryDate}" Width="200" HorizontalAlignment="Left" />
+
+                                <TextBlock Text="{loc:T Cert_Notes}" Style="{StaticResource FieldLabel}" Margin="0,12,0,0" />
+                                <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                         TextWrapping="Wrap" AcceptsReturn="True" MinHeight="56" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Cert_AlertSection}" Style="{StaticResource SectionTitle}" />
+                        <CheckBox Content="{loc:T Cert_AlertEnabled}" IsChecked="{Binding AlertEnabled}" Margin="0,0,0,10" />
+                        <StackPanel IsEnabled="{Binding AlertEnabled}">
+                            <TextBlock Text="{loc:T Cert_AlertDays}" Style="{StaticResource FieldLabel}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox Width="100" MaxLength="3" Text="{Binding AlertDaysText, UpdateSourceTrigger=PropertyChanged}"
+                                         PreviewTextInput="Digits_PreviewTextInput" />
+                                <TextBlock Style="{StaticResource TertiaryText}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                           Text="{Binding AlertHint}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="24,12" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                Background="{DynamicResource LayerFillColorDefaultBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Error}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"
+                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           Visibility="{Binding HasError, Converter={StaticResource Vis}}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="{loc:T Common_Cancel}" Padding="20,8" Margin="0,0,8,0" Command="{Binding CancelCommand}" IsCancel="True" />
+                    <Button Content="{loc:T Common_Save}" Padding="24,8" Command="{Binding SaveCommand}" IsDefault="True"
+                            Style="{DynamicResource AccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

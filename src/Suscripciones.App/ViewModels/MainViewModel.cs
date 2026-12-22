@@ -32,6 +32,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private int _pageIndex;
     private string _searchText = "";
     private FilterOption _filter;
+    private CardFilterOption _cardFilter = new(CardFilterKind.All);
 
     public MainViewModel(DataStore store, IDialogService dialogs)
     {
@@ -61,6 +62,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AddCardCommand = new RelayCommand(AddCard);
         EditCardCommand = new RelayCommand(p => EditCard(p as CardItemViewModel));
         DeleteCardCommand = new RelayCommand(p => DeleteCard(p as CardItemViewModel));
+        AddCertificateCommand = new RelayCommand(AddCertificate);
+        EditCertificateCommand = new RelayCommand(p => EditCertificate(p as CertificateItemViewModel));
+        DeleteCertificateCommand = new RelayCommand(p => DeleteCertificate(p as CertificateItemViewModel));
         CheckAlertsCommand = new RelayCommand(() => RunAlertCheck(force: true));
         ClearLogCommand = new RelayCommand(() =>
         {
@@ -97,6 +101,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<SubscriptionItemViewModel> Subscriptions { get; } = new();
     public ICollectionView SubscriptionsView { get; }
     public ObservableCollection<CardItemViewModel> Cards { get; } = new();
+    public ObservableCollection<CertificateItemViewModel> Certificates { get; } = new();
+    public ObservableCollection<CardFilterOption> CardFilterOptions { get; } = new();
     public ObservableCollection<UpcomingItem> Upcoming { get; } = new();
     public ObservableCollection<AlertLogItem> AlertLog { get; } = new();
     public ObservableCollection<AttentionItem> Attention { get; } = new();
@@ -193,6 +199,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!Set(ref _pageIndex, value)) return;
             Raise(nameof(IsSubscriptionsPage));
             Raise(nameof(IsCardsPage));
+            Raise(nameof(IsCertificatesPage));
             Raise(nameof(IsAlertsPage));
             Raise(nameof(IsAttentionPage));
             Raise(nameof(IsStatsPage));
@@ -201,10 +208,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
     public bool IsSubscriptionsPage { get => PageIndex == 0; set { if (value) PageIndex = 0; } }
     public bool IsCardsPage { get => PageIndex == 1; set { if (value) PageIndex = 1; } }
-    public bool IsAlertsPage { get => PageIndex == 2; set { if (value) PageIndex = 2; } }
-    public bool IsAttentionPage { get => PageIndex == 3; set { if (value) PageIndex = 3; } }
-    public bool IsStatsPage { get => PageIndex == 4; set { if (value) PageIndex = 4; } }
-    public bool IsSettingsPage { get => PageIndex == 5; set { if (value) PageIndex = 5; } }
+    public bool IsCertificatesPage { get => PageIndex == 2; set { if (value) PageIndex = 2; } }
+    public bool IsAlertsPage { get => PageIndex == 3; set { if (value) PageIndex = 3; } }
+    public bool IsAttentionPage { get => PageIndex == 4; set { if (value) PageIndex = 4; } }
+    public bool IsStatsPage { get => PageIndex == 5; set { if (value) PageIndex = 5; } }
+    public bool IsSettingsPage { get => PageIndex == 6; set { if (value) PageIndex = 6; } }
 
     // --- Filtros -----------------------------------------------------------------------------------
     public string SearchText
@@ -219,6 +227,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set { if (value is not null && Set(ref _filter, value)) SubscriptionsView.Refresh(); }
     }
 
+    public CardFilterOption CardFilter
+    {
+        get => _cardFilter;
+        set { if (value is not null && Set(ref _cardFilter, value)) SubscriptionsView.Refresh(); }
+    }
+
     // --- Resumen -----------------------------------------------------------------------------------
     public string MonthlyTotalText { get; private set; } = "—";
     public string MonthlyBreakdownText { get; private set; } = "";
@@ -229,6 +243,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool NoSubscriptions => Subscriptions.Count == 0;
     public bool HasCards => Cards.Count > 0;
     public bool NoCards => Cards.Count == 0;
+    public bool HasCertificates => Certificates.Count > 0;
+    public bool NoCertificates => Certificates.Count == 0;
     public bool HasUpcoming => Upcoming.Count > 0;
     public bool HasLog => AlertLog.Count > 0;
     public bool HasAttention => Attention.Count > 0;
@@ -256,6 +272,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand AddCardCommand { get; }
     public ICommand EditCardCommand { get; }
     public ICommand DeleteCardCommand { get; }
+    public ICommand AddCertificateCommand { get; }
+    public ICommand EditCertificateCommand { get; }
+    public ICommand DeleteCertificateCommand { get; }
     public ICommand CheckAlertsCommand { get; }
     public ICommand ClearLogCommand { get; }
     public ICommand OpenDataFolderCommand { get; }
@@ -366,6 +385,34 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AfterDataChanged();
     }
 
+    // --- Certificados ------------------------------------------------------------------------------
+    private void AddCertificate()
+    {
+        var created = _dialogs.EditCertificate(null);
+        if (created is null) return;
+        Data.Certificates.Add(created);
+        AfterDataChanged();
+    }
+
+    private void EditCertificate(CertificateItemViewModel? item)
+    {
+        if (item is null) return;
+        var edited = _dialogs.EditCertificate(item.Model);
+        if (edited is null) return;
+        var index = Data.Certificates.FindIndex(c => c.Id == item.Model.Id);
+        if (index >= 0) Data.Certificates[index] = edited;
+        AfterDataChanged();
+    }
+
+    private void DeleteCertificate(CertificateItemViewModel? item)
+    {
+        if (item is null) return;
+        if (!_dialogs.Confirm(Loc.T("Dlg_DeleteCertTitle"), Loc.T("Dlg_DeleteCertMsg", item.Title))) return;
+        Data.Certificates.RemoveAll(c => c.Id == item.Model.Id);
+        _store.DeleteImage(item.Model.ImageFile);
+        AfterDataChanged();
+    }
+
     private void RegisterBrand(string brand)
     {
         if (!Data.Settings.CardBrands.Contains(brand, StringComparer.OrdinalIgnoreCase))
@@ -451,6 +498,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         s.DefaultAlertDays = i.DefaultAlertDays;
         s.DefaultAlertTime = i.DefaultAlertTime;
         s.CardAlertDays = i.CardAlertDays;
+        s.CertificateAlertDays = i.CertificateAlertDays;
         s.DefaultCurrency = i.DefaultCurrency;
         s.Language = i.Language;
         s.StartWithWindows = i.StartWithWindows;
@@ -462,6 +510,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         Data.Cards.Clear();
         Data.Cards.AddRange(imported.Cards);
+        Data.Certificates.Clear();
+        Data.Certificates.AddRange(imported.Certificates);
         Data.Subscriptions.Clear();
         Data.Subscriptions.AddRange(imported.Subscriptions);
         Data.AlertLog.Clear();
@@ -516,6 +566,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Cards.Clear();
         foreach (var c in Data.Cards.OrderBy(c => c.ExpiryDate)) Cards.Add(new CardItemViewModel(c, Data, _store));
 
+        Certificates.Clear();
+        foreach (var c in Data.Certificates.OrderBy(c => c.ExpiryDate))
+            Certificates.Add(new CertificateItemViewModel(c, Data, _store));
+        RebuildCardFilters();
+
         AlertLog.Clear();
         foreach (var e in Data.AlertLog.Take(50)) AlertLog.Add(new AlertLogItem(e));
 
@@ -529,6 +584,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(NoSubscriptions));
         Raise(nameof(HasCards));
         Raise(nameof(NoCards));
+        Raise(nameof(HasCertificates));
+        Raise(nameof(NoCertificates));
         Raise(nameof(HasUpcoming));
         Raise(nameof(HasLog));
         Raise(nameof(HasAttention));
@@ -583,6 +640,32 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var threshold = c.AlertDaysBefore ?? Data.Settings.CardAlertDays;
             items.Add(new UpcomingItem(Loc.T("Up_CardTitle", $"{c.Brand} •••• {c.Last4}"), Loc.T("Up_CardDetail") + (string.IsNullOrWhiteSpace(c.Bank) ? "" : $" · {c.Bank}"),
                 Format.Date(c.ExpiryDate), DaysText(days), UrgencyFor(days, threshold), true, c.ExpiryDate));
+
+            if (c.EffectiveStartAlertDate is { } startAlert)
+            {
+                var startDays = startAlert.DayNumber - today.DayNumber;
+                if (startDays >= 0 && startDays <= 180)
+                {
+                    var message = string.IsNullOrWhiteSpace(c.StartAlertMessage)
+                        ? Loc.T("Up_CardStartDetail")
+                        : c.StartAlertMessage.Trim();
+                    items.Add(new UpcomingItem(
+                        Loc.T("Up_CardStartTitle", $"{c.Brand} •••• {c.Last4}"),
+                        message,
+                        Format.Date(startAlert), DaysText(startDays), UrgencyFor(startDays, 7), true, startAlert));
+                }
+            }
+        }
+
+        foreach (var cert in Data.Certificates)
+        {
+            var days = cert.ExpiryDate.DayNumber - today.DayNumber;
+            if (days < 0 || days > 180) continue;
+            var threshold = cert.AlertDaysBefore ?? Data.Settings.CertificateAlertDays;
+            items.Add(new UpcomingItem(
+                Loc.T("Up_CertTitle", cert.Name),
+                Loc.T("Up_CertDetail") + (string.IsNullOrWhiteSpace(cert.Issuer) ? "" : $" · {cert.Issuer}"),
+                Format.Date(cert.ExpiryDate), DaysText(days), UrgencyFor(days, threshold), false, cert.ExpiryDate));
         }
 
         foreach (var i in items.OrderBy(i => i.Date)) Upcoming.Add(i);
@@ -591,9 +674,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void BuildAttention(DateOnly today)
     {
         Attention.Clear();
-        foreach (var (sub, card, days) in AlertEngine.AttentionItems(Data, today))
+        foreach (var item in AlertEngine.AttentionItems(Data, today))
         {
-            if (sub is not null)
+            var days = item.Days;
+            if (item.Sub is { } sub)
             {
                 var plan = PriceSchedule.EffectivePlanName(sub, today);
                 var name = string.IsNullOrWhiteSpace(plan) ? sub.ServiceName : $"{sub.ServiceName} · {plan}";
@@ -607,13 +691,35 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 Attention.Add(new AttentionItem(name, detail, Format.Date(sub.NextDueDate), DaysText(days),
                     UrgencyFor(days, AlertEngine.AttentionDays), false, sub.Id, null));
             }
-            else if (card is not null)
+            else if (item.Certificate is { } cert)
             {
                 Attention.Add(new AttentionItem(
-                    Loc.T("Up_CardTitle", $"{card.Brand} •••• {card.Last4}"),
-                    Loc.T("Up_CardDetail") + (string.IsNullOrWhiteSpace(card.Bank) ? "" : $" · {card.Bank}"),
-                    Format.Date(card.ExpiryDate), DaysText(days),
-                    UrgencyFor(days, AlertEngine.AttentionDays), true, null, card.Id));
+                    Loc.T("Up_CertTitle", cert.Name),
+                    Loc.T("Up_CertDetail") + (string.IsNullOrWhiteSpace(cert.Issuer) ? "" : $" · {cert.Issuer}"),
+                    Format.Date(cert.ExpiryDate), DaysText(days),
+                    UrgencyFor(days, AlertEngine.AttentionDays), false, null, null, cert.Id));
+            }
+            else if (item.Card is { } card)
+            {
+                if (item.IsCardStart && card.EffectiveStartAlertDate is { } startAlert)
+                {
+                    var message = string.IsNullOrWhiteSpace(card.StartAlertMessage)
+                        ? Loc.T("Up_CardStartDetail")
+                        : card.StartAlertMessage.Trim();
+                    Attention.Add(new AttentionItem(
+                        Loc.T("Up_CardStartTitle", $"{card.Brand} •••• {card.Last4}"),
+                        message,
+                        Format.Date(startAlert), DaysText(days),
+                        UrgencyFor(days, AlertEngine.AttentionDays), true, null, card.Id));
+                }
+                else
+                {
+                    Attention.Add(new AttentionItem(
+                        Loc.T("Up_CardTitle", $"{card.Brand} •••• {card.Last4}"),
+                        Loc.T("Up_CardDetail") + (string.IsNullOrWhiteSpace(card.Bank) ? "" : $" · {card.Bank}"),
+                        Format.Date(card.ExpiryDate), DaysText(days),
+                        UrgencyFor(days, AlertEngine.AttentionDays), true, null, card.Id));
+                }
             }
         }
     }
@@ -737,7 +843,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (haystack.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) < 0) return false;
         }
 
-        return Filter.Value switch
+        var matchesKind = Filter.Value switch
         {
             SubscriptionFilter.Automatic => item.IsAutomatic && !item.IsExpired,
             SubscriptionFilter.Stopped => !item.IsAutomatic && !item.IsExpired,
@@ -745,5 +851,40 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             SubscriptionFilter.Expired => item.IsExpired,
             _ => true
         };
+        if (!matchesKind) return false;
+
+        return CardFilter.Kind switch
+        {
+            CardFilterKind.None => item.CardId is null,
+            CardFilterKind.Card => item.CardId == CardFilter.CardId,
+            _ => true
+        };
+    }
+
+    private void RebuildCardFilters()
+    {
+        var selectedKind = _cardFilter.Kind;
+        var selectedId = _cardFilter.CardId;
+
+        CardFilterOptions.Clear();
+        var all = new CardFilterOption(CardFilterKind.All) { Label = Loc.T("Filter_CardAll") };
+        var none = new CardFilterOption(CardFilterKind.None) { Label = Loc.T("Filter_CardNone") };
+        CardFilterOptions.Add(all);
+        CardFilterOptions.Add(none);
+
+        CardFilterOption? match = selectedKind == CardFilterKind.None ? none : all;
+        foreach (var card in Data.Cards.OrderBy(c => c.Brand).ThenBy(c => c.Last4))
+        {
+            var option = new CardFilterOption(CardFilterKind.Card, card.Id)
+            {
+                Label = $"{card.Brand} •••• {card.Last4}"
+            };
+            CardFilterOptions.Add(option);
+            if (selectedKind == CardFilterKind.Card && selectedId == card.Id)
+                match = option;
+        }
+
+        _cardFilter = match;
+        Raise(nameof(CardFilter));
     }
 }

@@ -16,7 +16,7 @@ La data che vedi nell’elenco **non è sempre una scadenza**:
 
 ### Abbonamenti
 
-Elenco principale con riepilogo (spesa del **mese successivo** separata per periodicità, attivi, prossimo pagamento), ricerca e filtri.
+Elenco principale con riepilogo (spesa del **mese successivo** separata per periodicità, attivi, prossimo pagamento), ricerca, filtri di stato e **filtro per carta**.
 
 Ogni riga mostra immagine o iniziale, piano, periodicità, rinnovo, carta, account, promozioni/vantaggi, prezzo del periodo corrente e giorni rimanenti.
 
@@ -32,11 +32,15 @@ In alto: spese mensili (mese precedente con nome, mese successivo e media). In b
 
 ### Carte
 
-Metodi di pagamento (Visa, Mastercard, Diners, American Express o altri circuiti che aggiungi), con immagine opzionale (ritagliabile come negli abbonamenti). Puoi collegarle agli abbonamenti e ricevere avvisi prima della scadenza.
+Metodi di pagamento (Visa, Mastercard, Diners, American Express o altri circuiti che aggiungi), con immagine opzionale (ritagliabile come negli abbonamenti). Puoi collegarle agli abbonamenti e ricevere avvisi prima della scadenza. Puoi anche indicare una **data di inizio**: l’avviso è 11 mesi dopo (modificabile) e può avere un messaggio facoltativo.
+
+### Certificati
+
+Data di scadenza, avviso (come gli abbonamenti) e immagine facoltativa.
 
 ### Avvisi
 
-- **Prossime scadenze**: pagamenti/rinnovi e scadenze carte nei prossimi mesi.
+- **Prossime scadenze**: pagamenti/rinnovi, scadenze carte, promemoria di inizio carta e scadenze certificati.
 - **Cronologia**: avvisi già mostrati.
 - **Controlla ora**: esegue subito il controllo.
 
@@ -44,8 +48,8 @@ Metodi di pagamento (Visa, Mastercard, Diners, American Express o altri circuiti
 
 Schermata separata per ciò che va controllato subito:
 
-- abbonamenti o carte **con avvisi attivi**, oppure
-- a **3 giorni o meno** dal prossimo pagamento o scadenza, **anche senza avvisi configurati**.
+- abbonamenti, carte o certificati **con avvisi attivi**, oppure
+- a **3 giorni o meno** dal prossimo pagamento, scadenza o promemoria di inizio carta, **anche senza avvisi configurati**.
 
 ### Impostazioni
 
@@ -116,7 +120,11 @@ Al termine torna la **tariffa/piano normali**. Elenco, tooltip, **Avvisi** e **A
 
 ## Carte
 
-Creazione/modifica: immagine opzionale, circuito, ultime 4 cifre, banca, credito/debito, mese/anno di scadenza e giorni di preavviso.
+Creazione/modifica: immagine opzionale, circuito, ultime 4 cifre, banca, credito/debito, mese/anno di scadenza, data di inizio con avviso a 11 mesi (messaggio facoltativo) e giorni di preavviso di scadenza.
+
+## Certificati
+
+Nome, emittente, data di scadenza, avviso e immagine facoltativa.
 
 ## In background
 

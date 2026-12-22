@@ -144,4 +144,67 @@ public class AlertEngineTests
     {
         Assert.Equal(D(2028, 2, 29), new PaymentCard { ExpiryMonth = 2, ExpiryYear = 2028 }.ExpiryDate);
     }
+
+    [Fact]
+    public void CardStartAlert_FiresOnAlertDate_WithCustomMessage()
+    {
+        var card = new PaymentCard
+        {
+            Brand = "Visa",
+            Last4 = "1111",
+            StartDate = D(2026, 1, 10),
+            StartAlertDate = D(2026, 12, 10),
+            StartAlertMessage = "Renovar la tarjeta"
+        };
+        var data = new AppData();
+        data.Cards.Add(card);
+
+        Assert.Empty(AlertEngine.Collect(data, new DateTime(2026, 12, 10, 8, 59, 0)));
+        var notice = Assert.Single(AlertEngine.Collect(data, new DateTime(2026, 12, 10, 9, 0, 0)));
+        Assert.Equal(AlertSource.Card, notice.Source);
+        Assert.Equal("Renovar la tarjeta", notice.Message);
+
+        AlertEngine.MarkFired(data, notice, new DateTime(2026, 12, 10, 9, 0, 0));
+        Assert.Empty(AlertEngine.Collect(data, new DateTime(2026, 12, 11, 9, 0, 0)));
+    }
+
+    [Fact]
+    public void CertificateExpiry_AlertsBeforeDate()
+    {
+        var cert = new Certificate
+        {
+            Name = "Firma",
+            ExpiryDate = D(2026, 12, 20),
+            AlertDaysBefore = 7
+        };
+        var data = new AppData();
+        data.Certificates.Add(cert);
+
+        Assert.Empty(AlertEngine.Collect(data, new DateTime(2026, 12, 13, 8, 59, 0)));
+        var notice = Assert.Single(AlertEngine.Collect(data, new DateTime(2026, 12, 13, 9, 0, 0)));
+        Assert.Equal(AlertSource.Certificate, notice.Source);
+        Assert.Contains("Firma", notice.Message);
+    }
+
+    [Fact]
+    public void Attention_IncludesCertificateAndCardStart()
+    {
+        var today = D(2026, 12, 21);
+        var data = new AppData();
+        data.Certificates.Add(new Certificate { Name = "Firma", ExpiryDate = today.AddDays(2), AlertEnabled = false });
+        data.Cards.Add(new PaymentCard
+        {
+            Brand = "Visa",
+            Last4 = "4242",
+            ExpiryMonth = 12,
+            ExpiryYear = 2028,
+            AlertEnabled = false,
+            StartDate = D(2026, 1, 22),
+            StartAlertDate = today.AddDays(1)
+        });
+
+        var items = AlertEngine.AttentionItems(data, today);
+        Assert.Contains(items, x => x.Certificate?.Name == "Firma");
+        Assert.Contains(items, x => x.IsCardStart && x.Card?.Last4 == "4242");
+    }
 }

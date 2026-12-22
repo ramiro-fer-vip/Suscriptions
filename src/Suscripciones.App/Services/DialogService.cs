@@ -62,6 +62,15 @@ public sealed class DialogService : IDialogService
         return window.ShowDialog() == true ? vm.Result : null;
     }
 
+    public Certificate? EditCertificate(Certificate? existing)
+    {
+        var data = _data ?? throw new InvalidOperationException("DialogService no está enlazado a los datos.");
+        var vm = new CertificateEditorViewModel(existing, data.Settings, _store, this);
+        var window = new CertificateEditorWindow(vm);
+        Place(window);
+        return window.ShowDialog() == true ? vm.Result : null;
+    }
+
     private static Window? ActiveWindow
     {
         get

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:Suscripciones.App.Localization"
         Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Assets/app.ico"
-        Width="520" Height="620" MinWidth="460" MinHeight="520"
+        Width="560" Height="740" MinWidth="500" MinHeight="560"
         ShowInTaskbar="False">
 
     <Grid>
@@ -75,6 +75,25 @@
                                            Text="{loc:T Card_ExpiryHint}" />
                             </StackPanel>
                         </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Card_StartSection}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{loc:T Card_StartDate}" Style="{StaticResource FieldLabel}" />
+                        <DatePicker SelectedDate="{Binding StartDate}" Width="200" HorizontalAlignment="Left" />
+                        <TextBlock Style="{StaticResource TertiaryText}" Margin="0,6,0,12"
+                                   Text="{loc:T Card_StartDateHint}" />
+                        <TextBlock Text="{loc:T Card_StartAlertDate}" Style="{StaticResource FieldLabel}" />
+                        <DatePicker SelectedDate="{Binding StartAlertDate}" Width="200" HorizontalAlignment="Left" />
+                        <TextBlock Style="{StaticResource TertiaryText}" Margin="0,6,0,12"
+                                   Text="{loc:T Card_StartAlertDateHint}" />
+                        <TextBlock Text="{loc:T Card_StartAlertMessage}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding StartAlertMessage, UpdateSourceTrigger=PropertyChanged}"
+                                 TextWrapping="Wrap" AcceptsReturn="True" MinHeight="56" />
+                        <TextBlock Style="{StaticResource TertiaryText}" Margin="0,6,0,0"
+                                   Text="{loc:T Card_StartAlertMessageHint}" />
                     </StackPanel>
                 </Border>
 

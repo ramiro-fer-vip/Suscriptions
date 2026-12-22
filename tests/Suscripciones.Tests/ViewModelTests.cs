@@ -9,12 +9,14 @@ internal sealed class FakeDialogs : IDialogService
 {
     public Func<Subscription?, Subscription?> OnEditSubscription { get; set; } = _ => null;
     public Func<PaymentCard?, PaymentCard?> OnEditCard { get; set; } = _ => null;
+    public Func<Certificate?, Certificate?> OnEditCertificate { get; set; } = _ => null;
     public bool ConfirmResult { get; set; } = true;
     public string? ImageToPick { get; set; }
     public List<string> Errors { get; } = new();
 
     public Subscription? EditSubscription(Subscription? existing) => OnEditSubscription(existing);
     public PaymentCard? EditCard(PaymentCard? existing) => OnEditCard(existing);
+    public Certificate? EditCertificate(Certificate? existing) => OnEditCertificate(existing);
     public bool Confirm(string title, string message) => ConfirmResult;
     public void ShowError(string title, string message) => Errors.Add(message);
     public void ShowInfo(string title, string message) { }
@@ -487,6 +489,22 @@ public sealed class CardEditorTests : IDisposable
     }
 
     [Fact]
+    public void StartDate_SetsAlertElevenMonthsLater()
+    {
+        var vm = New();
+        vm.Last4 = "4242";
+        vm.StartDate = new DateTime(2026, 1, 15);
+        Assert.Equal(new DateTime(2026, 12, 15), vm.StartAlertDate);
+
+        vm.StartAlertMessage = "Revisar cupo";
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(new DateOnly(2026, 1, 15), vm.Result!.StartDate);
+        Assert.Equal(new DateOnly(2026, 12, 15), vm.Result.StartAlertDate);
+        Assert.Equal("Revisar cupo", vm.Result.StartAlertMessage);
+    }
+
+    [Fact]
     public void PickImage_ImportsAndSavesOnCard()
     {
         var png = WriteTinyPng();
@@ -516,6 +534,51 @@ public sealed class CardEditorTests : IDisposable
         vm.OnWindowClosed();
 
         Assert.False(File.Exists(pending));
+    }
+
+    private string WriteTinyPng()
+    {
+        var bytes = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var path = Path.Combine(_dir, Guid.NewGuid().ToString("N") + ".png");
+        File.WriteAllBytes(path, bytes);
+        return path;
+    }
+}
+
+public sealed class CertificateEditorTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "susc-cert-" + Guid.NewGuid().ToString("N"));
+    private readonly DataStore _store;
+    private readonly FakeDialogs _dialogs = new();
+
+    public CertificateEditorTests() => _store = new DataStore(_dir);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    [Fact]
+    public void Save_RequiresNameAndExpiry_AndKeepsImage()
+    {
+        var vm = new CertificateEditorViewModel(null, new AppSettings(), _store, _dialogs);
+        vm.SaveCommand.Execute(null);
+        Assert.Null(vm.Result);
+
+        vm.Name = "Firma";
+        vm.Issuer = "ACME";
+        vm.ExpiryDate = new DateTime(2027, 6, 1);
+        vm.AlertDaysText = "14";
+        _dialogs.ImageToPick = WriteTinyPng();
+        vm.PickImageCommand.Execute(null);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal("Firma", vm.Result!.Name);
+        Assert.Equal("ACME", vm.Result.Issuer);
+        Assert.Equal(new DateOnly(2027, 6, 1), vm.Result.ExpiryDate);
+        Assert.Equal(14, vm.Result.AlertDaysBefore);
+        Assert.False(string.IsNullOrWhiteSpace(vm.Result.ImageFile));
+        Assert.NotNull(_store.GetImagePath(vm.Result.ImageFile));
     }
 
     private string WriteTinyPng()
@@ -664,6 +727,21 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void AddAndDeleteCertificate()
+    {
+        var vm = Create();
+        _dialogs.OnEditCertificate = _ => new Certificate { Name = "Firma", ExpiryDate = new DateOnly(2027, 1, 1) };
+
+        vm.AddCertificateCommand.Execute(null);
+        Assert.Equal("Firma", Assert.Single(vm.Data.Certificates).Name);
+        Assert.Single(vm.Certificates);
+
+        vm.DeleteCertificateCommand.Execute(Assert.Single(vm.Certificates));
+        Assert.Empty(vm.Data.Certificates);
+        Assert.Empty(vm.Certificates);
+    }
+
+    [Fact]
     public void Summary_NextMonth_SeparatesCycles_IgnoresStoppedAndDoesNotAverageAnnual()
     {
         var vm = Create();
@@ -709,6 +787,31 @@ public sealed class MainViewModelTests : IDisposable
         vm.Filter = vm.FilterOptions[0];
         vm.SearchText = "alp";
         Assert.Equal("Alpha", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
+    }
+
+    [Fact]
+    public void Filter_ByCard()
+    {
+        var vm = Create();
+        var visa = new PaymentCard { Brand = "Visa", Last4 = "1111" };
+        var master = new PaymentCard { Brand = "Mastercard", Last4 = "2222" };
+        vm.Data.Cards.Add(visa);
+        vm.Data.Cards.Add(master);
+        var a = Sub("Alpha", 10);
+        a.CardId = visa.Id;
+        var b = Sub("Beta", 10);
+        b.CardId = master.Id;
+        var c = Sub("Gamma", 10);
+        vm.Data.Subscriptions.Add(a);
+        vm.Data.Subscriptions.Add(b);
+        vm.Data.Subscriptions.Add(c);
+        vm.Refresh();
+
+        vm.CardFilter = vm.CardFilterOptions.First(o => o.CardId == visa.Id);
+        Assert.Equal("Alpha", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
+
+        vm.CardFilter = vm.CardFilterOptions.First(o => o.Kind == CardFilterKind.None);
+        Assert.Equal("Gamma", Assert.Single(vm.SubscriptionsView.Cast<SubscriptionItemViewModel>()).ServiceName);
     }
 
     [Fact]

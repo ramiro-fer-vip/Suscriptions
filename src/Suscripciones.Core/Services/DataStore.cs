@@ -214,6 +214,7 @@ public sealed class DataStore
     private static IEnumerable<string> ReferencedImages(AppData data) =>
         data.Subscriptions.Select(s => s.ImageFile)
             .Concat(data.Cards.Select(c => c.ImageFile))
+            .Concat((data.Certificates ?? []).Select(c => c.ImageFile))
             .Where(f => !string.IsNullOrWhiteSpace(f))
             .Select(f => Path.GetFileName(f)!)
             .Distinct(StringComparer.OrdinalIgnoreCase);
@@ -251,6 +252,7 @@ public sealed class DataStore
     {
         data.Settings ??= new AppSettings();
         data.Cards ??= new();
+        data.Certificates ??= new();
         data.Subscriptions ??= new();
         data.AlertLog ??= new();
 
@@ -258,6 +260,7 @@ public sealed class DataStore
             data.Settings.CardBrands = new List<string>(AppSettings.DefaultCardBrands);
         if (data.Settings.DefaultAlertDays < 0) data.Settings.DefaultAlertDays = 7;
         if (data.Settings.CardAlertDays < 0) data.Settings.CardAlertDays = 30;
+        if (data.Settings.CertificateAlertDays < 0) data.Settings.CertificateAlertDays = 30;
         data.Settings.CustomThemes ??= new();
         if (string.IsNullOrWhiteSpace(data.Settings.ThemeId))
             data.Settings.ThemeId = ThemeIds.System;
@@ -290,9 +293,23 @@ public sealed class DataStore
             else if (s.Kind != SubscriptionKind.Lifetime && !s.HasSchedule && s.NextDueDate != default)
                 s.HasSchedule = true;
         }
-        foreach (var c in data.Cards) c.FiredAlerts ??= new();
+        foreach (var c in data.Cards)
+        {
+            c.FiredAlerts ??= new();
+            c.StartAlertMessage ??= "";
+            if (c.StartDate is { } start && c.StartAlertDate is null)
+                c.StartAlertDate = start.AddMonths(PaymentCard.StartAlertMonths);
+        }
+        foreach (var cert in data.Certificates)
+        {
+            if (cert.Id == Guid.Empty) cert.Id = Guid.NewGuid();
+            cert.FiredAlerts ??= new();
+            cert.Name ??= "";
+            cert.Issuer ??= "";
+            cert.Notes ??= "";
+        }
 
-        if (data.Version < 3) data.Version = 3;
+        if (data.Version < 4) data.Version = 4;
         return data;
     }
 }

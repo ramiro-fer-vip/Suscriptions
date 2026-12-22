@@ -16,7 +16,7 @@ La date affichée dans la liste **n’est pas toujours une fin d’abonnement** 
 
 ### Abonnements
 
-Liste principale avec résumé (dépense du **mois suivant** séparée par périodicité, actifs, prochain paiement), recherche et filtres.
+Liste principale avec résumé (dépense du **mois suivant** séparée par périodicité, actifs, prochain paiement), recherche, filtres d’état et **filtre par carte**.
 
 Chaque ligne affiche image ou initiale, forfait, périodicité, renouvellement, carte, compte, promotions/avantages, prix de la période en cours et jours restants.
 
@@ -32,11 +32,15 @@ En haut : dépenses mensuelles (mois précédent nommé, mois suivant et moyenne
 
 ### Cartes
 
-Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajoutés), avec image optionnelle (recadrable comme pour les abonnements). Associez-les aux abonnements et recevez des alertes avant expiration.
+Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajoutés), avec image optionnelle (recadrable comme pour les abonnements). Associez-les aux abonnements et recevez des alertes avant expiration. Vous pouvez aussi indiquer une **date de début** : l’alerte est placée 11 mois plus tard (modifiable) et peut avoir un message facultatif.
+
+### Certificats
+
+Date d’expiration, alerte (comme les abonnements) et image facultative.
 
 ### Alertes
 
-- **Prochaines échéances** : paiements/renouvellements et expirations de cartes dans les mois à venir.
+- **Prochaines échéances** : paiements/renouvellements, expirations de cartes, rappels de début de carte et expirations de certificats.
 - **Historique** : alertes déjà affichées.
 - **Vérifier maintenant** : lance le contrôle immédiatement.
 
@@ -44,8 +48,8 @@ Moyens de paiement (Visa, Mastercard, Diners, American Express ou réseaux ajout
 
 Écran dédié à ce qu’il faut regarder tout de suite :
 
-- abonnements ou cartes **avec alertes actives**, ou
-- à **3 jours ou moins** du prochain paiement ou de l’expiration, **même sans alertes configurées**.
+- abonnements, cartes ou certificats **avec alertes actives**, ou
+- à **3 jours ou moins** du prochain paiement, de l’expiration ou du rappel de début de carte, **même sans alertes configurées**.
 
 ### Paramètres
 
@@ -116,7 +120,11 @@ Ensuite, le **tarif/forfait normal** revient. Liste, info-bulles, **Alertes** et
 
 ## Cartes
 
-Création/modification : image optionnelle, réseau, 4 derniers chiffres, banque, crédit/débit, mois/année d’expiration et jours de préavis.
+Création/modification : image optionnelle, réseau, 4 derniers chiffres, banque, crédit/débit, mois/année d’expiration, date de début avec alerte à 11 mois (message facultatif) et jours de préavis d’expiration.
+
+## Certificats
+
+Nom, émetteur, date d’expiration, alerte et image facultative.
 
 ## Arrière-plan
 

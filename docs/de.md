@@ -16,7 +16,7 @@ Das Datum in der Liste ist **nicht immer ein Enddatum**:
 
 ### Abonnements
 
-Hauptliste mit Übersicht (Kosten des **nächsten Monats** nach Abrechnungszeitraum getrennt, aktive Einträge, nächste Zahlung), Suche und Filtern.
+Hauptliste mit Übersicht (Kosten des **nächsten Monats** nach Abrechnungszeitraum getrennt, aktive Einträge, nächste Zahlung), Suche, Statusfiltern und **Filter nach Karte**.
 
 Jede Zeile zeigt Bild oder Initial, Tarif, Abrechnungszeitraum, Verlängerung, Karte, Konto, Aktionen/Leistungen, Preis der aktuellen Periode und verbleibende Tage.
 
@@ -32,11 +32,15 @@ Oben: monatliche Ausgaben (Vormonat mit Name, Folgemonat und Durchschnitt). Unte
 
 ### Karten
 
-Zahlungsmittel (Visa, Mastercard, Diners, American Express oder selbst hinzugefügte Marken), optional mit Bild (zuschneidbar wie bei Abonnements). Mit Abonnements verknüpfen und vor dem Ablauf benachrichtigen lassen.
+Zahlungsmittel (Visa, Mastercard, Diners, American Express oder selbst hinzugefügte Marken), optional mit Bild (zuschneidbar wie bei Abonnements). Mit Abonnements verknüpfen und vor dem Ablauf benachrichtigen lassen. Optional ein **Startdatum**: der Hinweis liegt 11 Monate später (änderbar) und kann einen eigenen Text haben.
+
+### Zertifikate
+
+Ablaufdatum, Hinweis (wie bei Abonnements) und optionales Bild.
 
 ### Benachrichtigungen
 
-- **Nächste Fälligkeiten**: Zahlungen/Verlängerungen und Kartenabläufe in den kommenden Monaten.
+- **Nächste Fälligkeiten**: Zahlungen/Verlängerungen, Kartenabläufe, Karten-Starthinweise und Zertifikatsabläufe.
 - **Verlauf**: bereits angezeigte Hinweise.
 - **Jetzt prüfen**: Prüfung sofort ausführen.
 
@@ -44,8 +48,8 @@ Zahlungsmittel (Visa, Mastercard, Diners, American Express oder selbst hinzugef�
 
 Eigener Bildschirm für das, was jetzt wichtig ist:
 
-- Abonnements oder Karten **mit aktiven Warnungen**, oder
-- innerhalb von **3 Tagen** bis zur nächsten Zahlung bzw. zum Ablauf, **auch ohne konfigurierte Warnungen**.
+- Abonnements, Karten oder Zertifikate **mit aktiven Warnungen**, oder
+- innerhalb von **3 Tagen** bis zur nächsten Zahlung, zum Ablauf oder zum Karten-Starthinweis, **auch ohne konfigurierte Warnungen**.
 
 ### Einstellungen
 
@@ -116,7 +120,11 @@ Danach gilt wieder der **normale Preis/Tarif**. Liste, Tooltips, **Hinweise** un
 
 ## Karten
 
-Anlegen/Bearbeiten: optionales Bild, Marke, letzte 4 Ziffern, Bank, Kredit/Debit, Ablaufmonat/-jahr und Vorlauf der Warnung.
+Anlegen/Bearbeiten: optionales Bild, Marke, letzte 4 Ziffern, Bank, Kredit/Debit, Ablaufmonat/-jahr, Startdatum mit Hinweis nach 11 Monaten (optionaler Text) und Vorlauf der Ablaufwarnung.
+
+## Zertifikate
+
+Name, Aussteller, Ablaufdatum, Hinweis und optionales Bild.
 
 ## Hintergrund
 

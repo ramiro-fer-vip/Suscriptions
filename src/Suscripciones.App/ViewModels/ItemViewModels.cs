@@ -98,6 +98,7 @@ public sealed class SubscriptionItemViewModel : ObservableObject
     public string ToggleRenewalTooltip => Loc.T(IsAutomatic ? "Tip_StopRenewal" : "Tip_ResumeRenewal");
     public string CardText { get; private set; } = "";
     public bool HasCard { get; private set; }
+    public Guid? CardId { get; private set; }
     public string AlertText { get; private set; } = "";
     public string BenefitsText { get; private set; } = "";
     public bool HasBenefits => BenefitChips.Count > 0;
@@ -218,6 +219,7 @@ public sealed class SubscriptionItemViewModel : ObservableObject
 
         var card = _data.Cards.FirstOrDefault(c => c.Id == Model.CardId);
         HasCard = card is not null;
+        CardId = Model.CardId;
         CardText = card is null ? "" : $"{card.Brand} •••• {card.Last4}" + (string.IsNullOrWhiteSpace(card.Bank) ? "" : $" · {card.Bank}");
 
         AlertText = AlertEngine.Describe(Model, _data.Settings);
@@ -276,6 +278,14 @@ public sealed class CardItemViewModel : ObservableObject
         AlertText = !model.AlertEnabled
             ? Loc.T("Card_AlertOff")
             : Loc.T("Card_AlertDaysFmt", alertDays);
+        if (model.StartDate is { } start)
+        {
+            var alert = model.EffectiveStartAlertDate;
+            var extra = Loc.T("Card_StartFmt", start.ToString("d", Loc.Culture));
+            if (alert is { } ad)
+                extra += " · " + Loc.T("Card_StartAlertFmt", ad.ToString("d", Loc.Culture));
+            AlertText += " · " + extra;
+        }
 
         Image = ImageLoader.Load(store.GetImagePath(model.ImageFile));
     }
@@ -293,7 +303,44 @@ public sealed class CardItemViewModel : ObservableObject
     public string AlertText { get; }
 }
 
-/// <summary>Fila de "próximos vencimientos" (suscripciones y tarjetas).</summary>
+/// <summary>Presentación de un certificado.</summary>
+public sealed class CertificateItemViewModel
+{
+    public CertificateItemViewModel(Certificate model, AppData data, DataStore store)
+    {
+        Model = model;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var days = model.ExpiryDate.DayNumber - today.DayNumber;
+        var alertDays = model.AlertDaysBefore ?? data.Settings.CertificateAlertDays;
+
+        Title = string.IsNullOrWhiteSpace(model.Name) ? Loc.T("Cert_Untitled") : model.Name;
+        Initial = string.IsNullOrWhiteSpace(model.Name) ? "?" : model.Name.Trim()[..1].ToUpperInvariant();
+        Subtitle = string.IsNullOrWhiteSpace(model.Issuer) ? Loc.T("Cert_NoIssuer") : model.Issuer;
+        ExpiryText = Loc.T("Cert_ExpiryFmt", model.ExpiryDate.ToString("d", Loc.Culture));
+        Urgency = days < 0 ? Urgency.Expired : days <= alertDays ? Urgency.Soon : Urgency.Normal;
+        StatusText = days < 0 ? Loc.T("Cert_StatusExpired")
+            : days == 0 ? Loc.T("Cert_StatusToday")
+            : days <= 60 ? Loc.T("Cert_StatusInDays", days)
+            : Loc.T("Cert_StatusValid");
+        AlertText = !model.AlertEnabled
+            ? Loc.T("Cert_AlertOff")
+            : Loc.T("Cert_AlertDaysFmt", alertDays);
+        Image = ImageLoader.Load(store.GetImagePath(model.ImageFile));
+    }
+
+    public Certificate Model { get; }
+    public string Title { get; }
+    public string Initial { get; }
+    public BitmapSource? Image { get; }
+    public bool HasImage => Image is not null;
+    public string Subtitle { get; }
+    public string ExpiryText { get; }
+    public string StatusText { get; }
+    public Urgency Urgency { get; }
+    public string AlertText { get; }
+}
+
+/// <summary>Fila de "próximos vencimientos" (suscripciones, tarjetas y certificados).</summary>
 public sealed record UpcomingItem(string Title, string Detail, string DateText, string DaysText, Urgency Urgency, bool IsCard, DateOnly Date);
 
 /// <summary>Entrada del historial de avisos.</summary>
@@ -322,7 +369,8 @@ public sealed record AttentionItem(
     Urgency Urgency,
     bool IsCard,
     Guid? SubscriptionId,
-    Guid? CardId);
+    Guid? CardId,
+    Guid? CertificateId = null);
 
 /// <summary>Línea de detalle en Estadísticas.</summary>
 public sealed record StatsLineItem(
@@ -338,6 +386,36 @@ public sealed record StatsMonthGroupItem(
     IReadOnlyList<StatsLineItem> Lines);
 
 /// <summary>Opción del filtro de la lista; el texto cambia con el idioma sin cambiar de instancia.</summary>
+public enum CardFilterKind
+{
+    All,
+    None,
+    Card
+}
+
+/// <summary>Filtro de suscripciones por tarjeta.</summary>
+public sealed class CardFilterOption : ObservableObject
+{
+    private string _label = "";
+
+    public CardFilterOption(CardFilterKind kind, Guid? cardId = null)
+    {
+        Kind = kind;
+        CardId = cardId;
+    }
+
+    public CardFilterKind Kind { get; }
+    public Guid? CardId { get; }
+
+    public string Label
+    {
+        get => _label;
+        set => Set(ref _label, value);
+    }
+
+    public override string ToString() => Label;
+}
+
 public sealed class FilterOption : ObservableObject
 {
     private string _label = "";

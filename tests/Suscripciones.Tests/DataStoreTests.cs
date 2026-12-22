@@ -59,6 +59,37 @@ public sealed class DataStoreTests : IDisposable
     }
 
     [Fact]
+    public void Load_FillsCardStartAlert_AndRoundTripsCertificate()
+    {
+        var store = new DataStore(_dir);
+        var data = store.Load();
+        data.Cards.Add(new PaymentCard
+        {
+            Brand = "Visa",
+            Last4 = "4242",
+            StartDate = new DateOnly(2026, 1, 15)
+        });
+        data.Certificates.Add(new Certificate
+        {
+            Name = "Firma",
+            Issuer = "ACME",
+            ExpiryDate = new DateOnly(2027, 6, 1),
+            ImageFile = "cert.png"
+        });
+        store.Save(data);
+
+        var loaded = new DataStore(_dir).Load();
+        var card = Assert.Single(loaded.Cards);
+        Assert.Equal(new DateOnly(2026, 1, 15), card.StartDate);
+        Assert.Equal(new DateOnly(2026, 12, 15), card.StartAlertDate);
+        var cert = Assert.Single(loaded.Certificates);
+        Assert.Equal("Firma", cert.Name);
+        Assert.Equal("ACME", cert.Issuer);
+        Assert.Equal(new DateOnly(2027, 6, 1), cert.ExpiryDate);
+        Assert.Equal("cert.png", cert.ImageFile);
+    }
+
+    [Fact]
     public void Load_CorruptFile_IsBackedUpAndDefaultsReturned()
     {
         var store = new DataStore(_dir);

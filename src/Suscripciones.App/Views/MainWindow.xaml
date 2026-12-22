@@ -229,6 +229,66 @@
             </Border>
         </DataTemplate>
 
+        <DataTemplate x:Key="CertificateTemplate">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" MinWidth="170" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                        <Border Style="{StaticResource ImageBox}" Width="56" Height="40" CornerRadius="6">
+                            <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                       Visibility="{Binding HasImage, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                        </Border>
+                        <Border Style="{StaticResource ImageBox}" Width="56" Height="40" CornerRadius="6"
+                                Visibility="{Binding HasImage, Converter={StaticResource Vis}}">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Image}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding AlertText}" Style="{StaticResource TertiaryText}" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <Border Style="{StaticResource UrgencyBadge}">
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource UrgencyBadgeText}" />
+                        </Border>
+                        <TextBlock Text="{Binding ExpiryText}" Style="{StaticResource SecondaryText}"
+                                   HorizontalAlignment="Right" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Action_Edit}" AutomationProperties.Name="{loc:T Action_Edit}"
+                                Command="{Binding DataContext.EditCertificateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE70F;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" ToolTip="{loc:T Action_Delete}" AutomationProperties.Name="{loc:T Action_Delete}"
+                                Command="{Binding DataContext.DeleteCertificateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="15">
+                                <TextBlock.Text>&#xE74D;</TextBlock.Text>
+                            </TextBlock>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <!-- Próximo vencimiento -->
         <DataTemplate x:Key="UpcomingTemplate">
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8" Padding="14,10">
@@ -298,6 +358,8 @@
                              IsChecked="{Binding IsSubscriptionsPage, Mode=TwoWay}" />
                 <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Cards}" Tag="&#xE8C7;"
                              IsChecked="{Binding IsCardsPage, Mode=TwoWay}" />
+                <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Certificates}" Tag="&#xE8D7;"
+                             IsChecked="{Binding IsCertificatesPage, Mode=TwoWay}" />
                 <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Alerts}" Tag="&#xEA8F;"
                              IsChecked="{Binding IsAlertsPage, Mode=TwoWay}" />
                 <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{loc:T Nav_Attention}" Tag="&#xE7BA;"
@@ -393,6 +455,8 @@
                     </Grid>
                     <ComboBox Width="220" Margin="12,0,0,0" ItemsSource="{Binding FilterOptions}" DisplayMemberPath="Label"
                               SelectedItem="{Binding Filter}" />
+                    <ComboBox Width="220" Margin="12,0,0,0" ItemsSource="{Binding CardFilterOptions}" DisplayMemberPath="Label"
+                              SelectedItem="{Binding CardFilter}" />
                 </StackPanel>
 
                 <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
@@ -448,6 +512,47 @@
                             <TextBlock Text="{loc:T Empty_CardsTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
                                        HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <TextBlock Text="{loc:T Empty_CardsText}"
+                                       Style="{StaticResource PageSubtitle}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ===== Certificados ===== -->
+            <Grid Grid.Row="1" Margin="8,4,0,16" Visibility="{Binding IsCertificatesPage, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Nav_Certificates}" Style="{StaticResource PageTitle}" />
+                        <TextBlock Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"
+                                   Text="{loc:T Certs_Subtitle}" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Padding="16,8" Command="{Binding AddCertificateCommand}"
+                            AutomationProperties.Name="{loc:T Certs_Add}"
+                            Style="{DynamicResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Margin="0,0,8,0">
+                                <TextBlock.Text>&#xE710;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Certs_Add}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Certificates}" ItemTemplate="{StaticResource CertificateTemplate}" />
+                        <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
+                                    Visibility="{Binding NoCertificates, Converter={StaticResource Vis}}">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="48" Opacity="0.45"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                                <TextBlock.Text>&#xE8D7;</TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Text="{loc:T Empty_CertsTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,4"
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{loc:T Empty_CertsText}"
                                        Style="{StaticResource PageSubtitle}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>
@@ -666,6 +771,23 @@
                                        Text="{loc:T Settings_LeadHint}" />
                             <TextBlock Text="{loc:T Settings_Time}" Style="{StaticResource FieldLabel}" />
                             <TextBox Width="120" HorizontalAlignment="Left" MaxLength="5" Text="{Binding TimeText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Settings_CertsSection}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{loc:T Settings_CertLead}" Style="{StaticResource FieldLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" MinWidth="170" />
+                                </Grid.ColumnDefinitions>
+                                <Slider Minimum="0" Maximum="120" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding CertificateAlertDays, Mode=TwoWay}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                                           Text="{Binding CertificateAlertDaysText}" />
+                            </Grid>
                         </StackPanel>
                     </Border>
 

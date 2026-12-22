@@ -32,6 +32,25 @@ public sealed class PaymentCard
     /// <summary>Nombre del archivo de imagen en la carpeta de la app (opcional).</summary>
     public string? ImageFile { get; set; }
 
+    /// <summary>Fecha de inicio / emisión de la tarjeta (opcional).</summary>
+    public DateOnly? StartDate { get; set; }
+
+    /// <summary>
+    /// Fecha de alerta asociada al inicio. Si hay fecha de inicio y no se indica otra,
+    /// se usa inicio + 11 meses.
+    /// </summary>
+    public DateOnly? StartAlertDate { get; set; }
+
+    /// <summary>Mensaje opcional del aviso de fecha de inicio.</summary>
+    public string StartAlertMessage { get; set; } = "";
+
+    /// <summary>Meses desde el inicio hasta la alerta automática.</summary>
+    public const int StartAlertMonths = 11;
+
+    /// <summary>Fecha de alerta efectiva: la indicada, o inicio + 11 meses.</summary>
+    public DateOnly? EffectiveStartAlertDate =>
+        StartAlertDate ?? StartDate?.AddMonths(StartAlertMonths);
+
     /// <summary>Una tarjeta caduca el último día del mes indicado.</summary>
     public DateOnly ExpiryDate
     {

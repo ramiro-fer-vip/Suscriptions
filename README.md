@@ -1,6 +1,6 @@
 ﻿# Suscripciones
 
-Aplicación de escritorio para **Windows 11** (WPF, **.NET 10**, tema Fluent nativo con modo claro/oscuro del sistema) para gestionar suscripciones, recibir avisos antes de cada vencimiento y vigilar la caducidad de las tarjetas.
+Aplicación de escritorio para **Windows 11** (WPF, **.NET 10**, tema Fluent nativo con modo claro/oscuro del sistema) para gestionar suscripciones, recibir avisos antes de cada vencimiento y vigilar la caducidad de tarjetas y certificados.
 
 ## Qué hace
 
@@ -11,14 +11,16 @@ Aplicación de escritorio para **Windows 11** (WPF, **.NET 10**, tema Fluent nat
 | **Cobro** | Precio y moneda; periodicidad semanal, quincenal, mensual, bimestral, trimestral, semestral, anual o **personalizada** (cada N días/semanas/meses/años); fecha de contratación y de vencimiento. |
 | **Fechas** | Los vencimientos se calculan siempre desde la fecha ancla: un cobro del día 31 cae el 28 en febrero y vuelve al 31 en marzo; un 29-feb anual cae el 28-feb en años no bisiestos. |
 | **Renovación / pago** | En renovación automática la fecha es de **próximo pago/renovación** (p. ej. el mes siguiente), no de caducidad. Con renovación detenida sí es fecha de fin. Lifetime no tiene calendario. |
-| **Tarjetas** | Marca (Visa, Mastercard, Diners y American Express por defecto; puedes añadir más), **últimos 4 dígitos**, banco, crédito/débito y caducidad. Nunca se guarda el número completo. |
+| **Tarjetas** | Marca (Visa, Mastercard, Diners y American Express por defecto; puedes añadir más), **últimos 4 dígitos**, banco, crédito/débito, caducidad e imagen. Fecha de inicio opcional, con alerta automática a **11 meses** (editable) y mensaje opcional. Nunca se guarda el número completo. En Suscripciones se puede **filtrar por tarjeta**. |
+| **Certificados** | Nombre, emisor, fecha de caducidad, aviso (como las suscripciones) e imagen opcional. |
 | **Avisos de suscripción** | Por defecto **7 días antes**. Por suscripción puedes elegir: valor por defecto, **uno o varios días antes** (p. ej. `7, 3, 1`, `0` = el mismo día) o **una fecha concreta** anterior al vencimiento; además hora propia y desactivarlos. |
-| **Avisos de tarjeta** | Aviso antes de que caduque (30 días por defecto, configurable por tarjeta), indicando qué suscripciones la usan. |
+| **Avisos de tarjeta** | Aviso antes de que caduque (30 días por defecto, configurable por tarjeta), indicando qué suscripciones la usan. También el aviso de la fecha de inicio. |
+| **Avisos de certificado** | Aviso antes de que caduque (30 días por defecto, configurable por certificado). |
 | **Segundo plano** | Icono en la bandeja de la barra de tareas (clic = abrir; menú: abrir, agregar suscripción, revisar avisos, salir). Al cerrar la ventana la app sigue viva. Opción de iniciar con Windows (`--background`, sin ventana). Una sola instancia: abrirla de nuevo muestra la ya existente. |
 | **Alertas** | Notificaciones de Windows (globo de la bandeja), comprobación cada 30 s y al reanudar tras suspender; panel con próximos vencimientos e historial de avisos. Un aviso no se repite dentro del mismo ciclo. |
 | **Tipos y promociones** | Paid, Free, Lifetime (pago único sin caducidad) o sin tipo definido. Promociones: **% descuento**, **tiempo gratis** (días/semanas/meses/años) o **mejora de plan** (Pro, Plus…). Al vencer vuelven la tarifa/plan normales; Atención lo indica. |
 | **Cuenta y sitios** | Usuario/correo del servicio y uno o varios sitios web (abrirlos desde la lista con un clic). |
-| **Atención** | Pantalla aparte con lo que tiene alertas o está a ≤3 días del próximo pago/caducidad, aunque no se hayan configurado avisos. |
+| **Atención** | Pantalla aparte con lo que tiene alertas o está a ≤3 días del próximo pago, caducidad o aviso de inicio de tarjeta, aunque no se hayan configurado avisos. |
 | **Cambio de pago** | Opción de avisar si cambia el monto o el método de pago (guarda la referencia de fecha/monto/tarjeta). |
 | **Idiomas** | Español, English, Italiano, Deutsch y Français. Al primer arranque se **detecta el idioma de Windows** (si no está soportado se usa inglés). Se cambia al instante, sin reiniciar, con la **bandera de la esquina superior derecha** (menú: Automático + 5 idiomas); la elección se guarda y también traduce el icono de la bandeja, los avisos, los diálogos y el formato de fechas y números. |
 | **Exportar / importar** | En Configuración → Datos: **ZIP** (datos + imágenes) o **JSON** (mismo formato que `data.json`). La importación reemplaza los datos actuales tras confirmar. |
@@ -50,8 +52,8 @@ Guías de funcionamiento para usuarios (una por idioma): carpeta [`docs/`](docs/
 
 Se guardan localmente en `%LocalAppData%\Suscripciones\`:
 
-- `data.json` — suscripciones, tarjetas, ajustes e historial de avisos (con copia `.bak` en cada guardado).
-- `images\` — imágenes de las suscripciones (se copian al elegirlas).
+- `data.json` — suscripciones, tarjetas, certificados, ajustes e historial de avisos (con copia `.bak` en cada guardado).
+- `images\` — imágenes de suscripciones, tarjetas y certificados (se copian al elegirlas).
 - `error.log` — solo si ocurre un error inesperado.
 
 Con la variable de entorno `SUSCRIPCIONES_DATA` puedes usar otra carpeta (p. ej. una sincronizada con OneDrive).

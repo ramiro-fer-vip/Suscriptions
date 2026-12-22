@@ -16,7 +16,7 @@ The date you see in the list is **not always an end date**:
 
 ### Subscriptions
 
-Main list with summary (**next month** spend split by billing cycle, active items, next payment), search, and filters.
+Main list with summary (**next month** spend split by billing cycle, active items, next payment), search, status filters, and a **filter by card**.
 
 Each row shows image or initial, plan, billing cycle, renewal, card, account, promotions/benefits, current-period price, and days left.
 
@@ -32,11 +32,15 @@ Top: monthly spend (previous month by name, next month, and average). Bottom: pa
 
 ### Cards
 
-Payment methods (Visa, Mastercard, Diners, American Express, or brands you add), with an optional image (croppable like subscriptions). Link them to subscriptions and get alerts before they expire.
+Payment methods (Visa, Mastercard, Diners, American Express, or brands you add), with an optional image (croppable like subscriptions). Link them to subscriptions and get alerts before they expire. You can also set a **start date**: the alert is placed 11 months later (editable) and can include an optional message.
+
+### Certificates
+
+Expiry date, alert (like subscriptions), and an optional image.
 
 ### Alerts
 
-- **Upcoming due dates**: payments/renewals and card expiries in the coming months.
+- **Upcoming due dates**: payments/renewals, card expiries, card start reminders, and certificate expiries.
 - **History**: alerts already shown.
 - **Check now**: runs a check immediately.
 
@@ -44,8 +48,8 @@ Payment methods (Visa, Mastercard, Diners, American Express, or brands you add),
 
 Separate screen for what needs a look now:
 
-- subscriptions or cards **with active alerts**, or
-- within **3 days** of the next payment or expiry, **even if no alerts were configured**.
+- subscriptions, cards, or certificates **with active alerts**, or
+- within **3 days** of the next payment, expiry, or card start reminder, **even if no alerts were configured**.
 
 ### Settings
 
@@ -116,7 +120,11 @@ When it ends, the **normal rate/plan** returns. List, tooltips, **Alerts**, and 
 
 ## Cards
 
-Create/edit: optional image, brand, last 4 digits, bank, credit/debit, expiry month/year, and alert lead days.
+Create/edit: optional image, brand, last 4 digits, bank, credit/debit, expiry month/year, start date with an 11-month alert (optional message), and expiry alert lead days.
+
+## Certificates
+
+Name, issuer, expiry date, alert, and optional image.
 
 ## Background
 

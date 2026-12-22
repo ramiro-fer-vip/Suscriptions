@@ -11,6 +11,9 @@ public interface IDialogService
     /// <summary>Muestra el editor de tarjeta. Devuelve null si se cancela.</summary>
     PaymentCard? EditCard(PaymentCard? existing);
 
+    /// <summary>Muestra el editor de certificado. Devuelve null si se cancela.</summary>
+    Certificate? EditCertificate(Certificate? existing);
+
     bool Confirm(string title, string message);
     void ShowError(string title, string message);
     void ShowInfo(string title, string message);

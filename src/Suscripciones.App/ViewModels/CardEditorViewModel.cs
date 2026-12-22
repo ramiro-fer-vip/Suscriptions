@@ -28,6 +28,9 @@ public sealed class CardEditorViewModel : ObservableObject
     private int _year;
     private bool _alertEnabled;
     private string _alertDaysText;
+    private DateTime? _startDate;
+    private DateTime? _startAlertDate;
+    private string _startAlertMessage;
     private string? _imageFile;
     private BitmapSource? _imagePreview;
     private string _error = "";
@@ -49,6 +52,9 @@ public sealed class CardEditorViewModel : ObservableObject
         _year = _original.ExpiryYear;
         _alertEnabled = _original.AlertEnabled;
         _alertDaysText = _original.AlertDaysBefore?.ToString(CultureInfo.InvariantCulture) ?? "";
+        _startDate = _original.StartDate?.ToDateTime(TimeOnly.MinValue);
+        _startAlertDate = (_original.StartAlertDate ?? _original.EffectiveStartAlertDate)?.ToDateTime(TimeOnly.MinValue);
+        _startAlertMessage = _original.StartAlertMessage ?? "";
         _imageFile = _original.ImageFile;
         _imagePreview = ImageLoader.Load(_store.GetImagePath(_imageFile), 200);
 
@@ -102,6 +108,25 @@ public sealed class CardEditorViewModel : ObservableObject
     public bool AlertEnabled { get => _alertEnabled; set => Set(ref _alertEnabled, value); }
     public string AlertDaysText { get => _alertDaysText; set => Set(ref _alertDaysText, value); }
     public string AlertHint => Loc.T("Card_AlertHint", _settings.CardAlertDays);
+
+    public DateTime? StartDate
+    {
+        get => _startDate;
+        set
+        {
+            if (!Set(ref _startDate, value)) return;
+            if (value is { } d)
+                StartAlertDate = d.AddMonths(PaymentCard.StartAlertMonths);
+        }
+    }
+
+    public DateTime? StartAlertDate
+    {
+        get => _startAlertDate;
+        set => Set(ref _startAlertDate, value);
+    }
+
+    public string StartAlertMessage { get => _startAlertMessage; set => Set(ref _startAlertMessage, value); }
 
     public BitmapSource? ImagePreview
     {
@@ -213,7 +238,13 @@ public sealed class CardEditorViewModel : ObservableObject
         }
 
         var card = _original;
+        DateOnly? start = StartDate is { } sd ? DateOnly.FromDateTime(sd) : null;
+        DateOnly? startAlert = StartAlertDate is { } ad ? DateOnly.FromDateTime(ad) : start?.AddMonths(PaymentCard.StartAlertMonths);
+        var startMessage = StartAlertMessage.Trim();
+
         var expiryChanged = card.ExpiryMonth != Month || card.ExpiryYear != Year || card.AlertDaysBefore != alertDays;
+        var startChanged = card.StartDate != start || card.StartAlertDate != startAlert ||
+                           !string.Equals(card.StartAlertMessage ?? "", startMessage, StringComparison.Ordinal);
 
         card.Brand = brand;
         card.Last4 = last4;
@@ -223,8 +254,11 @@ public sealed class CardEditorViewModel : ObservableObject
         card.ExpiryYear = Year;
         card.AlertEnabled = AlertEnabled;
         card.AlertDaysBefore = alertDays;
+        card.StartDate = start;
+        card.StartAlertDate = startAlert;
+        card.StartAlertMessage = startMessage;
         card.ImageFile = _imageFile;
-        if (expiryChanged) card.FiredAlerts.Clear();
+        if (expiryChanged || startChanged) card.FiredAlerts.Clear();
 
         if (_originalImage is not null && _originalImage != _imageFile)
             _store.DeleteImage(_originalImage);

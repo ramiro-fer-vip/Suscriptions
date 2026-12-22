@@ -7,8 +7,17 @@ namespace Suscripciones.Core.Services;
 public enum AlertSource
 {
     Subscription,
-    Card
+    Card,
+    Certificate
 }
+
+/// <summary>Candidato de la pantalla Atención.</summary>
+public sealed record AttentionCandidate(
+    Subscription? Sub,
+    PaymentCard? Card,
+    Certificate? Certificate,
+    int Days,
+    bool IsCardStart = false);
 
 /// <summary>Aviso listo para mostrarse al usuario.</summary>
 public sealed record AlertNotice(
@@ -114,18 +123,47 @@ public static class AlertEngine
 
         foreach (var c in data.Cards)
         {
-            if (!c.AlertEnabled) continue;
-            var expiry = c.ExpiryDate;
-            if (expiry < today) continue;
+            if (c.AlertEnabled)
+            {
+                var expiry = c.ExpiryDate;
+                if (expiry >= today)
+                {
+                    var offset = Math.Max(0, c.AlertDaysBefore ?? data.Settings.CardAlertDays);
+                    var key = $"card:{expiry:yyyyMM}:{offset}";
+                    if (!c.FiredAlerts.Contains(key))
+                    {
+                        var alertAt = expiry.AddDays(-offset).ToDateTime(data.Settings.DefaultAlertTime);
+                        if (now >= alertAt)
+                            notices.Add(BuildCardNotice(c, today, data, key));
+                    }
+                }
+            }
 
-            var offset = Math.Max(0, c.AlertDaysBefore ?? data.Settings.CardAlertDays);
-            var key = $"card:{expiry:yyyyMM}:{offset}";
-            if (c.FiredAlerts.Contains(key)) continue;
+            if (c.EffectiveStartAlertDate is { } startAlert)
+            {
+                var startKey = $"cardstart:{startAlert:yyyyMMdd}";
+                if (!c.FiredAlerts.Contains(startKey))
+                {
+                    var startAt = startAlert.ToDateTime(data.Settings.DefaultAlertTime);
+                    if (now >= startAt)
+                        notices.Add(BuildCardStartNotice(c, today, startAlert, startKey));
+                }
+            }
+        }
 
-            var alertAt = expiry.AddDays(-offset).ToDateTime(data.Settings.DefaultAlertTime);
+        foreach (var cert in data.Certificates)
+        {
+            if (!cert.AlertEnabled) continue;
+            if (cert.ExpiryDate < today) continue;
+
+            var offset = Math.Max(0, cert.AlertDaysBefore ?? data.Settings.CertificateAlertDays);
+            var key = $"cert:{cert.ExpiryDate:yyyyMMdd}:{offset}";
+            if (cert.FiredAlerts.Contains(key)) continue;
+
+            var alertAt = cert.ExpiryDate.AddDays(-offset).ToDateTime(data.Settings.DefaultAlertTime);
             if (now < alertAt) continue;
 
-            notices.Add(BuildCardNotice(c, today, data, key));
+            notices.Add(BuildCertificateNotice(cert, today, key));
         }
 
         return notices;
@@ -135,9 +173,9 @@ public static class AlertEngine
     /// Suscripciones/tarjetas para la pantalla Atención: con avisos activos o a ≤3 días del pago/caducidad,
     /// aunque no se hayan configurado alertas.
     /// </summary>
-    public static IReadOnlyList<(Subscription? Sub, PaymentCard? Card, int Days)> AttentionItems(AppData data, DateOnly today)
+    public static IReadOnlyList<AttentionCandidate> AttentionItems(AppData data, DateOnly today)
     {
-        var list = new List<(Subscription?, PaymentCard?, int)>();
+        var list = new List<AttentionCandidate>();
 
         foreach (var s in data.Subscriptions)
         {
@@ -150,18 +188,32 @@ public static class AlertEngine
             var promoEndingSoon = PriceSchedule.NextPromoEnd(s, today) is { } end
                                   && end.DayNumber - today.DayNumber <= AttentionDays;
             if (hasAlert || days <= AttentionDays || hasPromo || promoEndingSoon)
-                list.Add((s, null, days));
+                list.Add(new AttentionCandidate(s, null, null, days));
         }
 
         foreach (var c in data.Cards)
         {
             var days = c.ExpiryDate.DayNumber - today.DayNumber;
-            if (days < 0) continue;
-            if (c.AlertEnabled || days <= AttentionDays)
-                list.Add((null, c, days));
+            if (days >= 0 && (c.AlertEnabled || days <= AttentionDays))
+                list.Add(new AttentionCandidate(null, c, null, days));
+
+            if (c.EffectiveStartAlertDate is { } startAlert)
+            {
+                var startDays = startAlert.DayNumber - today.DayNumber;
+                if (startDays >= 0 && startDays <= AttentionDays)
+                    list.Add(new AttentionCandidate(null, c, null, startDays, IsCardStart: true));
+            }
         }
 
-        return list.OrderBy(x => x.Item3).ToList();
+        foreach (var cert in data.Certificates)
+        {
+            var days = cert.ExpiryDate.DayNumber - today.DayNumber;
+            if (days < 0) continue;
+            if (cert.AlertEnabled || days <= AttentionDays)
+                list.Add(new AttentionCandidate(null, null, cert, days));
+        }
+
+        return list.OrderBy(x => x.Days).ToList();
     }
 
     /// <summary>Registra que un aviso ya se mostró y lo añade al historial.</summary>
@@ -181,6 +233,9 @@ public static class AlertEngine
             case AlertSource.Card:
                 data.Cards.FirstOrDefault(c => c.Id == notice.OwnerId)?.FiredAlerts.AddRange(notice.Keys);
                 break;
+            case AlertSource.Certificate:
+                data.Certificates.FirstOrDefault(c => c.Id == notice.OwnerId)?.FiredAlerts.AddRange(notice.Keys);
+                break;
         }
 
         data.AlertLog.Insert(0, new AlertLogEntry
@@ -188,7 +243,8 @@ public static class AlertEngine
             Time = now,
             Title = notice.Title,
             Message = notice.Message,
-            IsCard = notice.Source == AlertSource.Card
+            IsCard = notice.Source == AlertSource.Card,
+            IsCertificate = notice.Source == AlertSource.Certificate
         });
         if (data.AlertLog.Count > 100) data.AlertLog.RemoveRange(100, data.AlertLog.Count - 100);
     }
@@ -343,6 +399,29 @@ public static class AlertEngine
         }
 
         return new AlertNotice(AlertSource.Card, c.Id, Loc.T("Notice_CardTitle"), message, new[] { key });
+    }
+
+    private static AlertNotice BuildCardStartNotice(PaymentCard c, DateOnly today, DateOnly alertDate, string key)
+    {
+        var days = alertDate.DayNumber - today.DayNumber;
+        var when = When(days, alertDate.ToString("d", Loc.Culture));
+        var cardText = $"{c.Brand} •••• {c.Last4}" + (string.IsNullOrWhiteSpace(c.Bank) ? "" : $" ({c.Bank})");
+        var message = string.IsNullOrWhiteSpace(c.StartAlertMessage)
+            ? Loc.T("Notice_CardStartMsg", cardText, when)
+            : c.StartAlertMessage.Trim();
+        return new AlertNotice(AlertSource.Card, c.Id, Loc.T("Notice_CardStartTitle"), message, new[] { key });
+    }
+
+    private static AlertNotice BuildCertificateNotice(Certificate cert, DateOnly today, string key)
+    {
+        var days = cert.ExpiryDate.DayNumber - today.DayNumber;
+        var when = When(days, cert.ExpiryDate.ToString("d", Loc.Culture));
+        var name = string.IsNullOrWhiteSpace(cert.Issuer) ? cert.Name : $"{cert.Name} ({cert.Issuer})";
+        return new AlertNotice(
+            AlertSource.Certificate, cert.Id,
+            Loc.T("Notice_CertTitle"),
+            Loc.T("Notice_CertMsg", name, when),
+            new[] { key });
     }
 
     public static string FormatMoney(decimal amount, string currency) =>

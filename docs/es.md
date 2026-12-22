@@ -16,7 +16,7 @@ La fecha que ves en la lista **no siempre es una caducidad**:
 
 ### Suscripciones
 
-Lista principal con resumen (gasto del **próximo mes** separado por periodicidad, vigentes, próximo pago), búsqueda y filtros.
+Lista principal con resumen (gasto del **próximo mes** separado por periodicidad, vigentes, próximo pago), búsqueda, filtros de estado y **filtro por tarjeta**.
 
 Cada fila muestra imagen o inicial, plan, periodicidad, renovación, tarjeta, cuenta, promociones/beneficios, precio del periodo actual y cuántos días faltan.
 
@@ -32,11 +32,15 @@ Arriba: gastos mensuales (mes anterior con nombre, próximo mes y promedio). Aba
 
 ### Tarjetas
 
-Registro de medios de pago (Visa, Mastercard, Diners, American Express u otras marcas que añadas), con imagen opcional (recortable como en suscripciones). Puedes asociarlas a suscripciones y recibir avisos antes de que caduquen.
+Registro de medios de pago (Visa, Mastercard, Diners, American Express u otras marcas que añadas), con imagen opcional (recortable como en suscripciones). Puedes asociarlas a suscripciones y recibir avisos antes de que caduquen. También puedes indicar una **fecha de inicio**: la alerta se coloca 11 meses después (editable) y admite un mensaje opcional.
+
+### Certificados
+
+Caducidad, aviso (como las suscripciones) e imagen opcional.
 
 ### Alertas
 
-- **Próximos vencimientos**: pagos/renovaciones y caducidades de tarjeta en los próximos meses.
+- **Próximos vencimientos**: pagos/renovaciones, caducidades de tarjeta, avisos de inicio de tarjeta y caducidades de certificado.
 - **Historial**: avisos ya mostrados.
 - **Revisar ahora**: fuerza la comprobación.
 
@@ -44,8 +48,8 @@ Registro de medios de pago (Visa, Mastercard, Diners, American Express u otras m
 
 Pantalla aparte con lo que conviene mirar ya:
 
-- suscripciones o tarjetas **con alertas activas**, o
-- a **3 días o menos** del próximo pago o caducidad, **aunque no tengan avisos configurados**.
+- suscripciones, tarjetas o certificados **con alertas activas**, o
+- a **3 días o menos** del próximo pago, caducidad o aviso de inicio de tarjeta, **aunque no tengan avisos configurados**.
 
 ### Configuración
 
@@ -116,7 +120,11 @@ Al terminar vuelve la **tarifa/plan normales**. Lista, tooltips, **Avisos** y **
 
 ## Tarjetas
 
-Alta/edición: imagen opcional, marca, últimos 4 dígitos, banco, crédito/débito, mes/año de caducidad y días de antelación del aviso.
+Alta/edición: imagen opcional, marca, últimos 4 dígitos, banco, crédito/débito, mes/año de caducidad, fecha de inicio con alerta a 11 meses (mensaje opcional) y días de antelación del aviso de caducidad.
+
+## Certificados
+
+Nombre, emisor, fecha de caducidad, aviso e imagen opcional.
 
 ## Segundo plano
 

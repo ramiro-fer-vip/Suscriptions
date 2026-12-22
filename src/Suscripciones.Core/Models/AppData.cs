@@ -11,6 +11,9 @@ public sealed class AppSettings
     /// <summary>Días de antelación por defecto para avisar de la caducidad de una tarjeta.</summary>
     public int CardAlertDays { get; set; } = 30;
 
+    /// <summary>Días de antelación por defecto para avisar de la caducidad de un certificado.</summary>
+    public int CertificateAlertDays { get; set; } = 30;
+
     public string DefaultCurrency { get; set; } = "USD";
 
     /// <summary>"auto" (idioma de Windows) o un código: es, en, it, de, fr.</summary>
@@ -44,14 +47,16 @@ public sealed class AlertLogEntry
     public string Title { get; set; } = "";
     public string Message { get; set; } = "";
     public bool IsCard { get; set; }
+    public bool IsCertificate { get; set; }
 }
 
 /// <summary>Raíz del archivo de datos.</summary>
 public sealed class AppData
 {
-    public int Version { get; set; } = 3;
+    public int Version { get; set; } = 4;
     public AppSettings Settings { get; set; } = new();
     public List<PaymentCard> Cards { get; set; } = new();
+    public List<Certificate> Certificates { get; set; } = new();
     public List<Subscription> Subscriptions { get; set; } = new();
     public List<AlertLogEntry> AlertLog { get; set; } = new();
 }
