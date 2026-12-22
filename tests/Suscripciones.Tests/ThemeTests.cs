@@ -50,6 +50,8 @@ public sealed class ThemeTests
             var resolved = ThemeService.Resolve(new AppSettings { ThemeId = id });
             Assert.Equal(id, resolved.Id);
             Assert.False(resolved.IsCustomPalette);
+            Assert.NotEqual(resolved.DaysBadge, resolved.DaysBadgeText);
+            Assert.NotEqual(resolved.CriticalBadge, resolved.CriticalBadgeText);
         }
     }
 
@@ -169,5 +171,43 @@ public sealed class ThemeTests
         Assert.Equal(0x9A, resolved.RenewalChip.R);
         Assert.Equal(0x34, resolved.RenewalChip.G);
         Assert.Equal(0x12, resolved.RenewalChip.B);
+    }
+
+    [Theory]
+    [InlineData(ThemeIds.MidnightBlue)]
+    [InlineData(ThemeIds.Emerald)]
+    [InlineData(ThemeIds.ElectricBlue)]
+    [InlineData(ThemeIds.ElectricOrange)]
+    [InlineData(ThemeIds.Amethyst)]
+    public void Resolve_Preset_DaysBadgeTextContrastsWithBackground(string themeId)
+    {
+        var resolved = ThemeService.Resolve(new AppSettings { ThemeId = themeId });
+        Assert.NotEqual(resolved.DaysBadge, resolved.DaysBadgeText);
+        Assert.NotEqual(resolved.CriticalBadge, resolved.CriticalBadgeText);
+        Assert.True(Math.Abs(ThemeService.RelativeLuminance(resolved.DaysBadge) - ThemeService.RelativeLuminance(resolved.DaysBadgeText)) > 0.3);
+        Assert.True(Math.Abs(ThemeService.RelativeLuminance(resolved.CriticalBadge) - ThemeService.RelativeLuminance(resolved.CriticalBadgeText)) > 0.3);
+    }
+
+    [Fact]
+    public void Resolve_CustomTheme_UsesDaysBadgeColors()
+    {
+        var custom = new ColorTheme
+        {
+            Id = "days-badge",
+            Name = "D",
+            AccentHex = "#112233",
+            IsDark = false,
+            DaysBadgeHex = "#9A3412",
+            DaysBadgeTextHex = "#FFFFFF"
+        };
+        var resolved = ThemeService.Resolve(new AppSettings
+        {
+            ThemeId = custom.Id,
+            CustomThemes = [custom]
+        });
+        Assert.Equal(0x9A, resolved.DaysBadge.R);
+        Assert.Equal(0xFF, resolved.DaysBadgeText.R);
+        Assert.Equal(0xFF, resolved.DaysBadgeText.G);
+        Assert.Equal(0xFF, resolved.DaysBadgeText.B);
     }
 }

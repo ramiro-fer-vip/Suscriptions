@@ -51,6 +51,18 @@ public sealed class ColorTheme
 
     /// <summary>Fondo de la etiqueta «Renovación automática» (#RRGGBB).</summary>
     public string? RenewalChipHex { get; set; }
+
+    /// <summary>Fondo de la insignia de días / caducidad próxima (#RRGGBB).</summary>
+    public string? DaysBadgeHex { get; set; }
+
+    /// <summary>Texto de la insignia de días / caducidad próxima (#RRGGBB).</summary>
+    public string? DaysBadgeTextHex { get; set; }
+
+    /// <summary>Fondo de la insignia de hoy / caducado (#RRGGBB).</summary>
+    public string? CriticalBadgeHex { get; set; }
+
+    /// <summary>Texto de la insignia de hoy / caducado (#RRGGBB).</summary>
+    public string? CriticalBadgeTextHex { get; set; }
 }
 
 /// <summary>Utilidades para parsear colores hexadecimales sin depender de WPF.</summary>

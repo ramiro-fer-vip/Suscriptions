@@ -956,6 +956,50 @@
                                             Command="{Binding PickRenewalCommand}" />
                                 </StackPanel>
 
+                                <TextBlock Text="{loc:T Theme_DaysBadge}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomDaysBadgeBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomDaysBadgeHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickDaysBadgeCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_DaysBadgeText}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomDaysBadgeTextBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomDaysBadgeTextHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickDaysBadgeTextCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_CriticalBadge}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomCriticalBadgeBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomCriticalBadgeHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickCriticalBadgeCommand}" />
+                                </StackPanel>
+
+                                <TextBlock Text="{loc:T Theme_CriticalBadgeText}" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Border Width="28" Height="28" CornerRadius="6" Margin="0,0,8,0"
+                                            Background="{Binding CustomCriticalBadgeTextBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    <TextBox Width="110" MaxLength="9" VerticalAlignment="Center"
+                                             Text="{Binding CustomCriticalBadgeTextHex, UpdateSourceTrigger=LostFocus}" />
+                                    <Button Content="{loc:T Theme_PickColor}" Margin="8,0,0,0" Padding="12,4"
+                                            Command="{Binding PickCriticalBadgeTextCommand}" />
+                                </StackPanel>
+
                                 <TextBlock Text="{loc:T Theme_Base}" Style="{StaticResource FieldLabel}" Margin="0,6,0,4" />
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Content="{loc:T Theme_BaseDark}" GroupName="ThemeBase" Margin="0,0,16,0"

@@ -80,6 +80,10 @@ public sealed class SettingsViewModel : ObservableObject
     private string _customCardHex = "#333333";
     private string _customTextHex = "#F8FAFC";
     private string _customRenewalHex = "#0F766E";
+    private string _customDaysBadgeHex = "#9A3412";
+    private string _customDaysBadgeTextHex = "#FFFFFF";
+    private string _customCriticalBadgeHex = "#9F1239";
+    private string _customCriticalBadgeTextHex = "#FFFFFF";
     private bool _customIsDark = true;
 
     public SettingsViewModel(AppSettings settings, Action onSaved, Action? onThemePreview = null)
@@ -119,6 +123,10 @@ public sealed class SettingsViewModel : ObservableObject
         PickCardCommand = new RelayCommand(() => PickColor(() => CustomCardHex, v => CustomCardHex = v));
         PickTextCommand = new RelayCommand(() => PickColor(() => CustomTextHex, v => CustomTextHex = v));
         PickRenewalCommand = new RelayCommand(() => PickColor(() => CustomRenewalHex, v => CustomRenewalHex = v));
+        PickDaysBadgeCommand = new RelayCommand(() => PickColor(() => CustomDaysBadgeHex, v => CustomDaysBadgeHex = v));
+        PickDaysBadgeTextCommand = new RelayCommand(() => PickColor(() => CustomDaysBadgeTextHex, v => CustomDaysBadgeTextHex = v));
+        PickCriticalBadgeCommand = new RelayCommand(() => PickColor(() => CustomCriticalBadgeHex, v => CustomCriticalBadgeHex = v));
+        PickCriticalBadgeTextCommand = new RelayCommand(() => PickColor(() => CustomCriticalBadgeTextHex, v => CustomCriticalBadgeTextHex = v));
         SaveCommand = new RelayCommand(Save);
     }
 
@@ -220,6 +228,34 @@ public sealed class SettingsViewModel : ObservableObject
     }
     public Brush CustomRenewalBrush => BrushOf(CustomRenewalHex);
 
+    public string CustomDaysBadgeHex
+    {
+        get => _customDaysBadgeHex;
+        set => SetCustomHex(ref _customDaysBadgeHex, value, nameof(CustomDaysBadgeHex), nameof(CustomDaysBadgeBrush));
+    }
+    public Brush CustomDaysBadgeBrush => BrushOf(CustomDaysBadgeHex);
+
+    public string CustomDaysBadgeTextHex
+    {
+        get => _customDaysBadgeTextHex;
+        set => SetCustomHex(ref _customDaysBadgeTextHex, value, nameof(CustomDaysBadgeTextHex), nameof(CustomDaysBadgeTextBrush));
+    }
+    public Brush CustomDaysBadgeTextBrush => BrushOf(CustomDaysBadgeTextHex);
+
+    public string CustomCriticalBadgeHex
+    {
+        get => _customCriticalBadgeHex;
+        set => SetCustomHex(ref _customCriticalBadgeHex, value, nameof(CustomCriticalBadgeHex), nameof(CustomCriticalBadgeBrush));
+    }
+    public Brush CustomCriticalBadgeBrush => BrushOf(CustomCriticalBadgeHex);
+
+    public string CustomCriticalBadgeTextHex
+    {
+        get => _customCriticalBadgeTextHex;
+        set => SetCustomHex(ref _customCriticalBadgeTextHex, value, nameof(CustomCriticalBadgeTextHex), nameof(CustomCriticalBadgeTextBrush));
+    }
+    public Brush CustomCriticalBadgeTextBrush => BrushOf(CustomCriticalBadgeTextHex);
+
     public bool CustomIsDark
     {
         get => _customIsDark;
@@ -302,6 +338,10 @@ public sealed class SettingsViewModel : ObservableObject
     public ICommand PickCardCommand { get; }
     public ICommand PickTextCommand { get; }
     public ICommand PickRenewalCommand { get; }
+    public ICommand PickDaysBadgeCommand { get; }
+    public ICommand PickDaysBadgeTextCommand { get; }
+    public ICommand PickCriticalBadgeCommand { get; }
+    public ICommand PickCriticalBadgeTextCommand { get; }
     public ICommand SaveCommand { get; }
 
     private void SetCustomHex(ref string field, string value, string hexProp, string brushProp, bool rebuildSwatch = false)
@@ -389,6 +429,10 @@ public sealed class SettingsViewModel : ObservableObject
         _customCardHex = ColorHex.Normalize(theme.CardBackgroundHex, theme.IsDark ? "#333333" : "#FFFFFF");
         _customTextHex = ColorHex.Normalize(theme.TextPrimaryHex, theme.IsDark ? "#F8FAFC" : "#0F172A");
         _customRenewalHex = ColorHex.Normalize(theme.RenewalChipHex, theme.IsDark ? "#059669" : "#0F766E");
+        _customDaysBadgeHex = ColorHex.Normalize(theme.DaysBadgeHex, "#9A3412");
+        _customDaysBadgeTextHex = ColorHex.Normalize(theme.DaysBadgeTextHex, "#FFFFFF");
+        _customCriticalBadgeHex = ColorHex.Normalize(theme.CriticalBadgeHex, "#9F1239");
+        _customCriticalBadgeTextHex = ColorHex.Normalize(theme.CriticalBadgeTextHex, "#FFFFFF");
         Raise(nameof(CustomName));
         Raise(nameof(CustomAccentHex));
         Raise(nameof(CustomAccentBrush));
@@ -402,6 +446,14 @@ public sealed class SettingsViewModel : ObservableObject
         Raise(nameof(CustomTextBrush));
         Raise(nameof(CustomRenewalHex));
         Raise(nameof(CustomRenewalBrush));
+        Raise(nameof(CustomDaysBadgeHex));
+        Raise(nameof(CustomDaysBadgeBrush));
+        Raise(nameof(CustomDaysBadgeTextHex));
+        Raise(nameof(CustomDaysBadgeTextBrush));
+        Raise(nameof(CustomCriticalBadgeHex));
+        Raise(nameof(CustomCriticalBadgeBrush));
+        Raise(nameof(CustomCriticalBadgeTextHex));
+        Raise(nameof(CustomCriticalBadgeTextBrush));
         Raise(nameof(CustomIsDark));
         Raise(nameof(CustomIsDarkRadio));
         Raise(nameof(CustomIsLightRadio));
@@ -422,6 +474,10 @@ public sealed class SettingsViewModel : ObservableObject
         theme.CardBackgroundHex = ColorHex.Normalize(CustomCardHex);
         theme.TextPrimaryHex = ColorHex.Normalize(CustomTextHex);
         theme.RenewalChipHex = ColorHex.Normalize(CustomRenewalHex);
+        theme.DaysBadgeHex = ColorHex.Normalize(CustomDaysBadgeHex);
+        theme.DaysBadgeTextHex = ColorHex.Normalize(CustomDaysBadgeTextHex);
+        theme.CriticalBadgeHex = ColorHex.Normalize(CustomCriticalBadgeHex);
+        theme.CriticalBadgeTextHex = ColorHex.Normalize(CustomCriticalBadgeTextHex);
     }
 
     private void AddCustomTheme()
@@ -435,7 +491,11 @@ public sealed class SettingsViewModel : ObservableObject
             LayerBackgroundHex = "#252526",
             CardBackgroundHex = "#2D2D30",
             TextPrimaryHex = "#F3F3F3",
-            RenewalChipHex = "#059669"
+            RenewalChipHex = "#059669",
+            DaysBadgeHex = "#9A3412",
+            DaysBadgeTextHex = "#FFFFFF",
+            CriticalBadgeHex = "#9F1239",
+            CriticalBadgeTextHex = "#FFFFFF"
         };
         _settings.CustomThemes.Add(theme);
         SelectedThemeId = theme.Id;
@@ -457,7 +517,11 @@ public sealed class SettingsViewModel : ObservableObject
             LayerBackgroundHex = ColorHex.Normalize(source.LayerBackgroundHex, source.IsDark ? "#2A2A2A" : "#F7F7F7"),
             CardBackgroundHex = ColorHex.Normalize(source.CardBackgroundHex, source.IsDark ? "#333333" : "#FFFFFF"),
             TextPrimaryHex = ColorHex.Normalize(source.TextPrimaryHex, source.IsDark ? "#F8FAFC" : "#0F172A"),
-            RenewalChipHex = ColorHex.Normalize(source.RenewalChipHex, source.IsDark ? "#059669" : "#0F766E")
+            RenewalChipHex = ColorHex.Normalize(source.RenewalChipHex, source.IsDark ? "#059669" : "#0F766E"),
+            DaysBadgeHex = ColorHex.Normalize(source.DaysBadgeHex, "#9A3412"),
+            DaysBadgeTextHex = ColorHex.Normalize(source.DaysBadgeTextHex, "#FFFFFF"),
+            CriticalBadgeHex = ColorHex.Normalize(source.CriticalBadgeHex, "#9F1239"),
+            CriticalBadgeTextHex = ColorHex.Normalize(source.CriticalBadgeTextHex, "#FFFFFF")
         };
         _settings.CustomThemes.Add(copy);
         SelectedThemeId = copy.Id;
@@ -491,7 +555,11 @@ public sealed class SettingsViewModel : ObservableObject
                 LayerBackgroundHex = "#F9F9F9",
                 CardBackgroundHex = "#FFFFFF",
                 TextPrimaryHex = "#0F172A",
-                RenewalChipHex = "#0F766E"
+                RenewalChipHex = "#0F766E",
+                DaysBadgeHex = "#9A3412",
+                DaysBadgeTextHex = "#FFFFFF",
+                CriticalBadgeHex = "#9F1239",
+                CriticalBadgeTextHex = "#FFFFFF"
             },
             ThemeIds.Dark => new ColorTheme
             {
@@ -502,7 +570,11 @@ public sealed class SettingsViewModel : ObservableObject
                 LayerBackgroundHex = "#2C2C2C",
                 CardBackgroundHex = "#2D2D30",
                 TextPrimaryHex = "#F3F3F3",
-                RenewalChipHex = "#059669"
+                RenewalChipHex = "#059669",
+                DaysBadgeHex = "#9A3412",
+                DaysBadgeTextHex = "#FFFFFF",
+                CriticalBadgeHex = "#9F1239",
+                CriticalBadgeTextHex = "#FFFFFF"
             },
             _ => new ColorTheme
             {
@@ -513,7 +585,11 @@ public sealed class SettingsViewModel : ObservableObject
                 LayerBackgroundHex = "#2A2A2A",
                 CardBackgroundHex = "#333333",
                 TextPrimaryHex = "#F3F3F3",
-                RenewalChipHex = "#059669"
+                RenewalChipHex = "#059669",
+                DaysBadgeHex = "#9A3412",
+                DaysBadgeTextHex = "#FFFFFF",
+                CriticalBadgeHex = "#9F1239",
+                CriticalBadgeTextHex = "#FFFFFF"
             }
         };
     }

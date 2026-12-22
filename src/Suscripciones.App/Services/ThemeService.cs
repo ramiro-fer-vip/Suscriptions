@@ -17,7 +17,11 @@ public sealed record ResolvedTheme(
     Color LayerBackground,
     Color CardBackground,
     Color TextPrimary,
-    Color RenewalChip);
+    Color RenewalChip,
+    Color DaysBadge,
+    Color DaysBadgeText,
+    Color CriticalBadge,
+    Color CriticalBadgeText);
 
 /// <summary>
 /// Aplica ThemeMode Fluent (Sistema / Claro / Oscuro) y, para presets o temas de usuario,
@@ -40,7 +44,11 @@ public static class ThemeService
             LayerBackgroundHex = "#111C30",
             CardBackgroundHex = "#152238",
             TextPrimaryHex = "#F5F8FF",
-            RenewalChipHex = "#0D9488"
+            RenewalChipHex = "#0D9488",
+            DaysBadgeHex = "#9A3412",
+            DaysBadgeTextHex = "#FFFFFF",
+            CriticalBadgeHex = "#9F1239",
+            CriticalBadgeTextHex = "#FFFFFF"
         },
         new ColorTheme
         {
@@ -52,7 +60,11 @@ public static class ThemeService
             LayerBackgroundHex = "#0F2A20",
             CardBackgroundHex = "#14352A",
             TextPrimaryHex = "#ECFDF5",
-            RenewalChipHex = "#059669"
+            RenewalChipHex = "#059669",
+            DaysBadgeHex = "#9A3412",
+            DaysBadgeTextHex = "#FFFFFF",
+            CriticalBadgeHex = "#9F1239",
+            CriticalBadgeTextHex = "#FFFFFF"
         },
         new ColorTheme
         {
@@ -65,7 +77,11 @@ public static class ThemeService
             LayerBackgroundHex = "#F0F9FF",
             CardBackgroundHex = "#0EA5E9",
             TextPrimaryHex = "#0F172A",
-            RenewalChipHex = "#0F766E"
+            RenewalChipHex = "#0F766E",
+            DaysBadgeHex = "#9A3412",
+            DaysBadgeTextHex = "#FFFFFF",
+            CriticalBadgeHex = "#9F1239",
+            CriticalBadgeTextHex = "#FFFFFF"
         },
         new ColorTheme
         {
@@ -78,7 +94,11 @@ public static class ThemeService
             LayerBackgroundHex = "#FFEDD5",
             CardBackgroundHex = "#FF6A00",
             TextPrimaryHex = "#1C1917",
-            RenewalChipHex = "#9A3412"
+            RenewalChipHex = "#9A3412",
+            DaysBadgeHex = "#7F1D1D",
+            DaysBadgeTextHex = "#FFFFFF",
+            CriticalBadgeHex = "#881337",
+            CriticalBadgeTextHex = "#FFFFFF"
         },
         new ColorTheme
         {
@@ -90,7 +110,11 @@ public static class ThemeService
             LayerBackgroundHex = "#1C102B",
             CardBackgroundHex = "#26163A",
             TextPrimaryHex = "#FAF5FF",
-            RenewalChipHex = "#7C3AED"
+            RenewalChipHex = "#7C3AED",
+            DaysBadgeHex = "#9A3412",
+            DaysBadgeTextHex = "#FFFFFF",
+            CriticalBadgeHex = "#9F1239",
+            CriticalBadgeTextHex = "#FFFFFF"
         }
     ];
 
@@ -129,13 +153,13 @@ public static class ThemeService
             window.ThemeMode = ThemeMode.None;
 
         ForceThemeMode(app, resolved.Mode);
-        ApplySwatchBorder(app, IsDarkMode(resolved.Mode));
 
-        if (!resolved.IsCustomPalette)
-            return;
-
+        // Overlay al final de MergedDictionaries: gana a Themes/Styles.xaml.
         var overlay = new ResourceDictionary { [OverlayMarker] = true };
-        ApplyFullPalette(overlay, resolved);
+        ApplySwatchBorder(overlay, IsDarkMode(resolved.Mode));
+        ApplyUrgencyBrushes(overlay, resolved);
+        if (resolved.IsCustomPalette)
+            ApplyFullPalette(overlay, resolved);
         app.Resources.MergedDictionaries.Add(overlay);
     }
 
@@ -157,19 +181,25 @@ public static class ThemeService
         }
     }
 
-    private static void ApplySwatchBorder(Application app, bool darkTheme)
+    private static void ApplySwatchBorder(ResourceDictionary dict, bool darkTheme)
     {
         // Tema claro → borde negro; tema oscuro → borde blanco (contraste de la muestra).
         var color = darkTheme
             ? Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF)
             : Color.FromArgb(0xCC, 0x00, 0x00, 0x00);
-        var brush = new SolidColorBrush(color);
-        if (brush.CanFreeze) brush.Freeze();
-        app.Resources["SuscripcionesThemeSwatchBorderBrush"] = brush;
+        SetBrush(dict, "SuscripcionesThemeSwatchBorderBrush", color);
     }
 
-    private static ResolvedTheme SystemTheme(string id, ThemeMode mode) =>
-        new(id, mode, IsCustomPalette: false, default, default, default, default, default, default);
+    private static ResolvedTheme SystemTheme(string id, ThemeMode mode)
+    {
+        var dark = IsDarkMode(mode);
+        var soonBg = dark ? Color.FromRgb(0x43, 0x35, 0x19) : Color.FromRgb(0xFF, 0xF4, 0xCE);
+        var soonText = dark ? Color.FromRgb(0xFC, 0xE1, 0x00) : Color.FromRgb(0x8A, 0x61, 0x16);
+        var critBg = dark ? Color.FromRgb(0x44, 0x27, 0x26) : Color.FromRgb(0xFD, 0xE7, 0xE9);
+        var critText = dark ? Color.FromRgb(0xFF, 0x99, 0xA4) : Color.FromRgb(0xC4, 0x2B, 0x1C);
+        return new(id, mode, IsCustomPalette: false, default, default, default, default, default, default,
+            soonBg, soonText, critBg, critText);
+    }
 
     private static ResolvedTheme FromDefinition(ColorTheme t)
     {
@@ -183,7 +213,12 @@ public static class ThemeService
         var text = TryColor(t.TextPrimaryHex) ?? ContrastingText(card);
         var renewal = TryColor(t.RenewalChipHex)
                       ?? (t.IsDark ? Color.FromRgb(0x05, 0x96, 0x69) : Color.FromRgb(0x0F, 0x76, 0x6E));
-        return new ResolvedTheme(t.Id, mode, IsCustomPalette: true, accent, win, layer, card, text, renewal);
+        var daysBadge = TryColor(t.DaysBadgeHex) ?? Color.FromRgb(0x9A, 0x34, 0x12);
+        var daysText = TryColor(t.DaysBadgeTextHex) ?? ContrastingText(daysBadge);
+        var criticalBadge = TryColor(t.CriticalBadgeHex) ?? Color.FromRgb(0x9F, 0x12, 0x39);
+        var criticalText = TryColor(t.CriticalBadgeTextHex) ?? ContrastingText(criticalBadge);
+        return new ResolvedTheme(t.Id, mode, IsCustomPalette: true, accent, win, layer, card, text, renewal,
+            daysBadge, daysText, criticalBadge, criticalText);
     }
 
     private static void ForceThemeMode(Application app, ThemeMode mode)
@@ -307,13 +342,23 @@ public static class ThemeService
         var renewalStoppedText = ContrastingText(renewalStopped);
         SetBrush(overlay, "SystemFillColorSuccessBrush", renewal);
         SetBrush(overlay, "SystemFillColorSuccessBackgroundBrush", renewal);
-        SetBrush(overlay, "SystemFillColorCautionBrush", renewalStopped);
+        SetBrush(overlay, "SystemFillColorCautionBrush", renewalStoppedText);
         SetBrush(overlay, "SystemFillColorCautionBackgroundBrush", renewalStopped);
         SetBrush(overlay, "SuscripcionesRenewalChipTextBrush", renewalText);
         SetBrush(overlay, "SuscripcionesRenewalStoppedChipTextBrush", renewalStoppedText);
+        SetBrush(overlay, "SuscripcionesRenewalStoppedChipBackgroundBrush", renewalStopped);
+        ApplyUrgencyBrushes(overlay, theme);
         // Misma regla que ApplySwatchBorder (claro→negro, oscuro→blanco).
         SetBrush(overlay, "SuscripcionesThemeSwatchBorderBrush",
             darkChrome ? Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0xCC, 0x00, 0x00, 0x00));
+    }
+
+    private static void ApplyUrgencyBrushes(ResourceDictionary dict, ResolvedTheme theme)
+    {
+        SetBrush(dict, "SuscripcionesUrgencySoonBackgroundBrush", theme.DaysBadge);
+        SetBrush(dict, "SuscripcionesUrgencySoonTextBrush", theme.DaysBadgeText);
+        SetBrush(dict, "SuscripcionesUrgencyCriticalBackgroundBrush", theme.CriticalBadge);
+        SetBrush(dict, "SuscripcionesUrgencyCriticalTextBrush", theme.CriticalBadgeText);
     }
 
     private static void SetBrush(ResourceDictionary dict, string key, Color color, double opacity = 1.0)

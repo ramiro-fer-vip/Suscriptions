@@ -278,6 +278,14 @@ public sealed class DataStore
                 t.TextPrimaryHex = ColorHex.Normalize(t.TextPrimaryHex);
             if (!string.IsNullOrWhiteSpace(t.RenewalChipHex))
                 t.RenewalChipHex = ColorHex.Normalize(t.RenewalChipHex);
+            if (!string.IsNullOrWhiteSpace(t.DaysBadgeHex))
+                t.DaysBadgeHex = ColorHex.Normalize(t.DaysBadgeHex);
+            if (!string.IsNullOrWhiteSpace(t.DaysBadgeTextHex))
+                t.DaysBadgeTextHex = ColorHex.Normalize(t.DaysBadgeTextHex);
+            if (!string.IsNullOrWhiteSpace(t.CriticalBadgeHex))
+                t.CriticalBadgeHex = ColorHex.Normalize(t.CriticalBadgeHex);
+            if (!string.IsNullOrWhiteSpace(t.CriticalBadgeTextHex))
+                t.CriticalBadgeTextHex = ColorHex.Normalize(t.CriticalBadgeTextHex);
         }
 
         foreach (var s in data.Subscriptions)

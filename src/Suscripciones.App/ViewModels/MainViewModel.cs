@@ -530,7 +530,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CardBackgroundHex = t.CardBackgroundHex,
         LayerBackgroundHex = t.LayerBackgroundHex,
         TextPrimaryHex = t.TextPrimaryHex,
-        RenewalChipHex = t.RenewalChipHex
+        RenewalChipHex = t.RenewalChipHex,
+        DaysBadgeHex = t.DaysBadgeHex,
+        DaysBadgeTextHex = t.DaysBadgeTextHex,
+        CriticalBadgeHex = t.CriticalBadgeHex,
+        CriticalBadgeTextHex = t.CriticalBadgeTextHex
     };
 
     // --- Persistencia y refresco -------------------------------------------------------------------

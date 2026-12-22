@@ -845,6 +845,10 @@ public sealed class MainViewModelTests : IDisposable
         Assert.True(vm.Settings.IsEditingCustom);
         Assert.Equal("#0EA5E9", copy.CardBackgroundHex);
         Assert.Equal("#0F766E", copy.RenewalChipHex);
+        Assert.Equal("#9A3412", copy.DaysBadgeHex);
+        Assert.Equal("#FFFFFF", copy.DaysBadgeTextHex);
+        Assert.Equal("#9F1239", copy.CriticalBadgeHex);
+        Assert.Equal("#FFFFFF", copy.CriticalBadgeTextHex);
         Assert.False(copy.IsDark);
     }
 
@@ -854,12 +858,19 @@ public sealed class MainViewModelTests : IDisposable
         var vm = Create();
         vm.Settings.AddCustomThemeCommand.Execute(null);
         vm.Settings.CustomRenewalHex = "#9A3412";
+        vm.Settings.CustomDaysBadgeHex = "#7F1D1D";
+        vm.Settings.CustomDaysBadgeTextHex = "#FFFFFF";
         vm.Settings.SaveCustomThemeCommand.Execute(null);
 
         var saved = Assert.Single(vm.Data.Settings.CustomThemes);
         Assert.Equal("#9A3412", saved.RenewalChipHex);
+        Assert.Equal("#7F1D1D", saved.DaysBadgeHex);
+        Assert.Equal("#FFFFFF", saved.DaysBadgeTextHex);
 
         var reloaded = Create();
-        Assert.Equal("#9A3412", Assert.Single(reloaded.Data.Settings.CustomThemes).RenewalChipHex);
+        var loaded = Assert.Single(reloaded.Data.Settings.CustomThemes);
+        Assert.Equal("#9A3412", loaded.RenewalChipHex);
+        Assert.Equal("#7F1D1D", loaded.DaysBadgeHex);
+        Assert.Equal("#FFFFFF", loaded.DaysBadgeTextHex);
     }
 }
